@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find and fix broken links · opticli guides</title>
+<meta name="description" content="List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.">
+<meta property="og:title" content="Find and fix broken links · opticli guides">
+<meta property="og:description" content="List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/find-and-fix-broken-links/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=80f830025b">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Find and fix broken links</h1>
+    <p class="lead">List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.</p>
+    <p class="guide-meta">Written for opticli 0.40.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/find-and-fix-broken-links.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>Editors move pages to the recycle bin, let campaigns expire and delete images, and the links to them stay behind in
+rich text and ContentAreas all over the site. The CMS records every link on published content, and its Link
+Validation job checks them, but its report shows one page of URLs at a time. opticli lists them all with the page,
+the language and the property each is in, why it is broken, and for a block, the pages that show it. It also finds
+broken links to content from the database alone, before the job has run. By the end of this guide you have the list,
+and know how to fix each kind.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>opticli 0.40.0 or newer, run from anywhere inside the site's repository.</li>
+<li>A database opticli can read: <code>opticli doctor</code> shows which one. A restored copy of production has the job's results
+from production; reading production by name (<code>--db prod</code>) works too, as these are reads.</li>
+<li>To run the Link Validation job yourself: <code>opticli serve</code>, on your local database.</li>
+</ul>
+<p>The examples come from opticli's own test site, an Alloy site with a page that has a link of each kind that breaks.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-see-whether-the-job-has-run">1. See whether the job has run</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken</code></pre></div>
+<p>On a database where the Link Validation job has never run, the answer starts with a warning:</p>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-2">warning: The CMS&#x27;s Link Validation job has never run here, so external links aren&#x27;t checked (job: unchecked); links to content are checked from the database (source: database). Run it with: opticli jobs run &quot;Link Validation&quot;.</code></pre></div>
+<p>Even then, the list isn't empty: opticli checks every link to content the way the job does, from the database. The
+linked page, image or file is <code>missing</code> (deleted for good), <code>deleted</code> (in the recycle bin), <code>unpublished</code> (never
+published, or scheduled for later) or <code>expired</code> (its stop-publish date has passed), and the row says <code>source: database</code>. A link to a block in the recycle bin isn't broken: the CMS doesn't publish blocks on their own. External
+links aren't checked from the database at all; for those you need the job. When it has run, the warning says when,
+and how it ended.</p>
+<h3 id="2-run-the-link-validation-job">2. Run the Link Validation job</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre><code id="code-3">opticli<span class="t-w"> </span>serve
+opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>run<span class="t-w"> </span><span class="t-s2">&quot;Link Validation&quot;</span></code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-4"><span class="t-p">{</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Link Validation&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;6bce1827-f306-476a-b766-2b35838f6ea0&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;started&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;succeeded&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;duration&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1 min 32 s&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;message&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;950 links were checked, 26 were broken.&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) The job requests each external URL, five seconds apart per host, so it takes a while on a site with many
+external links. On a restored production database, skip this step: the results are already in it.</p>
+<h3 id="3-list-the-broken-links">3. List the broken links</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-5">Copy</button></div><pre><code id="code-5">opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-6"><span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10257&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Broken links&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;property&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;MainBody&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start / Edge cases / Broken links&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;external&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;https://alloy-broken.invalid/&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;broken&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;job&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;reason&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;unreachable&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;broken&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;linkStatus&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;UnknownError&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;firstBroken&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:29:59.833Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastChecked&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:44:13.813Z&quot;</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10257&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Broken links&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;property&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;MainBody&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start / Edge cases / Broken links&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;content&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e52.aspx&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;target&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10256&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;targetName&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Expired link target&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;broken&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;database&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;reason&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;expired&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;broken&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;httpStatus&quot;</span><span class="t-p">:</span><span class="t-mi">404</span><span class="t-p">,</span><span class="t-nt">&quot;linkStatus&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ProtocolError&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;firstBroken&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:29:59.807Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastChecked&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:44:13.773Z&quot;</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1268&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Partner training&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start / Partners / Partner training&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;external&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;https://academy.example.com/alloy&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;broken&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;job&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;reason&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;unreachable&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;broken&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;linkStatus&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;UnknownError&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;firstBroken&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:27:11.69Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastChecked&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:45:39.437Z&quot;</span><span class="t-p">}</span></code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-7">warning: Link Validation last ran 2026-11-30 09:45 UTC (succeeded: 28 links were checked, 27 were broken); it has checked 953 of the 975 links looked at.
+warning: 17 link(s) on content in the recycle bin left out (--under the recycle bin lists them).</code></pre></div>
+<p>(Trimmed.) Now <code>job</code> says what the job found, and the external links it couldn't reach are listed with <code>source: job</code>: on CMS 12 <code>reason: unreachable</code> with the <code>linkStatus</code> it recorded, on CMS 13 <code>reason: http</code> with the HTTP status
+(see the reference for an older CMS 13 link checker that records nothing for a host it can't reach). For a link to
+content, <code>reason</code> still says why it is broken. The warnings say when the job last ran, and what was left out: links on
+pages in the recycle bin aren't a problem until someone restores the page.</p>
+<p>The links to content, as a table:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-8">Copy</button></div><pre><code id="code-8">opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken<span class="t-w"> </span>--kind<span class="t-w"> </span>content<span class="t-w"> </span>--under<span class="t-w"> </span><span class="t-m">10257</span><span class="t-w"> </span>--text</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-9">ref    name          type          language  property         path                               kind     url                                           target  targetName                      broken  source    reason       job     httpStatus  linkStatus
+-----  ------------  ------------  --------  ---------------  ---------------------------------  -------  --------------------------------------------  ------  ------------------------------  ------  --------  -----------  ------  ----------  -------------
+10257  Broken links  StandardPage  en        MainBody         Start / Edge cases / Broken links  content  ~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e52.aspx  10256   Expired link target             yes     database  expired      broken  404         ProtocolError
+10257  Broken links  StandardPage  en        MainBody         Start / Edge cases / Broken links  content  ~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e53.aspx  10254   Link target never published     yes     database  unpublished  broken  404         ProtocolError
+10257  Broken links  StandardPage  en        MainBody         Start / Edge cases / Broken links  content  ~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e54.aspx                                          yes     database  missing      broken  404         ProtocolError
+10257  Broken links  StandardPage  en        MainContentArea  Start / Edge cases / Broken links  content  ~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e51.aspx  10252   Link target in the recycle bin  yes     database  deleted      broken  404         ProtocolError
+10257  Broken links  StandardPage  en        MainContentArea  Start / Edge cases / Broken links  content  ~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e54.aspx                                          yes     database  missing      broken  404         ProtocolError</code></pre></div>
+<p>(Trimmed: <code>firstBroken</code> and <code>lastChecked</code>.) The job and the database agree here: the job recorded each as broken
+(<code>job: broken</code>, a 404), and <code>reason</code> says why, which the job doesn't. A missing target has no <code>target</code>: there is
+nothing left to name.</p>
+<p>Narrow the list when it is long:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-10">Copy</button></div><pre><code id="code-10">opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken<span class="t-w"> </span>--under<span class="t-w"> </span>/en/about-us/<span class="t-w">   </span><span class="t-c1"># one part of the site</span>
+opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken<span class="t-w"> </span>--kind<span class="t-w"> </span>content<span class="t-w">          </span><span class="t-c1"># content, external or image</span>
+opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken<span class="t-w"> </span>--since<span class="t-w"> </span>7d<span class="t-w">              </span><span class="t-c1"># found broken in the last week</span></code></pre></div>
+<h3 id="4-find-the-pages-that-show-a-block-s-broken-link">4. Find the pages that show a block's broken link</h3>
+<p>A broken link in a shared block shows on every page that uses the block. <code>--pages</code> names them:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-11">Copy</button></div><pre><code id="code-11">opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken<span class="t-w"> </span>--kind<span class="t-w"> </span>content<span class="t-w"> </span>--pages</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-12"><span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10260&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Block with a broken link&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;EdgeContainerBlock&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;property&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Items&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysContentAssets / Broken links / Block with a broken link&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;content&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e51.aspx&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;target&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10252&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;targetName&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Link target in the recycle bin&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;broken&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;database&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;reason&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;deleted&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;broken&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;httpStatus&quot;</span><span class="t-p">:</span><span class="t-mi">404</span><span class="t-p">,</span><span class="t-nt">&quot;linkStatus&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ProtocolError&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;firstBroken&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:29:59.803Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastChecked&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-11-30T09:44:13.77Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;pages&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10257&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Broken links&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/en/edge-cases/broken-links/&quot;</span><span class="t-p">}]}</span></code></pre></div>
+<p>(Trimmed.) <code>pages</code> lists the pages (and other content) that show the block, with <code>via</code> when other blocks are in
+between, as <code>where-used --pages</code> finds them.</p>
+<h3 id="5-fix-them">5. Fix them</h3>
+<p>Each <code>reason</code> has its own fix:</p>
+<table>
+<thead>
+<tr>
+<th><code>reason</code></th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deleted</code></td>
+<td>Restore the content if it was deleted by mistake: <code>opticli restore &lt;target&gt;</code> (needs <code>opticli serve</code>). Otherwise remove or replace the link.</td>
+</tr>
+<tr>
+<td><code>expired</code>, <code>unpublished</code></td>
+<td>Publish the content again, or change its stop-publish date, if it should be online; otherwise remove the link.</td>
+</tr>
+<tr>
+<td><code>missing</code></td>
+<td>The content is gone for good: remove or replace the link.</td>
+</tr>
+<tr>
+<td><code>http</code>, <code>unreachable</code></td>
+<td>Check the URL in a browser. Replace it, or remove the link.</td>
+</tr>
+</tbody>
+</table>
+<p>To change the link itself, open the page in the edit UI, or ask your coding agent: it reads the property with
+<code>opticli get &lt;ref&gt; --fields &lt;property&gt;</code> and writes the fix as a draft with <code>opticli set</code> (and a dry run first).
+Publish it, and the CMS records the page's links again. Then run the job again and check that the list is shorter:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-13">Copy</button></div><pre><code id="code-13">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>run<span class="t-w"> </span><span class="t-s2">&quot;Link Validation&quot;</span>
+opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken</code></pre></div>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every external link is <code>job: unchecked</code></td>
+<td>The job has never run on this database: run it (step 2), or read a copy of production, which has its results.</td>
+</tr>
+<tr>
+<td>A link you fixed in a draft is still listed</td>
+<td>The CMS records links of published versions only. Publish the draft.</td>
+</tr>
+<tr>
+<td>A link the job calls broken isn't broken from the database (or the other way round)</td>
+<td>The job checks a link again only after 7 hours unless the content it links to changed; run it again. A site that sets <code>InternalLinkValidation</code> to <code>Request</code> has the job request each URL instead of asking the CMS, which can differ from the database's answer.</td>
+</tr>
+<tr>
+<td>An external link to a host that doesn't exist is <code>job: skipped</code> on CMS 13</td>
+<td><code>EPiServer.LinkAnalyzer</code> before 13.5 records no status for it, and the CMS doesn't call it broken either. Update the package.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#broken-links">Broken links</a> in the
+reference: every field and rule.</li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#scheduled-jobs">Scheduled jobs</a>:
+running the Link Validation job and reading its log.</li>
+<li><a href="../../developers/find-content-and-code/">Find content and the code behind it</a>: <code>where-used</code> for one item.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/playwright-seed-content/"><b>Seed CMS content for Playwright tests</b><span>Use the @epinova/opticli npm package to start the site, seed the content your Playwright tests read, and give each test pages of its own that are cleaned up afterwards.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/build-a-test-database/"><b>Build a test database from scratch</b><span>Start from an empty database, and let one seed plan add the languages, the content and the sites, so end-to-end tests run on a database that code builds the same way every time.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/node-scripts-and-playwright-config/"><b>Read the site from Node.js scripts and playwright.config</b><span>Call opticli&#x27;s commands as typed methods from a Node.js script, and build Playwright projects from the site&#x27;s own data, such as one project per enabled language.</span></a></li><li><a href="../../developers/seed-a-commerce-catalog/"><b>Seed a Commerce catalog for Playwright tests</b><span>Build an Optimizely Commerce site&#x27;s catalog, prices, stock and markets from a plan, so end-to-end tests start from the same products on every machine and in CI.</span></a></li><li><a href="../../developers/tidy-content-types/"><b>Tidy up what editors are offered</b><span>Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</span></a></li><li><a href="../../developers/review-who-may-edit-what/"><b>Review who may edit what</b><span>See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

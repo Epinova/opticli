@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review who may edit what · opticli guides</title>
+<meta name="description" content="See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.">
+<meta property="og:title" content="Review who may edit what · opticli guides">
+<meta property="og:description" content="See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/review-who-may-edit-what/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=80f830025b">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Review who may edit what</h1>
+    <p class="lead">See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.</p>
+    <p class="guide-meta">Written for opticli 0.40.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/review-who-may-edit-what.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>An admin sets up area editors: a role that may edit and publish one part of the site and only read the rest. A few
+years and many &quot;Apply settings for all subitems&quot; later, nobody knows where that role may still publish, where a child
+page took the access away again, or which roles the access rights use at all. Admin mode answers one page at a time.
+opticli reads the access rights of the whole tree in one pass and lists the places where they change, so you get the
+map. By the end of this guide you know where a role may edit and publish, where the access rights differ from their
+parent's, and which roles the site's access rights use.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>opticli 0.40.0 or newer, run from anywhere inside the site's repository.</li>
+<li>A database opticli can read: <code>opticli doctor</code> shows which one. These are all reads, so a copy of production works,
+or production itself by name (<code>--db prod</code>, see
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#environments">Environments</a>).</li>
+<li>Optional: <code>opticli serve</code>, so the running site resolves mapped virtual roles such as <code>CmsEditors</code> (step 2).</li>
+</ul>
+<p>The examples come from opticli's own test site, an Alloy site with an area for the role <code>EdgeAreaEditors</code>.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-find-where-the-access-rights-change">1. Find where the access rights change</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">opticli<span class="t-w"> </span>access<span class="t-w"> </span>--boundaries<span class="t-w"> </span>--under<span class="t-w"> </span>/en/<span class="t-w"> </span>--text</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-2">boundaries:
+  ref    name          type          kind  path                                            inherited  from   entries                                                       items  root
+  -----  ------------  ------------  ----  ----------------------------------------------  ---------  -----  ------------------------------------------------------------  -----  ----
+  5      Start         StartPage     page  Start                                           yes        1      Administrators, Everyone, WebAdmins                           67     yes
+  10233  Area editors  StandardPage  page  Start / Edge cases / Area editors               no         10233  Administrators, CmsEditors, EdgeAreaEditors, Everyone, WebA…  3
+  10237  Off limits    StandardPage  page  Start / Edge cases / Area editors / Off limits  no         10237  Administrators, Creator, Everyone, WebAdmins                  1
+  1265   Partners      StandardPage  page  Start / Partners                                no         1265   Administrators, Authenticated, Everyone, WebAdmins            1
+roles:
+  name             kind  boundaries  items
+  ---------------  ----  ----------  -----
+  Administrators   role  8           81
+  Everyone         role  8           81
+  WebAdmins        role  8           81
+  CmsEditors       role  1           4
+  EdgeAreaEditors  role  1           4
+  Authenticated    role  1           2
+  Creator          role  1           2</code></pre></div>
+<p>(Trimmed: the other sites' start pages below &quot;Edge cases&quot; are rows too, marked <code>root</code>.)</p>
+<p>Each row is a place where the access rights differ from the parent's, with the entries that apply there and how many
+items below it have the same (<code>items</code>). Everything else inherits. The pages below &quot;Area editors&quot; have entries of their
+own, copied there by &quot;Apply settings for all subitems&quot;, but they equal their parent's, so they aren't rows: the map
+shows what changes, not what was copied. <code>roles</code> lists every name the entries use, with how many rows name it and how
+many items those rows cover. It is the answer to &quot;which roles does our access setup use?&quot;, also on a site that signs
+in with OpenID Connect, where the roles aren't in the database.</p>
+<p>Leave out <code>--under</code> for the whole tree: the start pages and asset roots are always rows (<code>root: true</code>), and a &quot;For this
+page&quot; folder that has its page's access rights shows up below the content assets with <code>assetsOf</code>, the page it belongs
+to. The recycle bin is left out. Use <code>--text</code> for a table; the JSON is <code>{&quot;boundaries&quot;: [...], &quot;roles&quot;: [...]}</code>.</p>
+<h3 id="2-see-where-one-role-may-edit">2. See where one role may edit</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre><code id="code-3">opticli<span class="t-w"> </span>access<span class="t-w"> </span>--role<span class="t-w"> </span>EdgeAreaEditors</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-4"><span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Root&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysRoot&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;via&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">}],</span><span class="t-nt">&quot;items&quot;</span><span class="t-p">:</span><span class="t-mi">0</span><span class="t-p">,</span><span class="t-nt">&quot;from&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;root&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10233&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Area editors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start / Edge cases / Area editors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Publish&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;via&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;EdgeAreaEditors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Publish&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">23</span><span class="t-p">},{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">}],</span><span class="t-nt">&quot;items&quot;</span><span class="t-p">:</span><span class="t-mi">3</span><span class="t-p">,</span><span class="t-nt">&quot;from&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10233&quot;</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10237&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Off limits&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start / Edge cases / Area editors / Off limits&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;via&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Creator&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">7</span><span class="t-p">},{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">}],</span><span class="t-nt">&quot;items&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">,</span><span class="t-nt">&quot;from&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10237&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;creatorLevels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">]}</span></code></pre></div>
+<p>(Trimmed: the start pages and asset roots, where the role only reads.)</p>
+<p><code>levels</code> is what the role may do there, <code>via</code> the entries that give it, and <code>items</code> how far it reaches. &quot;Off limits&quot;
+takes Edit and Publish away again; the <code>Creator</code> entry gives it <code>creatorLevels</code>: Create and Edit, but only on pages a
+user in the role created. Add <code>--level Edit</code> to keep only the rows where the role may edit, or <code>--level Publish</code>:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-5">Copy</button></div><pre><code id="code-5">opticli<span class="t-w"> </span>access<span class="t-w"> </span>--role<span class="t-w"> </span>WebEditors<span class="t-w"> </span>--level<span class="t-w"> </span>Edit</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-6"><span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10233&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Area editors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start / Edge cases / Area editors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;via&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;CmsEditors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">7</span><span class="t-p">},{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">}],</span><span class="t-nt">&quot;items&quot;</span><span class="t-p">:</span><span class="t-mi">3</span><span class="t-p">,</span><span class="t-nt">&quot;from&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10233&quot;</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10239&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Area editors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysContentAssetFolder&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;folder&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysContentAssets / Area editors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;via&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;CmsEditors&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Create&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;Edit&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">7</span><span class="t-p">},{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;levels&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Read&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;mask&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">}],</span><span class="t-nt">&quot;items&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">,</span><span class="t-nt">&quot;from&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;10233&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>No entry names <code>WebEditors</code>: the role gets Edit through <code>CmsEditors</code>, a virtual role the site maps to WebEditors and
+WebAdmins (<code>EPiServer:Cms:MappedRoles</code>). Only the running site knows that mapping, so this answer needs <code>opticli serve</code>. Without it, opticli matches the role's own entries, <code>Everyone</code> and <code>Authenticated</code> by name and says so in a
+warning; here it would find nothing. The second row is &quot;Area editors&quot;' &quot;For this page&quot; folder, which has the page's
+access rights.</p>
+<h3 id="3-find-the-copies">3. Find the copies</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-7">Copy</button></div><pre><code id="code-7">opticli<span class="t-w"> </span>access<span class="t-w"> </span>--explicit<span class="t-w"> </span>--under<span class="t-w"> </span>/en/edge-cases/area-editors/<span class="t-w"> </span>--text</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-8">boundaries:
+  ref    name               type          kind  path                                                          inherited  from   entries                                                       items  sameAsParent
+  -----  -----------------  ------------  ----  ------------------------------------------------------------  ---------  -----  ------------------------------------------------------------  -----  ------------
+  10233  Area editors       StandardPage  page  Start / Edge cases / Area editors                             no         10233  Administrators, CmsEditors, EdgeAreaEditors, Everyone, WebA…  0      no
+  10234  Area news          StandardPage  page  Start / Edge cases / Area editors / Area news                 no         10234  Administrators, CmsEditors, EdgeAreaEditors, Everyone, WebA…  0      yes
+  10235  Area section       StandardPage  page  Start / Edge cases / Area editors / Area section              no         10235  Administrators, CmsEditors, EdgeAreaEditors, Everyone, WebA…  0      yes
+  10237  Off limits         StandardPage  page  Start / Edge cases / Area editors / Off limits                no         10237  Administrators, Creator, Everyone, WebAdmins                  0      no</code></pre></div>
+<p>(Trimmed.) <code>--explicit</code> lists every item with entries of its own: what admin mode shows as not inherited.
+<code>sameAsParent: true</code> marks the copies. They do no harm until someone changes the parent and expects the pages below
+to follow: they won't, because each has its own entries. To let one follow its parent again, make it inherit with
+<code>opticli access &lt;ref&gt; --inherit</code> (one item at a time, needs <code>opticli serve</code>), or tick &quot;Inherit settings from parent
+item&quot; in admin mode.</p>
+<h3 id="4-check-one-item">4. Check one item</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-9">Copy</button></div><pre><code id="code-9">opticli<span class="t-w"> </span>access<span class="t-w"> </span><span class="t-m">10234</span></code></pre></div>
+<p><code>access &lt;ref&gt;</code> shows one item's entries, whether they are inherited, and from where: the same answer, for the page you
+are looking at. Changing access rights also stays one item at a time (<code>--grant</code>, <code>--revoke</code>,
+<code>--break-inheritance</code>); see
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#who-may-edit-what">Who may edit what</a>
+for the fields and the rules.</p>
+<h3 id="5-hand-it-to-your-coding-agent">5. Hand it to your coding agent</h3>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-10">Copy</button></div><pre><code id="code-10">Which parts of the site may the role EdgeAreaEditors publish, and where did someone take that away again?</code></pre></div>
+<p>The skill teaches the agent <code>access --role</code>, <code>--boundaries</code> and <code>--explicit</code>, so it answers from these commands and
+can compare the map with what you meant to set up. Changes stay one item at a time and only when you ask for them.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A mapped role such as <code>CmsEditors</code> gives the role nothing, with a warning that it was matched by name</td>
+<td>Mapped virtual roles need the running site: start <code>opticli serve</code> and run the command again (<code>meta.source: agent</code>).</td>
+</tr>
+<tr>
+<td>A user is in a role, but the role has no rows</td>
+<td>opticli answers in roles, as the access rights do; it doesn't read who is in a role. <code>opticli users roles</code> counts the members of each role on a site with ASP.NET Identity.</td>
+</tr>
+<tr>
+<td>Many rows with <code>sameAsParent: true</code></td>
+<td>Copies from &quot;Apply settings for all subitems&quot;. <code>--boundaries</code> leaves them out; <code>access &lt;ref&gt; --inherit</code> makes one item inherit again.</td>
+</tr>
+<tr>
+<td>Catalog content is missing</td>
+<td>Commerce keeps catalog content's access rights in its own tables; a warning says so on a Commerce site.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../developers/tidy-content-types/">Tidy up what editors are offered</a>: who may create each page and block type.</li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#who-may-edit-what">Who may edit what</a>
+in the reference.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/playwright-seed-content/"><b>Seed CMS content for Playwright tests</b><span>Use the @epinova/opticli npm package to start the site, seed the content your Playwright tests read, and give each test pages of its own that are cleaned up afterwards.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/build-a-test-database/"><b>Build a test database from scratch</b><span>Start from an empty database, and let one seed plan add the languages, the content and the sites, so end-to-end tests run on a database that code builds the same way every time.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/node-scripts-and-playwright-config/"><b>Read the site from Node.js scripts and playwright.config</b><span>Call opticli&#x27;s commands as typed methods from a Node.js script, and build Playwright projects from the site&#x27;s own data, such as one project per enabled language.</span></a></li><li><a href="../../developers/seed-a-commerce-catalog/"><b>Seed a Commerce catalog for Playwright tests</b><span>Build an Optimizely Commerce site&#x27;s catalog, prices, stock and markets from a plan, so end-to-end tests start from the same products on every machine and in CI.</span></a></li><li><a href="../../developers/tidy-content-types/"><b>Tidy up what editors are offered</b><span>Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</span></a></li><li><a href="../../developers/find-and-fix-broken-links/"><b>Find and fix broken links</b><span>List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

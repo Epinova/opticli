@@ -35,6 +35,25 @@
   </section>
   <section class="history" aria-label="Recent releases">
     <ol class="versions">
+      <li><div class="v"><b>0.40.0</b><span>30 November 2026</span></div>
+        <ul>
+          <li><b>Where a role may edit, across the tree:</b> <code>opticli access --role WebEditors --level Edit</code>
+            lists the places where the role's levels change from the parent's, with the entries that give them
+            (the role itself, Everyone, Authenticated, Creator, or with <code>opticli serve</code> running a mapped
+            role such as CmsEditors) and how many items below follow. See the guide
+            <a href="../guides/developers/review-who-may-edit-what/">Review who may edit what</a>.</li>
+          <li><b>Where the access rights change:</b> <code>opticli access --boundaries</code> lists every item whose
+            access rights differ from its parent's, and every role they use; <code>--explicit</code> also shows the
+            copies "Apply settings for all subitems" leaves behind. "For this page" folders follow their page, as in
+            the CMS.</li>
+          <li><b>Broken links:</b> <code>opticli links --broken</code> lists the broken links on published content with
+            the page, language and property each is in, and why: from the CMS's Link Validation job, and for links to
+            content from the database too, before the job has run. <code>--pages</code> names the pages that show a
+            block's broken link. See the guide
+            <a href="../guides/developers/find-and-fix-broken-links/">Find and fix broken links</a>.</li>
+          <li><b>Empty lists run again unchanged:</b> a plan or an assistant writing <code>[]</code> to a ContentArea or
+            list that is already empty leaves it as it is, instead of saving a new version every run.</li>
+        </ul></li>
       <li><div class="v"><b>0.39.0</b><span>30 November 2026</span></div>
         <ul>
           <li><b>Who may create each content type:</b> <code>opticli types --access</code> shows the roles, users and
