@@ -31,6 +31,7 @@
 | `drift` | what differs between the build and a shared database (needs `serve`; see [Shared databases](safety.md#shared-databases)) |
 | `access <ref>` | who may read and edit an item: its access rights, and the ancestor they are inherited from |
 | `access --role <name> [--under] [--level]`, `access --boundaries [--under]`, `access --explicit [--under]` | across the tree: where a role may read, edit or publish; where the access rights differ from the parent's, and which roles they use; every item with entries of its own (see [Who may edit what](#who-may-edit-what)) |
+| `links [--broken] [--under] [--kind] [--since] [--pages]` | the links on published content and their status: which are broken, where, and why, from the CMS's Link Validation job and, for links to content, from the database (see [Broken links](#broken-links)) |
 | `sql "<SELECT …>"` | anything else, read-only: one SELECT or `WITH … SELECT`, recursive CTEs included (past 100 levels, end the query with `OPTION (MAXRECURSION n)`). There is no write mode, and there won't be one: writes go through the site (see [Safety](safety.md)). That goes for Optimizely Commerce's tables too: `sql` never writes catalog, price, stock or market data; the `commerce` commands do, through the site ([Optimizely Commerce](commerce.md)). |
 
 A `<ref>` is a content id (`123`), a version (`123_456`), a content GUID, or a URL or path (`/en/about/`,
@@ -114,6 +115,44 @@ inherited), the same way, with `sameAsParent: true` on those whose entries equal
 
 Users and visitor groups named in an access list are shown as they are stored; opticli doesn't read who is in a role.
 Commerce catalog content keeps its access rights in Commerce, not in these tables, and isn't listed.
+
+### Broken links
+
+`links` lists the links the CMS records for published content (`tblContentSoftlink`): ContentAreas, content
+references, link and URL properties, and links and images in rich text, one row per link in each language branch's
+published version (drafts' links aren't recorded), sorted by the owner's path. `--broken` keeps the broken ones.
+
+| Field | Meaning |
+|---|---|
+| `ref`, `name`, `type`, `language`, `property`, `path` | the content the link is on, the language branch and property, and its names from below the root |
+| `kind` | `content` (ContentAreas, references, links to content), `external` or `image` |
+| `url` | the link as stored: a permanent link (`~/link/<guid>.aspx`) for content, else the URL |
+| `target`, `targetName` | for a link to content: the linked content's ref and name, when it exists |
+| `broken` | the job found it broken, or, for a link to content, the database shows it is |
+| `source` | where `broken` comes from: `job` (the Link Validation job's status) or `database` (opticli's check of links to content) |
+| `reason` | `missing` (the content doesn't exist: deleted for good), `deleted` (in the recycle bin), `unpublished` (no published version the CMS shows, or one scheduled for later), `expired` (its stop-publish date has passed); from the job: `http` (an HTTP status other than success) or `unreachable` (CMS 12: no HTTP status, as when the host's name doesn't resolve) |
+| `job` | what the job recorded: `unchecked` (it hasn't run since the link was saved), `ok`, `broken`, `skipped` (checked with no status: not HTTP(S), an exclude pattern, robots.txt) |
+| `httpStatus`, `linkStatus` | the job's HTTP status, and on CMS 12 its `WebExceptionStatus` by name (`ProtocolError`, `UnknownError`) |
+| `firstBroken`, `lastChecked` | when the job first found it broken and last checked it; for the database's answer, when the content was deleted or expired (UTC) |
+| `pages` | with `--pages`, for a link in a block: the pages (and other content) that show the block, with `via`, the blocks in between |
+
+The CMS checks links only in its Link Validation job (`opticli jobs run "Link Validation"`), which a restored
+production database has the results of. External links are known only from the job. Links to content opticli also
+checks from the database, also when the job hasn't run, the way the job does by default (`InternalLinkValidation =
+Api`): the content is loaded in the first enabled language (with the language settings' replacement and fallbacks,
+then the master branch), and the link is broken when the content is missing, or is a page, media or folder that is in
+the recycle bin, not published, scheduled for later or expired (a fetch-data page also when its source is). A link to a
+block is only broken when the block is missing: the CMS doesn't publish blocks on their own. The job's broken links are
+the CMS's own list (the Link Status report): `LinkStatus <> 0` on CMS 12, an HTTP status other than 200 on CMS 13.
+Before `EPiServer.LinkAnalyzer` 13.5, CMS 13's job records no status for a host it can't reach (`job: skipped`, not
+broken); 13.5 and later record 503. A site that sets `InternalLinkValidation` to `Request` has the job request each
+link's URL instead, which the database's answer can differ from.
+
+`--under <ref>` lists the links on that content and what is below it. `--kind` keeps one kind. `--since <date|age>`
+(with `--broken`) keeps the links found broken since then; the database's answer has a date only for deleted and
+expired content, and the rest is left out with a warning. Links on content in the recycle bin (unless `--under` is in
+it), and on CMS 13 on Visual Builder blueprints, which the job doesn't check, are left out with a count in
+`meta.warnings`, which also says when the job last ran and how it ended, or that it never has.
 
 ## Writing (needs `opticli serve`)
 

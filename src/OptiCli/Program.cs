@@ -124,6 +124,7 @@ internal partial class Program
         root.Subcommands.Add(FindCommand.Create(options));
         root.Subcommands.Add(SearchCommand.Create(options));
         root.Subcommands.Add(WhereUsedCommand.Create(options));
+        root.Subcommands.Add(LinksCommand.Create(options));
         root.Subcommands.Add(AllowedInCommand.Create(options));
         root.Subcommands.Add(DisplayTemplatesCommand.Create(options));
         root.Subcommands.Add(VersionsCommand.Create(options));
