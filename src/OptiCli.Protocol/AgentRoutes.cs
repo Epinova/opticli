@@ -90,6 +90,19 @@ public static partial class AgentRoutes
     public static string TypesAccessFor(string role) => $"{TypesAccess}?role={Uri.EscapeDataString(role)}";
 
     /// <summary>
+    /// <c>GET /v1/role-match?role=name&amp;name=a&amp;name=b</c>. Response: <see cref="RoleMatchResult"/>: for each role name an
+    /// access control list names, whether a signed-in user in <c>role</c> (and no other role) is in it as the running site
+    /// resolves roles: the role itself, or a virtual role it is in (Everyone, Authenticated, a mapped role such as
+    /// CmsEditors), and whether it is the Creator role (only content the user created). For <c>opticli access --role</c>.
+    /// Read-only.
+    /// </summary>
+    public static readonly string RoleMatch = $"{Prefix}/role-match";
+
+    /// <summary><see cref="RoleMatch"/> for one role and the entry names to resolve.</summary>
+    public static string RoleMatchFor(string role, IEnumerable<string> names) =>
+        $"{RoleMatch}?role={Uri.EscapeDataString(role)}{string.Concat(names.Select(n => $"&name={Uri.EscapeDataString(n)}"))}";
+
+    /// <summary>
     /// <c>POST /v1/types/remove</c>. Body: <see cref="OrphanRemovalRequest"/>. Response: <see cref="OrphanRemovalResult"/>.
     /// Removes content types whose class the running site can't load and properties that aren't in their type's code,
     /// through <c>IContentTypeRepository.Delete</c> and <c>IPropertyDefinitionRepository.Delete</c>; nothing else. Errors

@@ -20,7 +20,7 @@ internal static class TypesAccessEndpoint
     public static TypesAccessResult Handle(AgentRequest request)
     {
         var role = request.Context.Request.Query["role"].ToString();
-        var probe = string.IsNullOrWhiteSpace(role) ? null : Probe(role.Trim());
+        var probe = string.IsNullOrWhiteSpace(role) ? null : RoleProbe.For(role.Trim());
         var virtualRoles = request.Service<IVirtualRoleRepository>();
         var availability = request.Service<ContentTypeAvailabilityService>();
         var models = request.Service<IAvailableModelSettingsRepository>();
@@ -75,10 +75,6 @@ internal static class TypesAccessEndpoint
     private static string? Applications(AccessAttribute attribute) =>
         attribute.GetType().GetProperty("Applications")?.GetValue(attribute) as string;
 
-    /// <summary>A signed-in user in <paramref name="role"/> and no other role, to ask the site's virtual roles about.</summary>
-    private static ClaimsPrincipal Probe(string role) => new(new ClaimsIdentity(
-        [new Claim(ClaimTypes.Name, "opticli-role-probe"), new Claim(ClaimTypes.Role, role)], "opticli", ClaimTypes.Name, ClaimTypes.Role));
-
     /// <summary>
     /// The role entries that give <paramref name="role"/> Create: the role itself, or a virtual role it is in (Everyone,
     /// Authenticated, a mapped role). A type without an ACL is open to everyone (the edit UI's rule), as Everyone.
@@ -92,25 +88,12 @@ internal static class TypesAccessEndpoint
         var via = new List<string>();
         foreach (var entry in acl.Entries.Where(e => e.EntityType == SecurityEntityType.Role && (e.Access & AccessLevel.Create) == AccessLevel.Create))
         {
-            if (string.Equals(entry.Name, role, StringComparison.OrdinalIgnoreCase) || InVirtualRole(entry.Name, probe, virtualRoles))
+            if (RoleProbe.Matches(entry.Name, role, probe, virtualRoles))
             {
                 via.Add(entry.Name);
             }
         }
         return via.Order(StringComparer.OrdinalIgnoreCase).ToList();
-    }
-
-    private static bool InVirtualRole(string name, ClaimsPrincipal probe, IVirtualRoleRepository virtualRoles)
-    {
-        try
-        {
-            return virtualRoles.TryGetRole(name, out var virtualRole) && virtualRole.IsInVirtualRole(probe, null);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NullReferenceException or NotSupportedException)
-        {
-            // A virtual role that needs a context (Creator) or a request isn't one a role is in.
-            return false;
-        }
     }
 
     /// <summary>The code sets an availability or names types (the CMS's default setting does neither).</summary>

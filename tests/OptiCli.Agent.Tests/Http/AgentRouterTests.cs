@@ -24,6 +24,7 @@ public class AgentRouterTests
     [InlineData("GET", "/v1/restore-parents", "RestoreParents", null)]
     [InlineData("GET", "/v1/types-without-code", "TypesWithoutCode", null)]
     [InlineData("GET", "/v1/types-access", "TypesAccess", null)]
+    [InlineData("GET", "/v1/role-match", "RoleMatch", null)]
     [InlineData("POST", "/v1/types/remove", "TypesRemove", null)]
     // A type named "remove" is still read with GET.
     [InlineData("GET", "/v1/types/remove", "Type", "remove")]

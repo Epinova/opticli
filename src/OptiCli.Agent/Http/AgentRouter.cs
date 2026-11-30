@@ -11,6 +11,7 @@ internal enum AgentEndpoint
     Type,
     TypesWithoutCode,
     TypesAccess,
+    RoleMatch,
     TypesRemove,
     Create,
     Upload,
@@ -62,7 +63,7 @@ internal static partial class AgentRouter
     private static readonly string VersionSegment = AgentRoutes.Prefix.TrimStart('/');
 
     private static readonly string RouteList =
-        $"GET {AgentRoutes.Prefix}/ping, POST {AgentRoutes.Prefix}/shutdown, GET {AgentRoutes.Prefix}/drift, GET {AgentRoutes.Prefix}/restore-parents, GET {AgentRoutes.Prefix}/types/{{name}}, GET {AgentRoutes.Prefix}/types-without-code, POST {AgentRoutes.Prefix}/types/remove, POST {AgentRoutes.Prefix}/content, POST {AgentRoutes.Prefix}/media, " +
+        $"GET {AgentRoutes.Prefix}/ping, POST {AgentRoutes.Prefix}/shutdown, GET {AgentRoutes.Prefix}/drift, GET {AgentRoutes.Prefix}/restore-parents, GET {AgentRoutes.Prefix}/types/{{name}}, GET {AgentRoutes.Prefix}/types-without-code, GET {AgentRoutes.Prefix}/types-access, GET {AgentRoutes.Prefix}/role-match, POST {AgentRoutes.Prefix}/types/remove, POST {AgentRoutes.Prefix}/content, POST {AgentRoutes.Prefix}/media, " +
         $"POST {AgentRoutes.Prefix}/content/{{ref}}/draft|languages|remove-language|publish|unpublish|discard|move|restore|access, GET|DELETE {AgentRoutes.Prefix}/content/{{ref}}, POST {AgentRoutes.Prefix}/sites/hosts|add, POST {AgentRoutes.Prefix}/languages, POST {AgentRoutes.Prefix}/jobs/run|stop|set, POST {AgentRoutes.Prefix}/users/add|remove, GET {AgentRoutes.Prefix}/users/roles, GET {AgentRoutes.Prefix}/sealed, POST {AgentRoutes.Prefix}/sealed/events/flush, " +
         $"POST {AgentRoutes.Prefix}/projects, POST {AgentRoutes.Prefix}/projects/{{project}}/ready|remove|publish|reactivate, DELETE {AgentRoutes.Prefix}/projects/{{project}}";
 
@@ -105,6 +106,7 @@ internal static partial class AgentRouter
             ["types", var name] => (AgentEndpoint.Type, name),
             ["types-without-code"] => (AgentEndpoint.TypesWithoutCode, (string?)null),
             ["types-access"] => (AgentEndpoint.TypesAccess, (string?)null),
+            ["role-match"] => (AgentEndpoint.RoleMatch, (string?)null),
             ["content"] => (AgentEndpoint.Create, (string?)null),
             ["media"] => (AgentEndpoint.Upload, (string?)null),
             ["sites", "hosts"] => (AgentEndpoint.SiteHosts, (string?)null),
@@ -158,6 +160,7 @@ internal static partial class AgentRouter
         [AgentEndpoint.Type] = "GET",
         [AgentEndpoint.TypesWithoutCode] = "GET",
         [AgentEndpoint.TypesAccess] = "GET",
+        [AgentEndpoint.RoleMatch] = "GET",
         [AgentEndpoint.TypesRemove] = "POST",
         [AgentEndpoint.Create] = "POST",
         [AgentEndpoint.Upload] = "POST",

@@ -202,14 +202,19 @@ public class SchemaTests
     }
 
     [Fact]
-    public void Access_changes_with_any_change_option()
+    public void Access_changes_with_any_change_option_and_reads_the_tree_with_role_boundaries_or_explicit()
     {
         var access = Command("access");
-        var when = access["modes"]!.AsArray().Single()!["when"]!["anyOf"]!.AsArray().Select(c => c!["option"]!.GetValue<string>());
+        var modes = access["modes"]!.AsArray();
+        string[] Options(int mode) => [.. modes[mode]!["when"]!["anyOf"]?.AsArray().Select(c => c!["option"]!.GetValue<string>()) ?? [modes[mode]!["when"]!["option"]!.GetValue<string>()]];
 
         Assert.Equal("AccessView", Ref(access["result"]));
-        Assert.Equal("AccessOutput", Ref(access["modes"]![0]!["result"]));
-        Assert.Equal(["--grant", "--user", "--revoke", "--break-inheritance", "--inherit"], when);
+        Assert.Equal(3, modes.Count);
+        Assert.Equal("AccessOutput", Ref(modes[0]!["result"]));
+        Assert.Equal(["--grant", "--user", "--revoke", "--break-inheritance", "--inherit"], Options(0));
+        Assert.Equal(["--role"], Options(1));
+        Assert.Equal(["--boundaries", "--explicit"], Options(2));
+        Assert.Equal("AccessMapResult", Ref(modes[2]!["result"]));
     }
 
     [Fact]

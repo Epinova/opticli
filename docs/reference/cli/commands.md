@@ -30,6 +30,7 @@
 | `export <ref>... [--descendants] [--languages]`, `export --site <name>\|--all` | content of any database, production too, as a plan folder that `apply --update-existing` brings into another one (see [Exporting content](databases.md#exporting-content)) |
 | `drift` | what differs between the build and a shared database (needs `serve`; see [Shared databases](safety.md#shared-databases)) |
 | `access <ref>` | who may read and edit an item: its access rights, and the ancestor they are inherited from |
+| `access --role <name> [--under] [--level]`, `access --boundaries [--under]`, `access --explicit [--under]` | across the tree: where a role may read, edit or publish; where the access rights differ from the parent's, and which roles they use; every item with entries of its own (see [Who may edit what](#who-may-edit-what)) |
 | `sql "<SELECT …>"` | anything else, read-only: one SELECT or `WITH … SELECT`, recursive CTEs included (past 100 levels, end the query with `OPTION (MAXRECURSION n)`). There is no write mode, and there won't be one: writes go through the site (see [Safety](safety.md)). That goes for Optimizely Commerce's tables too: `sql` never writes catalog, price, stock or market data; the `commerce` commands do, through the site ([Optimizely Commerce](commerce.md)). |
 
 A `<ref>` is a content id (`123`), a version (`123_456`), a content GUID, or a URL or path (`/en/about/`,
@@ -73,6 +74,46 @@ package isn't scanned (its types are listed), and `--role` matches only the role
 `Authenticated`, as mapped virtual roles (`EPiServer:Cms:MappedRoles`) are the site's to resolve. That path reads a
 test or production database as well (`--db <name>`); run it from the site's repository. On CMS 12 a stored
 `Everyone` stays when the code later gets `[Access]`; on CMS 13 the code's `[Access]` takes its place.
+
+### Who may edit what
+
+`access <ref>` answers for one item. With `--role`, `--boundaries` or `--explicit` instead of a ref, `access` reads the
+access rights of the whole tree in one pass (`tblContent` and `tblContentAccess`, the entries the CMS itself reads) and
+lists the places where they change, depth first by name, so the list reads as a map of the tree. It follows the CMS's
+rules, as `access <ref>` does: an item without entries of its own inherits its parent's, and a "For this page" folder
+and what is in it have the access rights of the content that owns it (`assetsOf`). The recycle bin is left out; the
+top of the list, each site's start page and the asset roots are always rows (`root: true`), even where nothing changes.
+`--under <ref>` lists one subtree. Paging (`--limit`, `--cursor`) works on the rows. It only reads: change an item's
+access rights with `access <ref> --grant ...`, one item at a time.
+
+`access --role <name>` lists where that role's levels change from the parent's:
+
+| Field | Meaning |
+|---|---|
+| `ref`, `name`, `type`, `kind`, `path` | the item where they change; `path` is its names from below the root, joined with ` / ` |
+| `levels` | the role's levels there: `Read`, `Create`, `Edit`, `Delete`, `Publish`, `Administer`, or `FullAccess`; `[]` where a row takes them away |
+| `via` | the entries that give them: the role itself, `Everyone`, `Authenticated`, a mapped virtual role such as `CmsEditors`, or `Creator` (as `{"name", "kind", "levels", "mask"}`) |
+| `creatorLevels` | more levels the `Creator` role gives: on content a user in the role created, only |
+| `items` | how many items below the row give the role the same levels, until the next row |
+| `from` | where the entries are stored: the item itself, or the ancestor it inherits from |
+
+`--level <levels>` keeps the rows where the role has at least those levels: `access --role WebEditors --level Edit` is
+where the role may edit. Without `opticli serve` the role's own entries, `Everyone` and `Authenticated` match by name,
+and `Creator` is the Creator role, with a warning: mapped virtual roles (`EPiServer:Cms:MappedRoles`) are the site's
+to resolve. With `opticli serve` running, the site says which of the names the access rights use the role is in
+(`meta.source: agent`); the access rights themselves are still read from the database.
+
+`access --boundaries` lists every item whose effective access rights differ from its parent's, with `entries` (as
+`access <ref>` shows them: `name`, `kind`, `levels`, `mask`), `inherited`, `from`, `assetsOf` and `items` below it.
+Entries that "Apply settings for all subitems" in admin mode copied onto the items below, equal to the parent's, are
+not boundaries. The result is `{"boundaries": [...], "roles": [...]}`: `roles` has every name the entries use, over all
+rows (not only this page), with `kind`, how many rows name it (`boundaries`) and how many items those rows cover
+(`items`), the most items first. It answers which roles a site's access rights use, also on an OpenID Connect site,
+where `users roles` can't. `--explicit` lists every item with entries of its own instead (what admin mode shows as not
+inherited), the same way, with `sameAsParent: true` on those whose entries equal the parent's: the copies.
+
+Users and visitor groups named in an access list are shown as they are stored; opticli doesn't read who is in a role.
+Commerce catalog content keeps its access rights in Commerce, not in these tables, and isn't listed.
 
 ## Writing (needs `opticli serve`)
 
