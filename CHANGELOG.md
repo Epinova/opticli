@@ -3,6 +3,14 @@
 Every release is on [nuget.org](https://www.nuget.org/packages/OptiCli). After updating, run `opticli skill install`
 again to update the skill.
 
+## Unreleased
+
+### CLI
+
+- An empty list (`[]`) written to a property that has no value, or an empty one, is left as it is: a ContentArea,
+  links, a block list, a list of refs or of the site's own items. The CMS stores an empty list as no value, so a plan
+  with `[]` was `saved` on every run instead of `unchanged`. This also applies to the MCP module's writes.
+
 ## 0.39.0 (30 November 2026)
 
 ### CLI

@@ -595,6 +595,24 @@ public class PropertyWriterTests
     }
 
     [Fact]
+    public void An_empty_list_for_a_property_without_a_value_is_left_as_it_is()
+    {
+        // The CMS stores an empty list as no value: written, it reads back as null, and a plan run again saves it every time.
+        var block = Block();
+        block.Property.Add(nameof(LinksBlock.Items), new PropertyItems { PropertyDefinitionID = 4 });
+        block.Property.Add(nameof(LinksBlock.Teasers), new PropertyTeasers { PropertyDefinitionID = 5 });
+        var empty = Array.Empty<object>();
+        Writer(CmsCaller.Developer).Writer.Apply(block, Values(new { Links = empty, Area = empty, Items = empty, Teasers = empty }));
+        Assert.All(new[] { "Links", "Area", "Items", "Teasers" }, name => Assert.Null(block.Property[name].Value));
+
+        // A list with items is still emptied.
+        var full = Block();
+        full.Property.Add(nameof(LinksBlock.Teasers), new PropertyTeasers { PropertyDefinitionID = 5, Value = new List<Teaser> { new() { Text = "Open" } } });
+        Writer(CmsCaller.Developer).Writer.Apply(full, Values(new { Teasers = empty }));
+        Assert.Empty((IList<Teaser>)full.Property["Teasers"].Value);
+    }
+
+    [Fact]
     public void A_publish_date_as_get_shows_it_to_the_millisecond_is_the_one_the_content_has()
     {
         // CMS 13 keeps ticks (datetime2); get shows milliseconds, as CMS 12's datetime holds them.

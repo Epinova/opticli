@@ -268,6 +268,8 @@ content it shows. `--at` and `--display` only apply to `add`; `--display` is che
   - List of the site's own items (`IList<SomeClass>` with a `PropertyList<T>`): an array of its items as objects, not
     JSON text in a string. A time counts as unchanged when it is the same instant (`08:00:00Z` and `09:00:00+01:00`),
     as the CMS reads a list's times back as local times.
+  - An empty list (`[]`) for any of these, a ContentArea or links empties a list that has items. For one with no items
+    it changes nothing, as the CMS stores an empty list as no value (`get` leaves it out).
   - Content provider content (e.g. DAM images, shown by `get` as `63__provider`) works wherever a content ref does:
     `HeroImage=63__provider`, a ContentArea item `{"ref":"63__provider"}`, or its GUID.
   - Link (`LinkItem`): `{"Button":{"href":"456","text":"Read more"}}`, optionally with `title` and `target`. `Button=456` or `Button=/en/about/` changes

@@ -902,6 +902,10 @@ internal sealed class PropertyWriter(
             case JsonValueKind.Null or JsonValueKind.Undefined:
                 property.Clear();
                 return;
+            case JsonValueKind.Array when value.GetArrayLength() == 0 && TakesList(property) && IsEmpty(property.Value):
+                // The CMS stores an empty list as no value and reads it back as null: written again, it would be a change
+                // every time, and a plan run again never unchanged.
+                return;
             case JsonValueKind.Array or JsonValueKind.String or JsonValueKind.Number when property is PropertyCategory:
                 // By name as well as id, unlike ParseToSelf; an empty list clears it.
                 var ids = Categories(value, property.Name);
@@ -992,6 +996,20 @@ internal sealed class PropertyWriter(
                 return;
         }
     }
+
+    /// <summary>A property whose value is a list: a ContentArea, links, categories, a block list, a list of references or of the site's own items.</summary>
+    private static bool TakesList(PropertyData property) =>
+        property is PropertyContentArea
+        || (property.PropertyValueType != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(property.PropertyValueType));
+
+    /// <summary>No value, or a list (an area) without items.</summary>
+    private static bool IsEmpty(object? value) => value switch
+    {
+        null => true,
+        ContentArea area => area.Count == 0,
+        System.Collections.IEnumerable items and not string => !items.GetEnumerator().MoveNext(),
+        _ => false,
+    };
 
     /// <summary>
     /// Whether <paramref name="given"/> is <paramref name="current"/> as JSON, where times count as the same when they

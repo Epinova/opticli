@@ -63,6 +63,12 @@
     {"op": "create", "id": "lists", "parent": "$edge", "type": "EdgePage", "name": "Lists", "publish": true,
      "properties": {
        "ListItems": [{"Text": "First"}, {"Text": "Second"}],
-       "Periods": [{"Opens": "1900-01-01T08:00:00Z", "Closes": "1900-01-01T20:00:00Z"}, {"Opens": "1900-01-01T09:30:00", "Closes": null}]}}
+       "Periods": [{"Opens": "1900-01-01T08:00:00Z", "Closes": "1900-01-01T20:00:00Z"}, {"Opens": "1900-01-01T09:30:00", "Closes": null}]}},
+
+    // Empty lists, which the CMS stores as no value: run again, they must stay unchanged.
+    {"op": "create", "id": "emptyLists", "parent": "$edge", "type": "EdgePage", "name": "Empty lists", "publish": true,
+     "properties": {"ListItems": [], "Periods": []}},
+    {"op": "create", "id": "emptyArea", "parent": "$edge", "type": "StandardPage", "name": "Empty area", "publish": true,
+     "properties": {"MainContentArea": []}}
   ]
 }
