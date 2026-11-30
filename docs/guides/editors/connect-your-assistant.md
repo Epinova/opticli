@@ -3,7 +3,7 @@ title: Connect your assistant to the CMS
 summary: Connect Claude or another assistant to your Optimizely site, sign in with your own CMS account, and check that it works.
 audience: editors
 order: 1
-written-for: 0.38.0
+written-for: 0.40.0
 ---
 
 By the end of this guide your AI assistant is connected to your Optimizely CMS site. It works as you: it sees what you
@@ -33,8 +33,11 @@ Your developer may give you an address on a host of its own instead. Use the one
 ### 2. Add the site to your assistant
 
 **Claude Desktop (recommended).** Ask your developer for the extension file, `opticli-cms.mcpb`. It is also attached
-to every [opticli release](https://github.com/epinova/opticli/releases). Open the file, or drag it into Claude
-Desktop's Settings → Extensions. Fill in **CMS address** with the site's address. Your developer may give you an
+to every [opticli release](https://github.com/epinova/opticli/releases). Save it in a folder on your computer, such as
+Downloads (not straight from an email or a zip file). Then right-click the file, choose **Open with** and then
+**Claude**. Dragging the file into Claude Desktop often doesn't work, so use Open with. Claude Desktop asks you to
+install the extension. Fill in **CMS address** with the site's address. Once installed, it is listed under Settings →
+Customize → Connectors, with the type Desktop. Your developer may give you an
 extension made for your site instead: it has the address built in, so you aren't asked for it, and you can install
 one for the test site and one for the live site side by side. The extension connects from your own computer, so it
 also works when the site is only reachable on your company network. You don't need to install anything else.
@@ -108,8 +111,8 @@ in again the same way.
 - **"No access" and "isn't an editor on this site".** Your account doesn't have a role that may connect an assistant.
   Ask your CMS administrator.
 - **"Unknown app".** The site has forgotten your assistant, usually because an earlier sign-in wasn't finished. The
-  Claude Desktop extension registers again by itself the next time it starts: turn it off and on again in Settings →
-  Extensions. With another assistant, remove the connector or server and add it again.
+  Claude Desktop extension registers again by itself the next time it starts: turn it off and on again under Settings →
+  Customize → Connectors. With another assistant, remove the connector or server and add it again.
 - **A web-based assistant can't reach the site at all.** The site is probably only on your company network. Use the
   Claude Desktop extension, or ask your developer.
 - **The assistant says it isn't allowed to change or publish anything.** You may have unticked it on the consent page,

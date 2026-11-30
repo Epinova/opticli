@@ -13,15 +13,15 @@ connects, the editor's browser opens the site's login page, then the module's co
 
 - **Claude Desktop extension (recommended for editors):**
   [opticli-cms.mcpb](https://github.com/epinova/opticli/releases/latest/download/opticli-cms.mcpb), attached to every
-  [GitHub release](https://github.com/epinova/opticli/releases). Send it to the editors. They open the file (or drag it
-  into Claude Desktop's Settings → Extensions) and fill in the site's address: for `https://www.example.com` the
-  extension tries the default paths, CMS 12's `/episerver/opticli/mcp` and then CMS 13's `/optimizely/opticli/mcp`, and
-  takes the one that answers as the MCP endpoint does. A full endpoint URL works for another `BasePath` or a dedicated
-  host. The first time Claude uses it,
-  the editor's browser opens the site's login page, then the consent page. The extension connects from the editor's
-  own machine (through [mcp-remote](https://www.npmjs.com/package/mcp-remote), which keeps the sign-in in
-  `~/.mcp-auth`), and nobody has to add a connector for the organization. Claude Desktop runs it with its own Node.js,
-  so editors install nothing else.
+  [GitHub release](https://github.com/epinova/opticli/releases). Send it to the editors. They save it, right-click it,
+  choose Open with and then Claude, and fill in the site's address. Dragging the file into Claude Desktop often doesn't
+  work. Installed, it is listed under Settings → Customize → Connectors with the type Desktop. For
+  `https://www.example.com` the extension tries the default paths, CMS 12's `/episerver/opticli/mcp` and then CMS 13's
+  `/optimizely/opticli/mcp`, and takes the one that answers as the MCP endpoint does. A full endpoint URL works for
+  another `BasePath` or a dedicated host. The first time Claude uses it, the editor's browser opens the site's login
+  page, then the consent page. The extension connects from the editor's own machine (through
+  [mcp-remote](https://www.npmjs.com/package/mcp-remote), which keeps the sign-in in `~/.mcp-auth`), and nobody has to
+  add a connector for the organization. Claude Desktop runs it with its own Node.js, so editors install nothing else.
 - **Custom connector (claude.ai in the browser, mobile, or Claude Desktop without the extension):** add a custom
   connector with the MCP endpoint's URL (on Team and Enterprise plans an owner may have to add it for the
   organization). Claude opens the site's login page, then the module's consent page. Connectors call the site from
