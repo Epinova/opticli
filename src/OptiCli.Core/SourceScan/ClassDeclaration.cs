@@ -19,5 +19,8 @@ public sealed record ClassDeclaration(
     /// </summary>
     public bool IsInterface { get; init; }
 
+    /// <summary>Index in the file text where the declaration's line starts (its modifiers; the attributes come before it).</summary>
+    public int Start { get; init; }
+
     public bool Contains(int index) => index > BodyStart && index < BodyEnd;
 }

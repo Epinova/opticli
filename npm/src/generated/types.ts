@@ -38,7 +38,7 @@ export interface AccessEntry {
 }
 
 /** Entry kinds, from `SecurityEntityType` (stored as `tblContentAccess.IsRole`). */
-export type AccessKind = 'user' | 'role' | 'visitorGroup';
+export type AccessKind = 'user' | 'role' | 'visitorGroup' | 'application';
 
 /** The effective ACL of an item. */
 export interface AccessList {
@@ -259,6 +259,18 @@ export interface CategoryInfo {
   /** Content items (any language, version or property) that have it. */
   items: number;
   guid: string;
+}
+
+export type ChildAvailability = 'all' | 'none' | 'specific';
+
+/** Which page types may be created below a page type. */
+export interface ChildTypesView {
+  /** `all`, `none`, or `specific` (then `Allowed`). */
+  availability: ChildAvailability;
+  /** For specific: the page types allowed, by name (none: only other kinds, such as folders). */
+  allowed: string[];
+  /** Where that is set: `stored` (admin mode's list of page types allowed below it, merged with the code's), `code` (`[AvailableContentTypes]` on the class or a base class, or another class's IncludeOn/ExcludeOn naming it), `default` (neither: all). */
+  from: TypeAccessOrigin;
 }
 
 export interface ClassFile {
@@ -1705,6 +1717,26 @@ export interface TreeResult {
   capped?: boolean;
 }
 
+export interface TypeAccessEntry {
+  name: string;
+  /** One of `AccessKinds`. */
+  kind: AccessKind | (string & {});
+}
+
+export type TypeAccessOrigin = 'stored' | 'code' | 'default';
+
+/** Who may create a type, as `types --access` and `type` show it. */
+export interface TypeAccessView {
+  /** The entries that give Create (by name, then kind); `Everyone` when nothing restricts it. */
+  create: TypeAccessEntry[];
+  /** Where that is set: `stored` (admin mode: the database holds other entries than the code or the default gives), `code` (`[Access]` on the class), `default` (neither: everyone). */
+  createFrom: TypeAccessOrigin;
+  /** For `code`: the `[Access]` attribute's file and line, relative to the site's sources, when the scan finds it. */
+  createSource?: string;
+  /** False: the edit UI offers the type to nobody, whatever the entries say. */
+  availableInEditMode: boolean;
+}
+
 export interface TypeDetails {
   name: string;
   guid: string;
@@ -1731,6 +1763,10 @@ export interface TypeDetails {
   displayTemplates?: string[];
   /** CMS 13: the external content source the type belongs to; its content isn't in this database. */
   source?: string;
+  /** Who may create content of the type: create (Everyone when nothing restricts it), createFrom (stored, code or default), createSource and availableInEditMode, as `opticli types --access` shows them. */
+  access?: TypeAccessView;
+  /** A page type: the page types that may be created below its pages, and where that is set. */
+  children?: ChildTypesView;
 }
 
 export interface TypeSummary {
@@ -1753,6 +1789,16 @@ export interface TypeSummary {
   contracts?: string[];
   /** CMS 13: the external content source the type belongs to; its content isn't in this database. */
   source?: string;
+  /** With --access (or --role): the entries that may create content of the type (by name, then kind); Everyone when nothing restricts it. */
+  create?: TypeAccessEntry[];
+  /** With --access: where `create` is set: `stored` (admin mode), `code` (`[Access]` on the class), `default` (neither). */
+  createFrom?: TypeAccessOrigin;
+  /** With --access, for `code`: the `[Access]` attribute's file and line in the site's sources. */
+  createSource?: string;
+  /** With --access: false when the edit UI offers the type to nobody (`AvailableInEditMode` in code, or admin mode), whatever `create` says. */
+  availableInEditMode?: boolean;
+  /** With --role: the entries that give the role Create: the role itself, Everyone, Authenticated, or (with `opticli serve` running) a mapped virtual role such as CmsEditors. */
+  via?: string[];
 }
 
 /** A row of `where-used --type`: an instance of the type (`InstanceUsage`), or on CMS 13 the last row, the type's inline blocks (`InlineUsages`, `inline: true`). Written as the row it is. */

@@ -166,7 +166,7 @@ const specs: Readonly<Record<string, Readonly<Record<string, Flag>>>> = {
   whereUsed: { site: '--site', pages: '--pages', type: '--type', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   access: { site: '--site', grant: '--grant', user: '--user', revoke: '--revoke', breakInheritance: '--break-inheritance', inherit: '--inherit', allowUnknownRole: '--allow-unknown-role', dryRun: '--dry-run', acceptDrift: '--accept-drift', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   trash: { since: '--since', by: '--by', type: '--type', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
-  types: { kind: '--kind', unused: '--unused', orphaned: '--orphaned', sort: '--sort', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
+  types: { kind: '--kind', unused: '--unused', orphaned: '--orphaned', access: '--access', role: '--role', sort: '--sort', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   type: { connection: '--connection', connectionName: '--connection-name', db: '--db' },
   allowedIn: { kind: '--kind', explicit: '--explicit', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   languages: { all: '--all', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
@@ -1016,8 +1016,16 @@ export abstract class OptiCliCommands {
    * says which classes it can't load; without it the site's sources are scanned (by GUID, then name) for the types of
    * its own assemblies only (a warning says so), on CMS 13 together with the GUIDs of the build output's classes.
    * `types remove`, `types remove-property` and `types prune` remove such orphans through the site (needs `opticli serve`).
+   * --access: who may create each type: create (the ACL's Create entries, Everyone when nothing restricts it), createFrom
+   * (stored: set in admin mode; code: [Access] on the class, at createSource; default: neither) and availableInEditMode
+   * (false: offered to nobody). --role <name>: only the types that role may create, with via (the entries that give it).
+   * With `opticli serve` running the site answers (packages' classes and mapped virtual roles included); without it the
+   * database and a scan of the site's sources do, with a warning. `opticli type <name>` adds the page types allowed below
+   * a page type (children).
    * Example: opticli types --kind block --sort instances --limit 10
    * Example: opticli types --orphaned
+   * Example: opticli types --kind block --unused --access
+   * Example: opticli types --kind page --role WebEditors
    */
   async types(options?: TypesOptions, call?: RunOptions): Promise<TypeSummary[]> {
     return this.#data<TypeSummary[]>(argv(['types'], [], options, specs.types), call);
@@ -1037,6 +1045,11 @@ export abstract class OptiCliCommands {
    * Views are matched by name and @model, so teaser/partial views appear next to the page template; a controller
    * (ContentController/PageController<T>) or view component is not listed: search the code for the class name.
    * Reverse question (which properties accept a type): opticli allowed-in <type>.
+   * access: who may create content of the type (create, createFrom: stored, code or default, createSource,
+   * availableInEditMode), as `opticli types --access` shows it. children, for a page type: the page types that may be
+   * created below its pages (availability all, none or specific with allowed; from: stored when admin mode set it, code
+   * for [AvailableContentTypes] on the class or another class's IncludeOn/ExcludeOn, default). With `opticli serve`
+   * running the site answers both; otherwise the database and a scan of the site's sources.
    * CMS 13: compositionBehaviors, contracts (the interfaces it implements; for a contract, implementedBy), blueprints
    * and the displayTemplates its content can use in a Visual Builder composition. An experience's or section's Layout
    * and UnstructuredData properties hold its composition, which `opticli get` shows as such.

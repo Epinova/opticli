@@ -10,8 +10,8 @@
 | `db list`, `db use`, `db forget` | the development database (see [Which database](databases.md#which-database)) |
 | `db add <name> --role R`, `db remove <name>`, `db role <id\|name> R` | other environments' databases by name, and roles: `prod` is only read (see [Environments](databases.md#environments)) |
 | `sites`, `languages` | site definitions (CMS 13: applications) and hosts; language branches (`--all` with the disabled ones) |
-| `types [--kind] [--unused] [--orphaned] [--sort]` | content types with instance counts and kinds (page, block, media, folder, other; on CMS 13 also experience, section, element, contract); `--orphaned`: types whose class is gone from the code, which the CMS keeps while content uses them (the running site checks every class, `meta.source: agent`; otherwise the site's sources are scanned for its own types, with a warning saying why); see [Orphaned content types](database-maintenance.md#orphaned-content-types-and-properties) for removing them |
-| `type <name>` | properties (type, culture-specific, required, tab, order, source line, `[AllowedTypes]`; one that isn't in the code with how many values it has stored), C# class file, views |
+| `types [--kind] [--unused] [--orphaned] [--access] [--role] [--sort]` | content types with instance counts and kinds (page, block, media, folder, other; on CMS 13 also experience, section, element, contract); `--orphaned`: types whose class is gone from the code, which the CMS keeps while content uses them (the running site checks every class, `meta.source: agent`; otherwise the site's sources are scanned for its own types, with a warning saying why); see [Orphaned content types](database-maintenance.md#orphaned-content-types-and-properties) for removing them; `--access` and `--role <name>`: who may create each type (see [Who may create a type](#who-may-create-a-type)) |
+| `type <name>` | properties (type, culture-specific, required, tab, order, source line, `[AllowedTypes]`; one that isn't in the code with how many values it has stored), C# class file, views; `access` (who may create it) and, for a page type, `children` (the page types allowed below it), see [Who may create a type](#who-may-create-a-type) |
 | `allowed-in <type> [--kind] [--explicit]` | which ContentArea/reference properties accept a type, from `[AllowedTypes]` in code (`--explicit`: only those whose attribute names the type or a base type, not unrestricted ones) |
 | `get <ref> [--lang] [--version] [--fields] [--expand] [--variation] [--all-properties]` | one item, typed and decoded (ContentAreas, local blocks, rich-text links; on CMS 13 a Visual Builder composition, and `--variation` for a content variation); properties without a value are left out unless `--all-properties` (as `null`) |
 | `tree <ref> [--depth]`, `children`, `ancestors` | the content tree (`tree`: 2 levels down unless `--depth`, at most 5000 items, then `capped`) |
@@ -38,6 +38,41 @@ can pass that form back in property values, ContentArea items and links. The id 
 the GUID is the same in every environment. `--lang <code>` picks the language branch. The default is the master
 language, or the language the URL selects. On CMS 13, Visual Builder blueprints are left out of `tree`, `children`,
 `find`, `search` and `drafts` unless `--blueprints`.
+
+### Who may create a type
+
+`types --access` adds to each content type who may create content of it, and `type <name>` the same as `access`:
+
+| Field | Meaning |
+|---|---|
+| `create` | the entries of the type's access list that give Create, by name: `{"name", "kind"}` with kind `role`, `user`, `visitorGroup` or `application`. `Everyone` when nothing restricts it. A user named here is named on the type itself; opticli doesn't read who is in a role |
+| `createFrom` | where that is set, so you know where to change it: `stored` (admin mode, on the content type: the database holds other entries than the code gives), `code` (`[Access(Roles = ..., Users = ..., VisitorGroups = ...)]` on the class, at `createSource`, `file:line` in the site's sources), `default` (neither: everyone) |
+| `availableInEditMode` | `false`: the edit UI offers the type to nobody, whatever `create` says (`[ContentType(AvailableInEditMode = false)]` in code, or admin mode's setting, which wins) |
+
+`types --role <name>` lists only the types that role may create, with `via`: the entries that give it Create (the role
+itself, `Everyone`, `Authenticated`, or a mapped virtual role such as `CmsEditors`). It implies `--access` and works
+with `--kind`, `--unused`, `--sort` and paging, as `--access` does: `types --kind block --unused --access` lists the
+unused block types and who may create them.
+
+For a page type, `type <name>` also has `children`: which page types the edit UI offers below its pages.
+`availability` is `all`, `none`, or `specific` with `allowed` (the page types, by name; other kinds such as folders
+aren't listed), and `from` says where it is set: `stored` (admin mode's list of page types allowed below it, merged with the
+code's), `code` (`[AvailableContentTypes(...)]` on the class or a base class, or another class's `IncludeOn` or
+`ExcludeOn` naming it), or `default` (all). The CMS merges code and admin mode as follows. A `typeof(...)` stands for
+the class and every class derived from it (an interface: every class that implements it). Admin mode stores only how its
+list differs from the code's: types it took away and types it added; a stored none or all is final. Without a stored
+setting, `Include` (or `IncludeOn` together with `Exclude`) lists the types, `Exclude` alone allows every type but
+those, and otherwise everything is allowed, also for `Availability.Specific` with no types. CMS 13 ignores a stored
+setting of a type without a class; CMS 12 uses it.
+
+With `opticli serve` running, the running site answers (`meta.source: agent`): its content type repository and
+availability service, packages' classes included, and for `--role` the site's virtual roles. Without it, opticli reads
+the database (`tblContentType.ACL` and `Available`, `tblContentTypeToContentType`) and scans the site's sources for
+`[Access]`, `AvailableInEditMode` and `[AvailableContentTypes]`, as the CMS combines them, with a warning: a class from a
+package isn't scanned (its types are listed), and `--role` matches only the role's own entry, `Everyone` and
+`Authenticated`, as mapped virtual roles (`EPiServer:Cms:MappedRoles`) are the site's to resolve. That path reads a
+test or production database as well (`--connection-name`); run it from the site's repository. On CMS 12 a stored
+`Everyone` stays when the code later gets `[Access]`; on CMS 13 the code's `[Access]` takes its place.
 
 ## Writing (needs `opticli serve`)
 

@@ -91,6 +91,83 @@ internal static class CSharpText
         yield return text[start..];
     }
 
+    /// <summary>
+    /// Where the attributes written before the declaration starting at <paramref name="start"/> begin: just after the last
+    /// <c>;</c>, <c>{</c> or <c>}</c> outside brackets, strings and comments.
+    /// </summary>
+    public static int AttributeSectionStart(string text, int start)
+    {
+        var depth = 0;
+        var section = 0;
+        for (var i = 0; i < start && i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                i = text.IndexOf('\n', i) is var eol && eol < 0 ? text.Length : eol;
+            }
+            else if (c == '/' && i + 1 < text.Length && text[i + 1] == '*')
+            {
+                i = text.IndexOf("*/", i + 2, StringComparison.Ordinal) is var end && end < 0 ? text.Length : end + 1;
+            }
+            else if (c == '"')
+            {
+                i = SkipString(text, i);
+            }
+            else if (c == '\'')
+            {
+                i = SkipChar(text, i);
+            }
+            else if (c is '[' or '(')
+            {
+                depth++;
+            }
+            else if (c is ']' or ')')
+            {
+                depth = Math.Max(0, depth - 1);
+            }
+            else if (c is ';' or '{' or '}' && depth == 0)
+            {
+                section = i + 1;
+            }
+        }
+        return section;
+    }
+
+    /// <summary>
+    /// <paramref name="text"/> with its <c>//</c> and <c>/* */</c> comments removed (strings kept as they are, and the line
+    /// breaks of comments, so lines still count the same).
+    /// </summary>
+    public static string WithoutComments(string text)
+    {
+        var result = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '/' && i + 1 < text.Length && text[i + 1] == '/')
+            {
+                i = text.IndexOf('\n', i) is var eol && eol < 0 ? text.Length : eol - 1;
+            }
+            else if (c == '/' && i + 1 < text.Length && text[i + 1] == '*')
+            {
+                var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal) is var found && found < 0 ? text.Length : found + 2;
+                result.Append(' ').Append('\n', text.AsSpan(i, end - i).Count('\n'));
+                i = end - 1;
+            }
+            else if (c == '"')
+            {
+                var close = Math.Min(SkipString(text, i), text.Length - 1);
+                result.Append(text, i, close - i + 1);
+                i = close;
+            }
+            else
+            {
+                result.Append(c);
+            }
+        }
+        return result.ToString();
+    }
+
     private static int SkipString(string text, int quote)
     {
         if (string.CompareOrdinal(text, quote, "\"\"\"", 0, 3) == 0)

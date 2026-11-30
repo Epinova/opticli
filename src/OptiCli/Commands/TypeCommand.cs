@@ -44,6 +44,15 @@ internal static class TypeCommand
 
         /// <summary>CMS 13: the external content source the type belongs to; its content isn't in this database.</summary>
         public string? Source { get; init; }
+
+        /// <summary>
+        /// Who may create content of the type: create (Everyone when nothing restricts it), createFrom (stored, code or
+        /// default), createSource and availableInEditMode, as `opticli types --access` shows them.
+        /// </summary>
+        public TypeAccessView? Access { get; init; }
+
+        /// <summary>A page type: the page types that may be created below its pages, and where that is set.</summary>
+        public ChildTypesView? Children { get; init; }
     }
 
     /// <param name="Source">Where the property is declared in code (<c>path:line</c>, relative to sourceRoot).</param>
@@ -91,6 +100,11 @@ internal static class TypeCommand
             Views are matched by name and @model, so teaser/partial views appear next to the page template; a controller
             (ContentController/PageController<T>) or view component is not listed: search the code for the class name.
             Reverse question (which properties accept a type): opticli allowed-in <type>.
+            access: who may create content of the type (create, createFrom: stored, code or default, createSource,
+            availableInEditMode), as `opticli types --access` shows it. children, for a page type: the page types that may be
+            created below its pages (availability all, none or specific with allowed; from: stored when admin mode set it, code
+            for [AvailableContentTypes] on the class or another class's IncludeOn/ExcludeOn, default). With `opticli serve`
+            running the site answers both; otherwise the database and a scan of the site's sources.
             CMS 13: compositionBehaviors, contracts (the interfaces it implements; for a contract, implementedBy), blueprints
             and the displayTemplates its content can use in a Visual Builder composition. An experience's or section's Layout
             and UnstructuredData properties hold its composition, which `opticli get` shows as such.
@@ -130,11 +144,24 @@ internal static class TypeCommand
                     Source = type.Source,
                 };
             }
+            var warnings = new List<string>();
+            var (access, whyNot) = await TypeAccessLoader.LoadAsync(context, db, types, null, cancellationToken);
+            if (access is not null)
+            {
+                details = details with { Access = access.View(type), Children = access.Children(type) };
+                warnings.AddRange(access.WarningsFor(type));
+            }
+            else
+            {
+                warnings.Add($"Who may create the type (access) isn't shown: {whyNot}.");
+            }
             var notInCode = details.Properties.Where(p => p.ExistsOnModel == false).Select(p => p.Name).ToList();
-            return new CommandResult<TypeDetails>(details, Warnings: notInCode.Count == 0 ? null :
-            [
-                $"In the database but not in the type's code (existsOnModel: false): {string.Join(", ", notInCode)}. The CMS keeps a property removed from code while it has values (values), and properties added in admin mode look the same. values counts the CMS's own tables: what a content provider (a catalog, a DAM) keeps for it isn't seen here; `opticli types remove-property <type> <property> --dry-run` asks the site, which asks the providers.",
-            ]);
+            if (notInCode.Count > 0)
+            {
+                warnings.Add($"In the database but not in the type's code (existsOnModel: false): {string.Join(", ", notInCode)}. The CMS keeps a property removed from code while it has values (values), and properties added in admin mode look the same. values counts the CMS's own tables: what a content provider (a catalog, a DAM) keeps for it isn't seen here; `opticli types remove-property <type> <property> --dry-run` asks the site, which asks the providers.");
+            }
+            return new CommandResult<TypeDetails>(details, Warnings: warnings.Count > 0 ? warnings : null,
+                Source: access?.FromSite == true ? Core.Writes.WriteExecutor.AgentSource : CommandResult.DbSource);
         });
         return command;
     }

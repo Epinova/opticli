@@ -34,6 +34,7 @@
 @epinova/opticli interface CatalogTreeItem
 @epinova/opticli interface CategoriesOptions
 @epinova/opticli interface CategoryInfo
+@epinova/opticli interface ChildTypesView
 @epinova/opticli interface ChildrenOptions
 @epinova/opticli interface ClassFile
 @epinova/opticli interface CommerceChildrenOptions
@@ -195,6 +196,8 @@
 @epinova/opticli interface TreeNode
 @epinova/opticli interface TreeOptions
 @epinova/opticli interface TreeResult
+@epinova/opticli interface TypeAccessEntry
+@epinova/opticli interface TypeAccessView
 @epinova/opticli interface TypeDetails
 @epinova/opticli interface TypeOptions
 @epinova/opticli interface TypeSummary
@@ -225,6 +228,7 @@
 @epinova/opticli type AgentState
 @epinova/opticli type AppliedStep
 @epinova/opticli type CatalogKind
+@epinova/opticli type ChildAvailability
 @epinova/opticli type CommerceWriteStatus
 @epinova/opticli type ContentAreaItem
 @epinova/opticli type ContentKind
@@ -257,6 +261,7 @@
 @epinova/opticli type SharedBlockAction
 @epinova/opticli type SiteHostStatus
 @epinova/opticli type SqlValue
+@epinova/opticli type TypeAccessOrigin
 @epinova/opticli type TypeUsageRow
 @epinova/opticli type VersionStatus
 @epinova/opticli/playwright class Cms
@@ -278,6 +283,7 @@ AccessEntry.kind
 AccessEntry.levels
 AccessEntry.mask
 AccessEntry.name
+AccessKind = 'application'
 AccessKind = 'role'
 AccessKind = 'user'
 AccessKind = 'visitorGroup'
@@ -634,6 +640,12 @@ CategoryInfo.parent?
 CategoryInfo.path
 CategoryInfo.selectable
 CategoryInfo.visible
+ChildAvailability = 'all'
+ChildAvailability = 'none'
+ChildAvailability = 'specific'
+ChildTypesView.allowed
+ChildTypesView.availability
+ChildTypesView.from
 ChildrenOptions.blueprints?
 ChildrenOptions.connection?
 ChildrenOptions.connectionName?
@@ -2697,8 +2709,19 @@ TreeOptions.limit?
 TreeOptions.site?
 TreeResult.capped?
 TreeResult.root
+TypeAccessEntry.kind
+TypeAccessEntry.name
+TypeAccessOrigin = 'code'
+TypeAccessOrigin = 'default'
+TypeAccessOrigin = 'stored'
+TypeAccessView.availableInEditMode
+TypeAccessView.create
+TypeAccessView.createFrom
+TypeAccessView.createSource?
+TypeDetails.access?
 TypeDetails.base?
 TypeDetails.blueprints?
+TypeDetails.children?
 TypeDetails.classes?
 TypeDetails.compositionBehaviors?
 TypeDetails.contracts?
@@ -2719,9 +2742,13 @@ TypeDetails.views?
 TypeOptions.connection?
 TypeOptions.connectionName?
 TypeOptions.db?
+TypeSummary.availableInEditMode?
 TypeSummary.blueprints?
 TypeSummary.compositionBehaviors?
 TypeSummary.contracts?
+TypeSummary.create?
+TypeSummary.createFrom?
+TypeSummary.createSource?
 TypeSummary.displayName?
 TypeSummary.guid
 TypeSummary.inlineUses?
@@ -2731,8 +2758,10 @@ TypeSummary.modelType?
 TypeSummary.name
 TypeSummary.originUnknown?
 TypeSummary.source?
+TypeSummary.via?
 TypeUsageRow = InlineUsages
 TypeUsageRow = InstanceUsage
+TypesOptions.access?
 TypesOptions.connection?
 TypesOptions.connectionName?
 TypesOptions.cursor?
@@ -2740,6 +2769,7 @@ TypesOptions.db?
 TypesOptions.kind?
 TypesOptions.limit?
 TypesOptions.orphaned?
+TypesOptions.role?
 TypesOptions.sort?
 TypesOptions.unused?
 UnpublishOptions.acceptDrift?

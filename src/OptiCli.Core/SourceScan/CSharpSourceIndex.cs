@@ -103,6 +103,7 @@ public sealed partial class CSharpSourceIndex
                 close)
             {
                 IsInterface = match.Groups["kind"].Value == "interface",
+                Start = match.Index,
             });
             previousEnd = match.Index + match.Length;
         }

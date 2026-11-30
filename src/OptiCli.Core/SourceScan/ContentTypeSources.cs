@@ -148,6 +148,21 @@ public static partial class ContentTypeSources
         UiHint = derived.UiHint ?? overridden.UiHint,
     };
 
+    /// <summary>
+    /// <paramref name="type"/>'s parts (every declaration of a partial class), then its base classes' found in the index,
+    /// nearest first.
+    /// </summary>
+    public static IEnumerable<IReadOnlyList<ClassDeclaration>> ClassChain(CSharpSourceIndex index, ClassDeclaration type)
+    {
+        var visited = new HashSet<(string?, string)>();
+        IReadOnlyList<ClassDeclaration>? parts = PartsOf(index, type);
+        for (var depth = 0; parts is { Count: > 0 } && depth < MaxBaseDepth && visited.Add((parts[0].Namespace, parts[0].Name)); depth++)
+        {
+            yield return parts;
+            parts = BaseClass(index, parts);
+        }
+    }
+
     /// <summary>All declarations of the same class: a partial class is spread over several files.</summary>
     private static IReadOnlyList<ClassDeclaration> PartsOf(CSharpSourceIndex index, ClassDeclaration type) =>
         index.Classes.Where(c => c.Name == type.Name && c.Namespace == type.Namespace).ToList();

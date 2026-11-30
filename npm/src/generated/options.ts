@@ -284,6 +284,10 @@ export interface TypesOptions extends CommonOptions {
   unused?: boolean;
   /** Only types whose class is gone from the code, which the CMS keeps because content (or a property) still uses them. Asks the running site when `opticli serve` runs (every class, packages' too); otherwise scans the site's sources for the types of its own assemblies. */
   orphaned?: boolean;
+  /** Also who may create each type (create, createFrom: stored, code or default, createSource) and availableInEditMode. Asks the running site when `opticli serve` runs; otherwise reads the database and scans the site's sources. */
+  access?: boolean;
+  /** Only the types this role may create, with via: the entries that give it Create (implies --access). Without `opticli serve` the role's own entry, Everyone and Authenticated are matched by name; the running site also resolves mapped virtual roles (CmsEditors, CmsAdmins). */
+  role?: string;
   /**
    * name, or instances (most used first).
    * @defaultValue `"name"`

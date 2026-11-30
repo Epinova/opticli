@@ -79,6 +79,7 @@ internal static class AgentMiddleware
         [AgentEndpoint.Drift] = Read(request => DriftEndpoint.Handle(request)),
         [AgentEndpoint.Type] = Read(request => TypeOperation.Run(request.Call, request.Argument)),
         [AgentEndpoint.TypesWithoutCode] = Read(request => TypesWithoutCodeEndpoint.Handle(request)),
+        [AgentEndpoint.TypesAccess] = Read(request => TypesAccessEndpoint.Handle(request)),
         [AgentEndpoint.Read] = Read(request => ReadEndpoint.Handle(request)),
         [AgentEndpoint.RestoreParents] = Read(request => RestoreParentsEndpoint.Handle(request)),
         // A sealed apply's providers: what the site runs with, and sending what the event provider queued (no content changes).

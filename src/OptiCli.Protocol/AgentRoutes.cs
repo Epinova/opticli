@@ -78,6 +78,18 @@ public static partial class AgentRoutes
     public static readonly string TypesWithoutCode = $"{Prefix}/types-without-code";
 
     /// <summary>
+    /// <c>GET /v1/types-access</c>, optionally <c>?role=name</c>. Response: <see cref="TypesAccessResult"/>: each content
+    /// type's Create entries, whether it is available in edit mode, and for page types the merged child rules, as the
+    /// running site has them. With a role, also which entries give that role Create (<see cref="TypeAccessFacts.Via"/>),
+    /// virtual roles (Everyone, Authenticated, mapped roles such as CmsEditors) resolved by the site. For
+    /// <c>opticli types --access</c>, <c>types --role</c> and <c>type</c>. Read-only.
+    /// </summary>
+    public static readonly string TypesAccess = $"{Prefix}/types-access";
+
+    /// <summary><see cref="TypesAccess"/> for one role.</summary>
+    public static string TypesAccessFor(string role) => $"{TypesAccess}?role={Uri.EscapeDataString(role)}";
+
+    /// <summary>
     /// <c>POST /v1/types/remove</c>. Body: <see cref="OrphanRemovalRequest"/>. Response: <see cref="OrphanRemovalResult"/>.
     /// Removes content types whose class the running site can't load and properties that aren't in their type's code,
     /// through <c>IContentTypeRepository.Delete</c> and <c>IPropertyDefinitionRepository.Delete</c>; nothing else. Errors

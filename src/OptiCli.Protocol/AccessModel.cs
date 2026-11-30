@@ -78,11 +78,15 @@ public static class AccessKinds
     public const string Role = "role";
     public const string VisitorGroup = "visitorGroup";
 
+    /// <summary><c>SecurityEntityType.Application</c>: an <c>[Access(Applications = ...)]</c> entry on a content type.</summary>
+    public const string Application = "application";
+
     public static string From(int entityType) => entityType switch
     {
         0 => User,
         1 => Role,
         2 => VisitorGroup,
+        3 => Application,
         _ => $"type{entityType}",
     };
 }

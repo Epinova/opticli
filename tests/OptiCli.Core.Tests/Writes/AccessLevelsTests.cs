@@ -51,5 +51,7 @@ public class AccessLevelsTests
     [InlineData(0, "user")]
     [InlineData(1, "role")]
     [InlineData(2, "visitorGroup")]
+    [InlineData(3, "application")]
+    [InlineData(7, "type7")]
     public void Entry_kinds_come_from_the_security_entity_type(int type, string kind) => Assert.Equal(kind, AccessKinds.From(type));
 }
