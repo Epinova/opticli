@@ -48,13 +48,14 @@ opticli types --kind page --access
 ```
 
 ```json
-{"name":"ArticlePage","kind":"page","instances":12,"create":[{"name":"WebAdmins","kind":"role"}],"createFrom":"code","createSource":"Models/Pages/ArticlePage.cs:9","availableInEditMode":true}
-{"name":"LandingPage","kind":"page","instances":3,"create":[{"name":"CmsEditors","kind":"role"},{"name":"jane@alloy.example.com","kind":"user"}],"createFrom":"stored","availableInEditMode":true}
-{"name":"StandardPage","kind":"page","instances":40,"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true}
+{"name":"ArticlePage","kind":"page","instances":5,"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true}
+{"name":"LandingPage","kind":"page","instances":1,"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true}
+{"name":"StandardPage","kind":"page","instances":35,"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true}
 ```
 
-`create` lists the roles, users and visitor groups that may create content of the type. `createFrom` says where that
-is set, and so where to change it:
+Alloy restricts none of its types, so each is open to `Everyone` and `createFrom` is `default`. On your site,
+`create` lists the roles, users and visitor groups that may create content of the type, for example
+`[{"name":"WebAdmins","kind":"role"}]`. `createFrom` says where that is set, and so where to change it:
 
 | `createFrom` | Set in | Change it |
 |---|---|---|
@@ -72,13 +73,14 @@ opticli types --kind page --role WebEditors
 ```
 
 ```json
-{"name":"LandingPage","kind":"page","instances":3,"create":[{"name":"CmsEditors","kind":"role"},{"name":"jane@alloy.example.com","kind":"user"}],"createFrom":"stored","availableInEditMode":true,"via":["CmsEditors"]}
-{"name":"StandardPage","kind":"page","instances":40,"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true,"via":["Everyone"]}
+{"name":"LandingPage","kind":"page","instances":1,"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true,"via":["Everyone"]}
+{"name":"StandardPage","kind":"page","instances":35,"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true,"via":["Everyone"]}
 ```
 
 `via` names the entries that give the role Create. `Everyone` and `Authenticated` count for every role. A mapped role
 such as `CmsEditors` (`EPiServer:Cms:MappedRoles` in the site's configuration) is resolved only by the running site:
-without `opticli serve`, `LandingPage` above would be missing, and a warning says so. opticli doesn't list who is in a
+with `opticli serve`, a type only `CmsEditors` may create is listed with `"via":["CmsEditors"]`; without it, that type
+is missing, and a warning says so. opticli doesn't list who is in a
 role: the answer is in roles, as the access rights are.
 
 ### 4. See which page types are offered below a page type
