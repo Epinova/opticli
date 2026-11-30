@@ -63,7 +63,7 @@ tests change (and put back), CMS projects (one with an item marked Ready to publ
 job of its own. `tests/fixtures/edge-cases/` builds them from an Alloy
 site (`dotnet new epi-alloy-mvc`) without changing it. `setup.sh` copies the site and its database, adds
 `EdgeCasesFixture.cs` (the extra content types, plus a startup module for what a plan can't create) and
-`JobsFixture.cs`, `UsersFixture.cs`, `OrphansFixture.cs`, `../projects/ProjectsFixture.cs` and `Cms12Fixture.cs` (on
+`JobsFixture.cs`, `UsersFixture.cs`, `OrphansFixture.cs`, `TypeAccessFixture.cs`, `../projects/ProjectsFixture.cs` and `Cms12Fixture.cs` (on
 CMS 13 `Cms13Fixture.cs`: the CMS-specific parts, such as the hosts sites), and applies `edge-cases.plan.json`. At
 startup the fixture makes the projects "Edge project" (the approval root's draft) and "Edge campaign" (two pages of its
 own, one draft marked ready and one not). `ProjectsFixture.cs` is a site handler that runs during a project publish: it
@@ -77,7 +77,14 @@ nothing, with a property `Teaser` whose block type `EdgeRemovedBlock` has no cla
 type made in admin mode. It points `OPTICLI_REMOVALS_FILE` at the site's `App_Data/opticli-removals.jsonl`, so the
 tests' removals stay out of your own `removals.jsonl`. They are made at the second start, once the plan's content exists, and again at every start
 (the CMS removes an unused type whose class is gone when the site starts); the tests that remove them make them again
-with `POST /opticli-fixture/orphans`, which the fixture answers on loopback only. `UsersFixture.cs` makes the user `edge-fixture-user` at startup (WebEditors, no password, not
+with `POST /opticli-fixture/orphans`, which the fixture answers on loopback only. `TypeAccessFixture.cs` sets who may create a type and where, for `TypeAccessTests`
+(`types --access`, `types --role`, `type`'s `access` and `children`): `EdgeAdminsOnlyPage` with `[Access(Roles =
+"WebAdmins")]` and `[AvailableContentTypes]` that includes an interface and excludes it on `EdgeChildRulesPage`
+(`ExcludeOn`); `EdgeOverriddenPage`, which admin mode changed through the CMS's repositories at startup (Create for the
+mapped role `CmsEditors` and `edge-fixture-user`, not available in edit mode, StandardPage taken away from the code's
+child types and LandingPage added); and `EdgeAdminsOnlyBlock`, `[Access(Roles = "WebAdmins")]` in code with a stored
+`Everyone: Create` written once with SQL (CMS 12 keeps the stored one, CMS 13 the code's). The tests compare the
+database-and-sources answer with the site's for every type. `UsersFixture.cs` makes the user `edge-fixture-user` at startup (WebEditors, no password, not
 made by opticli), which the `users` tests check `users remove` refuses; they also sign in on `/util/login` as a user
 they add. With `OPTICLI_FIXTURE_SCHEDULER=on` in the environment
 of `serve`, it also turns the scheduler on in the site's own configuration, as a real site has it (Alloy turns it off in

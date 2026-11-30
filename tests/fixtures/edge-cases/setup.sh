@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the edge-case site for opticli's integration tests: a copy of an Alloy site and of its database, with
-# EdgeCasesFixture.cs, JobsFixture.cs, UsersFixture.cs, OrphansFixture.cs, ../projects/ProjectsFixture.cs and
+# EdgeCasesFixture.cs, JobsFixture.cs, UsersFixture.cs, OrphansFixture.cs, TypeAccessFixture.cs, ../projects/ProjectsFixture.cs and
 # Cms12Fixture.cs added (on CMS 13, Cms13Fixture.cs instead of Cms12Fixture.cs), and the content of edge-cases.plan.json. The
 # original site and database are not changed. The source can be CMS 12's Alloy or CMS 13's (tests/fixtures/cms13/
 # setup.sh's /demo/Alloy13, database alloy13).
@@ -52,7 +52,7 @@ project=$(find "$TARGET" -maxdepth 1 -name '*.csproj' | head -n 1)
 cms_major=$(sed -n 's:.*Include="EPiServer\.CMS" Version="\([0-9]*\)\..*:\1:p' "$project" | head -n 1)
 # ProjectsFixture.cs: a site handler that runs during a project publish, for the project tests (only for pages named
 # "opticli-pp-...").
-fixtures=("$HERE/EdgeCasesFixture.cs" "$HERE/JobsFixture.cs" "$HERE/UsersFixture.cs" "$HERE/OrphansFixture.cs" "$HERE/../projects/ProjectsFixture.cs")
+fixtures=("$HERE/EdgeCasesFixture.cs" "$HERE/JobsFixture.cs" "$HERE/UsersFixture.cs" "$HERE/OrphansFixture.cs" "$HERE/TypeAccessFixture.cs" "$HERE/../projects/ProjectsFixture.cs")
 if [ "${cms_major:-12}" -ge 13 ]; then
   # Cms13Fixture.cs turns on visitor groups, which CMS 13 only registers when the site asks, makes the hosts sites as
   # applications with start pages of their own (no nested site: CMS 13 refuses applications whose start pages
@@ -66,7 +66,7 @@ cp "${fixtures[@]}" "$TARGET/EdgeCases/"
 # The fixture names Alloy's StandardPage; the CMS 13 template's Alloy lives in the project's own namespace (Alloy13).
 namespace=$(sed -n 's:.*<RootNamespace>\(.*\)</RootNamespace>.*:\1:p' "$project" | head -n 1)
 namespace=${namespace:-$(basename "$project" .csproj)}
-sed -i "s/typeof(Alloy\.Models\./typeof($namespace.Models./g" "$TARGET/EdgeCases/EdgeCasesFixture.cs"
+sed -i "s/typeof(Alloy\.Models\./typeof($namespace.Models./g" "$TARGET/EdgeCases/EdgeCasesFixture.cs" "$TARGET/EdgeCases/TypeAccessFixture.cs"
 for settings in "$TARGET"/appsettings*.json; do
   sed -i "s/Database=$SOURCE_DB;/Database=$TARGET_DB;/g; s/Initial Catalog=$SOURCE_DB;/Initial Catalog=$TARGET_DB;/g" "$settings"
 done

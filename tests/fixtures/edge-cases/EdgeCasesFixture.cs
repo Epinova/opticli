@@ -34,7 +34,7 @@ namespace OptiCliEdgeCases;
 /// <summary>A page with a local block, so a culture-specific property inside a local block exists.</summary>
 [ContentType(GUID = "3B0C4A5E-0D1F-4E5A-9C7B-6A1D2E3F4A01", DisplayName = "Edge page", Description = "opticli edge-case fixture")]
 [AvailableContentTypes(Availability.All, IncludeOn = [typeof(Alloy.Models.Pages.StandardPage)])]
-public class EdgePage : PageData
+public class EdgePage : PageData, IEdgeListing
 {
     [CultureSpecific]
     [Display(Order = 10)]
