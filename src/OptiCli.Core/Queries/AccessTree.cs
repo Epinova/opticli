@@ -53,6 +53,7 @@ public sealed class AccessTree
     private readonly Dictionary<string, int> _aclIds = new(StringComparer.Ordinal);
     private readonly List<IReadOnlyList<AccessEntry>> _acls = [[]];
     private readonly Dictionary<int, List<AccessTreeItem>> _children;
+    private readonly Dictionary<int, string> _paths = [];
 
     public AccessTree(IEnumerable<AccessTreeItem> items, ILookup<int, AccessEntry> stored)
     {
@@ -235,16 +236,34 @@ public sealed class AccessTree
     }
 
     /// <summary>The names from below the root down to the item, joined with <c> / </c> (as <c>trash</c> shows paths).</summary>
+    /// <remarks>Each item's path is kept once made, so the paths of many rows cost one walk of the tree.</remarks>
     public string PathOf(int id)
     {
-        var names = new List<string>();
+        // Up to the nearest item whose path is known (or the root), then down, keeping each.
+        var pending = new List<AccessTreeItem>();
         var seen = new HashSet<int>();
-        for (var item = Item(id); item is not null && item.ParentId is not null && seen.Add(item.Id); item = Item(item.ParentId.Value))
+        string? known = null;
+        for (var item = Item(id); item is not null && seen.Add(item.Id); item = item.ParentId is { } parent ? Item(parent) : null)
         {
-            names.Add(item.Name ?? $"#{item.Id.ToString(CultureInfo.InvariantCulture)}");
+            if (_paths.TryGetValue(item.Id, out known))
+            {
+                break;
+            }
+            if (item.ParentId is null)
+            {
+                _paths[item.Id] = known = "";
+                break;
+            }
+            pending.Add(item);
         }
-        names.Reverse();
-        return string.Join(" / ", names);
+        var path = known ?? "";
+        for (var i = pending.Count - 1; i >= 0; i--)
+        {
+            var name = pending[i].Name ?? $"#{pending[i].Id.ToString(CultureInfo.InvariantCulture)}";
+            path = path.Length == 0 ? name : $"{path} / {name}";
+            _paths[pending[i].Id] = path;
+        }
+        return path;
     }
 
     /// <summary>The item and its ancestors from the parent up.</summary>
