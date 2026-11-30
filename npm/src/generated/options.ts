@@ -240,6 +240,26 @@ export interface WhereUsedOptions extends CommonOptions {
   cursor?: string;
 }
 
+/** Options of `opticli links`. */
+export interface LinksOptions extends CommonOptions {
+  /** Only broken links: those the Link Validation job found broken, and links to content the database shows are (missing, in the recycle bin, unpublished or expired), also when the job hasn't run. */
+  broken?: boolean;
+  /** Only links on this content and what is below it. */
+  under?: string;
+  /** Only links of this kind: content (ContentAreas, references, links to content), external or image. */
+  kind?: 'content' | 'external' | 'image';
+  /** Only links found broken since: a UTC date (yyyy-MM-dd or yyyy-MM-ddTHH:mm:ss; a Z or +01:00 suffix is honoured), or an age: 30m, 12h, 7d, 2w. The database's answer has a date for deleted and expired content only. */
+  since?: string;
+  /** For a link in a block: also the pages (and other content) that show the block (pages, with via: the blocks in between, at most 6 deep). */
+  pages?: boolean;
+  /** The site to resolve --under's URL or path against. */
+  site?: string;
+  /** Maximum items per page (default 50). */
+  limit?: number;
+  /** Continue from a previous page: pass meta.next. */
+  cursor?: string;
+}
+
 /** Options of `opticli access`. */
 export interface AccessOptions extends CommonOptions {
   /** Site (name or host) that a path ref like /en/about/ belongs to. Default: the only site, or the one with the '*' host. */
@@ -256,6 +276,20 @@ export interface AccessOptions extends CommonOptions {
   inherit?: boolean;
   /** Accept a role the site doesn't know yet, e.g. one an identity provider creates on first sign-in. */
   allowUnknownRole?: boolean;
+  /** Instead of one item: where this role's effective levels change across the tree (levels, via: the entries that give them, items below). Without `opticli serve` the role itself, Everyone and Authenticated match by name; the running site also resolves mapped virtual roles (CmsEditors, CmsAdmins). */
+  role?: string;
+  /** With --role, --boundaries or --explicit: only this item and what is below it (default: the whole tree but the recycle bin). */
+  under?: string;
+  /** With --role: only rows where the role has at least these levels (a comma list of Read, Create, Edit, Delete, Publish, Administer, or FullAccess). */
+  level?: string;
+  /** Instead of one item: every item whose effective access rights differ from its parent's, with its entries and the items below it, and roles: every name they use. */
+  boundaries?: boolean;
+  /** Like --boundaries, but every item with entries of its own (what admin mode shows as not inherited), sameAsParent marking those equal to the parent's (copied by "Apply settings for all subitems"). */
+  explicit?: boolean;
+  /** Maximum items per page (default 50). */
+  limit?: number;
+  /** Continue from a previous page: pass meta.next. */
+  cursor?: string;
   /** Validate and show the before/after diff without saving anything. */
   dryRun?: boolean;
   /** Against a shared database whose content model differs from this build's (`opticli drift`): write anyway. Takes the fingerprint from the drift error or `opticli drift`, and stops counting when the differences change. Without it such a write asks on a terminal, and elsewhere fails with drift (exit 5). Ask the user first. */

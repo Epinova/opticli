@@ -47,6 +47,7 @@ import type {
   LanguagesDisableOptions,
   LanguagesEnableOptions,
   LanguagesOptions,
+  LinksOptions,
   MoveOptions,
   ProjectsCreateOptions,
   ProjectsDeleteOptions,
@@ -80,6 +81,7 @@ import type {
   WhereUsedOptions,
 } from './options.ts';
 import type {
+  AccessMapResult,
   AccessOutput,
   AccessView,
   AgentStatus,
@@ -105,6 +107,7 @@ import type {
   JobView,
   LanguageInfo,
   LanguagesOutput,
+  LinkRow,
   MarketList,
   MarketResult,
   MoveOutput,
@@ -121,6 +124,7 @@ import type {
   RemoveLanguageOutput,
   ResolveOutput,
   RestoreOutput,
+  RoleAccessBoundary,
   SealResult,
   SearchHit,
   ServeLogs,
@@ -164,7 +168,8 @@ const specs: Readonly<Record<string, Readonly<Record<string, Flag>>>> = {
   drafts: { since: '--since', by: '--by', kind: '--kind', type: '--type', lang: '--lang', limit: '--limit', cursor: '--cursor', blueprints: '--blueprints', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   history: { site: '--site', since: '--since', by: '--by', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   whereUsed: { site: '--site', pages: '--pages', type: '--type', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
-  access: { site: '--site', grant: '--grant', user: '--user', revoke: '--revoke', breakInheritance: '--break-inheritance', inherit: '--inherit', allowUnknownRole: '--allow-unknown-role', dryRun: '--dry-run', acceptDrift: '--accept-drift', connection: '--connection', connectionName: '--connection-name', db: '--db' },
+  links: { broken: '--broken', under: '--under', kind: '--kind', since: '--since', pages: '--pages', site: '--site', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
+  access: { site: '--site', grant: '--grant', user: '--user', revoke: '--revoke', breakInheritance: '--break-inheritance', inherit: '--inherit', allowUnknownRole: '--allow-unknown-role', role: '--role', under: '--under', level: '--level', boundaries: '--boundaries', explicit: '--explicit', limit: '--limit', cursor: '--cursor', dryRun: '--dry-run', acceptDrift: '--accept-drift', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   trash: { since: '--since', by: '--by', type: '--type', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   types: { kind: '--kind', unused: '--unused', orphaned: '--orphaned', access: '--access', role: '--role', sort: '--sort', limit: '--limit', cursor: '--cursor', connection: '--connection', connectionName: '--connection-name', db: '--db' },
   type: { connection: '--connection', connectionName: '--connection-name', db: '--db' },
@@ -882,18 +887,27 @@ export abstract class OptiCliCommands {
   }
 
   /**
-   * Show or change who may read and edit a content item (its access rights, or ACL).
-   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
-   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
-   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
-   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
-   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
-   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
-   * the undo is the inverse command.
-   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
-   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   * List the links on published content, as the CMS records them (tblContentSoftlink: ContentAreas, content references,
+   * link and URL properties, links and images in rich text; drafts' links aren't recorded), each with its owner (ref,
+   * name, language, property, path), where it goes (kind content, external or image; url; target and targetName for
+   * content) and its status: job (unchecked, ok, broken, skipped: what the CMS's Link Validation job recorded),
+   * httpStatus, linkStatus (CMS 12), lastChecked, firstBroken. broken is true when the job found it broken (source: job)
+   * or, for a link to content, when the database shows it is (source: database): the content is missing, in the
+   * recycle bin, has no published version the CMS shows, or its stop-publish date has passed (reason). That check
+   * follows the job's own (its language, then the master branch) and needs no job run; external links are only checked
+   * by the job: opticli jobs run "Link Validation". Links on content in the recycle bin, and on CMS 13 on blueprints,
+   * are left out. Sorted by the owner's path.
+   * Example: opticli links --broken
+   * Example: opticli links --broken --under /en/about-us/ --kind content --pages
    */
-  access(ref: string, options: AccessOptions & { grant: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
+  async links(options?: LinksOptions, call?: RunOptions): Promise<LinkRow[]> {
+    return this.#data<LinkRow[]>(argv(['links'], [], options, specs.links), call);
+  }
+
+  /** Every page of `links`, one call per page (`limit` is the page size): List the links on published content, as the CMS records them (tblContentSoftlink: ContentAreas, content references, link and URL properties, links and images in rich text; drafts' links aren't recorded), each with its owner (ref, name, language, property, path), where it goes (kind content, external or image; url; target and targetName for content) and its status: job (unchecked, ok, broken, skipped: what the CMS's Link Validation job recorded), httpStatus, linkStatus (CMS 12), lastChecked, firstBroken. */
+  linksAll(options?: Omit<LinksOptions, 'cursor'>, call?: RunOptions): AsyncGenerator<LinkRow, void, undefined> {
+    return this.#all<LinkRow>(argv(['links'], [], options, specs.links), call);
+  }
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL).
@@ -904,10 +918,18 @@ export abstract class OptiCliCommands {
    * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
    * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
    * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
    * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options: AccessOptions & { user: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
+  access(ref: string | undefined, options: AccessOptions & { grant: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL).
@@ -918,10 +940,17 @@ export abstract class OptiCliCommands {
    * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
    * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
    * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
    * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
-   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
    */
-  access(ref: string, options: AccessOptions & { revoke: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
+  access(options: AccessOptions & { grant: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL).
@@ -932,10 +961,18 @@ export abstract class OptiCliCommands {
    * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
    * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
    * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
    * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options: AccessOptions & { breakInheritance: true }, call?: RunOptions): Promise<AccessOutput>;
+  access(ref: string | undefined, options: AccessOptions & { user: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL).
@@ -946,10 +983,17 @@ export abstract class OptiCliCommands {
    * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
    * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
    * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
    * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
-   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
    */
-  access(ref: string, options: AccessOptions & { inherit: true }, call?: RunOptions): Promise<AccessOutput>;
+  access(options: AccessOptions & { user: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL).
@@ -960,10 +1004,18 @@ export abstract class OptiCliCommands {
    * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
    * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
    * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
    * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options?: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false }, call?: RunOptions): Promise<AccessView>;
+  access(ref: string | undefined, options: AccessOptions & { revoke: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL).
@@ -974,12 +1026,388 @@ export abstract class OptiCliCommands {
    * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
    * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
    * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
    * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions & { revoke: readonly [string, ...string[]] }, call?: RunOptions): Promise<AccessOutput>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options?: AccessOptions, call?: RunOptions): Promise<AccessOutput | AccessView>;
-  async access(ref: string, options?: AccessOptions, call?: RunOptions): Promise<any> {
-    return this.#data<any>(argv(['access'], [ref], options, specs.access), call);
+  access(ref: string | undefined, options: AccessOptions & { breakInheritance: true }, call?: RunOptions): Promise<AccessOutput>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions & { breakInheritance: true }, call?: RunOptions): Promise<AccessOutput>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options: AccessOptions & { inherit: true }, call?: RunOptions): Promise<AccessOutput>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions & { inherit: true }, call?: RunOptions): Promise<AccessOutput>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options: AccessOptions & { role: string }, call?: RunOptions): Promise<RoleAccessBoundary[]>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions & { role: string }, call?: RunOptions): Promise<RoleAccessBoundary[]>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options: AccessOptions & { boundaries: true }, call?: RunOptions): Promise<AccessMapResult>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions & { boundaries: true }, call?: RunOptions): Promise<AccessMapResult>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options: AccessOptions & { explicit: true }, call?: RunOptions): Promise<AccessMapResult>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions & { explicit: true }, call?: RunOptions): Promise<AccessMapResult>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options?: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false; role?: undefined; boundaries?: false; explicit?: false }, call?: RunOptions): Promise<AccessView>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options?: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false; role?: undefined; boundaries?: false; explicit?: false }): Promise<AccessView>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false; role?: undefined; boundaries?: false; explicit?: false }, call?: RunOptions): Promise<AccessView>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options?: AccessOptions, call?: RunOptions): Promise<AccessOutput | RoleAccessBoundary[] | AccessMapResult | AccessView>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options?: AccessOptions): Promise<AccessOutput | RoleAccessBoundary[] | AccessMapResult | AccessView>;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Without options it shows the effective entries, read from the database: whether they are inherited, and from where.
+   * With options it changes them through the site (needs `opticli serve`), for this item only: children that inherit
+   * follow automatically, nothing is applied to descendants. An inherited ACL can only be changed with
+   * --break-inheritance. The root, the recycle bin, start pages and asset roots are refused (exit 3), and so is any
+   * change that leaves no role with Administer. Content in a "For this page" folder has its owner's access rights
+   * (shown as assetsOf) and is refused too, as in the edit UI: change the owner instead. Access rights aren't versioned: the output shows before and after, and
+   * the undo is the inverse command.
+   * Across the tree (read from the database in one pass, read only): --role <name> lists where that role's levels change
+   * from the parent's (levels, via, items below, creatorLevels for the Creator role; --level Edit keeps rows where it has
+   * at least Edit), --boundaries every item whose access rights differ from its parent's (entries, items below, and roles:
+   * every name the access rights use), --explicit every item with entries of its own. Rows are depth first by name; the
+   * top, start pages and asset roots are always listed (root: true); --under <ref> limits it to a subtree; the recycle
+   * bin is left out.
+   * Example: opticli access /en/members/ --break-inheritance --revoke Everyone --grant Authenticated=Read --dry-run
+   * Example: opticli access --role WebEditors --level Edit
+   * Example: opticli access --boundaries --under /en/
+   */
+  access(options: AccessOptions, call?: RunOptions): Promise<AccessOutput | RoleAccessBoundary[] | AccessMapResult | AccessView>;
+  async access(...values: unknown[]): Promise<any> {
+    const [positional, options, call] = split('access', values, [], ['one']);
+    return this.#data<any>(argv(['access'], positional, options, specs.access), call);
+  }
+
+  /**
+   * Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL).
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  accessAll(ref: string | undefined, options: Omit<AccessOptions, 'cursor'> & { role: string }, call?: RunOptions): AsyncGenerator<RoleAccessBoundary, void, undefined>;
+
+  /** Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL). */
+  accessAll(options: Omit<AccessOptions, 'cursor'> & { role: string }, call?: RunOptions): AsyncGenerator<RoleAccessBoundary, void, undefined>;
+
+  /**
+   * Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL).
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  accessAll(ref: string | undefined, options?: Omit<AccessOptions, 'cursor'>, call?: RunOptions): AsyncGenerator<RoleAccessBoundary, void, undefined>;
+
+  /** Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL). */
+  accessAll(options?: Omit<AccessOptions, 'cursor'>): AsyncGenerator<RoleAccessBoundary, void, undefined>;
+
+  /** Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL). */
+  accessAll(options: Omit<AccessOptions, 'cursor'>, call?: RunOptions): AsyncGenerator<RoleAccessBoundary, void, undefined>;
+  accessAll(...values: unknown[]): AsyncGenerator<any, void, undefined> {
+    const [positional, options, call] = split('access', values, [], ['one']);
+    return this.#all<any>(argv(['access'], positional, options, specs.access), call);
   }
 
   /**
@@ -2441,55 +2869,187 @@ export abstract class OptiCliCommandsSync {
   }
 
   /**
-   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
-   * Blocks until opticli exits; see `OptiCliCommands.access`.
-   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   * List the links on published content, as the CMS records them (tblContentSoftlink: ContentAreas, content references, link and URL properties, links and images in rich text; drafts' links aren't recorded), each with its owner (ref, name, language, property, path), where it goes (kind content, external or image; url; target and targetName for content) and its status: job (unchecked, ok, broken, skipped: what the CMS's Link Validation job recorded), httpStatus, linkStatus (CMS 12), lastChecked, firstBroken.
+   * Blocks until opticli exits; see `OptiCliCommands.links`.
    */
-  access(ref: string, options: AccessOptions & { grant: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
+  links(options?: LinksOptions, call?: RunOptions): LinkRow[] {
+    return this.#data<LinkRow[]>(argv(['links'], [], options, specs.links), call);
+  }
+
+  /** Every page of `links`, one call per page (`limit` is the page size): List the links on published content, as the CMS records them (tblContentSoftlink: ContentAreas, content references, link and URL properties, links and images in rich text; drafts' links aren't recorded), each with its owner (ref, name, language, property, path), where it goes (kind content, external or image; url; target and targetName for content) and its status: job (unchecked, ok, broken, skipped: what the CMS's Link Validation job recorded), httpStatus, linkStatus (CMS 12), lastChecked, firstBroken. */
+  linksAll(options?: Omit<LinksOptions, 'cursor'>, call?: RunOptions): Generator<LinkRow, void, undefined> {
+    return this.#all<LinkRow>(argv(['links'], [], options, specs.links), call);
+  }
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
    * Blocks until opticli exits; see `OptiCliCommands.access`.
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options: AccessOptions & { user: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
+  access(ref: string | undefined, options: AccessOptions & { grant: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { grant: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
    * Blocks until opticli exits; see `OptiCliCommands.access`.
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options: AccessOptions & { revoke: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
+  access(ref: string | undefined, options: AccessOptions & { user: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { user: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
    * Blocks until opticli exits; see `OptiCliCommands.access`.
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options: AccessOptions & { breakInheritance: true }, call?: RunOptions): AccessOutput;
+  access(ref: string | undefined, options: AccessOptions & { revoke: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { revoke: readonly [string, ...string[]] }, call?: RunOptions): AccessOutput;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
    * Blocks until opticli exits; see `OptiCliCommands.access`.
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options: AccessOptions & { inherit: true }, call?: RunOptions): AccessOutput;
+  access(ref: string | undefined, options: AccessOptions & { breakInheritance: true }, call?: RunOptions): AccessOutput;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { breakInheritance: true }, call?: RunOptions): AccessOutput;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options: AccessOptions & { inherit: true }, call?: RunOptions): AccessOutput;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { inherit: true }, call?: RunOptions): AccessOutput;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL).
    * Blocks until opticli exits; see `OptiCliCommands.access`.
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options?: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false }, call?: RunOptions): AccessView;
+  access(ref: string | undefined, options: AccessOptions & { role: string }, call?: RunOptions): RoleAccessBoundary[];
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { role: string }, call?: RunOptions): RoleAccessBoundary[];
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options: AccessOptions & { boundaries: true }, call?: RunOptions): AccessMapResult;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { boundaries: true }, call?: RunOptions): AccessMapResult;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options: AccessOptions & { explicit: true }, call?: RunOptions): AccessMapResult;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { explicit: true }, call?: RunOptions): AccessMapResult;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  access(ref: string | undefined, options?: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false; role?: undefined; boundaries?: false; explicit?: false }, call?: RunOptions): AccessView;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options?: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false; role?: undefined; boundaries?: false; explicit?: false }): AccessView;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions & { grant?: readonly []; user?: readonly []; revoke?: readonly []; breakInheritance?: false; inherit?: false; role?: undefined; boundaries?: false; explicit?: false }, call?: RunOptions): AccessView;
 
   /**
    * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
    * Blocks until opticli exits; see `OptiCliCommands.access`.
    * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
    */
-  access(ref: string, options?: AccessOptions, call?: RunOptions): AccessOutput | AccessView;
-  access(ref: string, options?: AccessOptions, call?: RunOptions): any {
-    return this.#data<any>(argv(['access'], [ref], options, specs.access), call);
+  access(ref: string | undefined, options?: AccessOptions, call?: RunOptions): AccessOutput | RoleAccessBoundary[] | AccessMapResult | AccessView;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options?: AccessOptions): AccessOutput | RoleAccessBoundary[] | AccessMapResult | AccessView;
+
+  /**
+   * Show or change who may read and edit a content item (its access rights, or ACL). Writes: needs the site running (`opticli serve`).
+   * Blocks until opticli exits; see `OptiCliCommands.access`.
+   */
+  access(options: AccessOptions, call?: RunOptions): AccessOutput | RoleAccessBoundary[] | AccessMapResult | AccessView;
+  access(...values: unknown[]): any {
+    const [positional, options, call] = split('access', values, [], ['one']);
+    return this.#data<any>(argv(['access'], positional, options, specs.access), call);
+  }
+
+  /**
+   * Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL).
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  accessAll(ref: string | undefined, options: Omit<AccessOptions, 'cursor'> & { role: string }, call?: RunOptions): Generator<RoleAccessBoundary, void, undefined>;
+
+  /** Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL). */
+  accessAll(options: Omit<AccessOptions, 'cursor'> & { role: string }, call?: RunOptions): Generator<RoleAccessBoundary, void, undefined>;
+
+  /**
+   * Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL).
+   * @param ref - A ref is a content id (123), id_version (123_456), a content GUID, a URL/path (/en/about/ or https://host/en/about/), or content provider content as get prints it (63__provider).
+   */
+  accessAll(ref: string | undefined, options?: Omit<AccessOptions, 'cursor'>, call?: RunOptions): Generator<RoleAccessBoundary, void, undefined>;
+
+  /** Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL). */
+  accessAll(options?: Omit<AccessOptions, 'cursor'>): Generator<RoleAccessBoundary, void, undefined>;
+
+  /** Every page of `access`, one call per page (`limit` is the page size): Show or change who may read and edit a content item (its access rights, or ACL). */
+  accessAll(options: Omit<AccessOptions, 'cursor'>, call?: RunOptions): Generator<RoleAccessBoundary, void, undefined>;
+  accessAll(...values: unknown[]): Generator<any, void, undefined> {
+    const [positional, options, call] = split('access', values, [], ['one']);
+    return this.#all<any>(argv(['access'], positional, options, specs.access), call);
   }
 
   /**

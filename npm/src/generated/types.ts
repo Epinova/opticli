@@ -27,6 +27,29 @@ export interface PropertyOut {
   [decoration: string]: JsonValue | undefined;
 }
 
+/** One row of `access --boundaries` or `access --explicit`: an item and its effective access rights. */
+export interface AccessBoundary {
+  ref: string;
+  name?: string;
+  type: string;
+  kind: ContentKind;
+  /** The names from below the root down to the item, joined with ` / `. */
+  path: string;
+  /** The item has no entries of its own that apply: they come from `From`. */
+  inherited: boolean;
+  /** Ref of the item the entries are stored on (as `access <ref>` shows it). */
+  from?: string;
+  /** For a "For this page" folder and what is in it: the content that owns it, whose access rights apply. */
+  assetsOf?: string;
+  entries: AccessEntry[];
+  /** How many items below it have the same access rights (until the next row). */
+  items: number;
+  /** Listed as the top of the map, a start page or an asset root, not because the access rights change there. */
+  root?: boolean;
+  /** With `--explicit`: the item's own entries equal its parent's effective ones (copied by "Apply settings for all subitems"), so it isn't a boundary. */
+  sameAsParent?: boolean;
+}
+
 export interface AccessEntry {
   name: string;
   /** One of `AccessKinds`. */
@@ -51,6 +74,14 @@ export interface AccessList {
   assetsOf?: string;
 }
 
+/** The result of `access --boundaries` and `access --explicit`. */
+export interface AccessMapResult {
+  /** The rows, depth first by name (paged). */
+  boundaries: AccessBoundary[];
+  /** Every name the rows' entries use, over all rows (not only this page), the most items first. */
+  roles: AccessRoleUse[];
+}
+
 /** Result of `access`: the item's effective ACL before and after. */
 export interface AccessOutput {
   ref: string;
@@ -62,6 +93,16 @@ export interface AccessOutput {
   dryRun: boolean;
   before: AccessList;
   after: AccessList;
+}
+
+/** A role (or user, or visitor group) the listed access rights name. */
+export interface AccessRoleUse {
+  name: string;
+  kind: AccessKind | (string & {});
+  /** How many rows name it. */
+  boundaries: number;
+  /** How many items those rows' access rights cover (the rows and the items below them). */
+  items: number;
 }
 
 export interface AccessView {
@@ -958,6 +999,65 @@ export interface LeftOutVersion {
   primary: boolean;
 }
 
+/** What the CMS's Link Validation job recorded for a link. */
+export type LinkJobState = 'unchecked' | 'ok' | 'broken' | 'skipped';
+
+/** Link kinds, from `tblContentSoftlink.LinkType` (`ReferenceType`). */
+export type LinkKind = 'content' | 'external' | 'image' | 'other';
+
+/** Content that shows a block a link is in (`where-used --pages`). */
+export interface LinkPage {
+  ref: string;
+  name?: string;
+  language?: string;
+  url?: string;
+  /** The blocks in between, from the page down; left out when the page uses the block directly. */
+  via?: string[];
+}
+
+/** Why a link is broken. */
+export type LinkReason = 'missing' | 'deleted' | 'unpublished' | 'expired' | 'http' | 'unreachable';
+
+/** One link of `opticli links`: where it is (the owner), where it goes, and whether it is broken. */
+export interface LinkRow {
+  /** The content the link is on (its published version holds it). */
+  ref: string;
+  name?: string;
+  type?: string;
+  /** The owner's language branch the link is in. */
+  language?: string;
+  /** The owner's property (top level), when the CMS recorded it. */
+  property?: string;
+  /** The owner's names from below the root, joined with ` / `. */
+  path: string;
+  /** One of `LinkKinds`. */
+  kind: LinkKind;
+  /** The link as stored: a permanent link (`~/link/<guid>.aspx`) for content, else the URL. */
+  url: string;
+  /** For a link to content: the linked content's ref, when it exists. */
+  target?: string;
+  /** The linked content's name (master branch). */
+  targetName?: string;
+  /** The job found it broken, or the database shows a link to content is. */
+  broken: boolean;
+  /** Where `Broken` comes from: `job` (its status) or `database` (opticli's check of links to content, also when the job hasn't run). */
+  source?: string;
+  /** One of `LinkReasons`. */
+  reason?: LinkReason;
+  /** One of `LinkJobStates`. */
+  job: LinkJobState;
+  /** The HTTP status the job recorded. */
+  httpStatus?: number;
+  /** CMS 12: the `WebExceptionStatus` the job recorded, by name (`ProtocolError`, `UnknownError`). */
+  linkStatus?: string;
+  /** When the job first found it broken; for the database's answer, when the content was deleted or expired, where known (UTC). */
+  firstBroken?: string;
+  /** When the job last checked it (UTC). */
+  lastChecked?: string;
+  /** With `--pages`, for a link in a block: the pages (and other content) that show the block. */
+  pages?: LinkPage[];
+}
+
 /** Response of `GET``commerceMarkets`. */
 export interface MarketList {
   markets: CommerceMarket[];
@@ -1382,6 +1482,26 @@ export interface RestoreOutput {
   dryRun: boolean;
   /** Content items below it, which came back with it. */
   descendants: number;
+}
+
+/** One row of `access --role`: where a role's effective levels change from the parent's. */
+export interface RoleAccessBoundary {
+  ref: string;
+  name?: string;
+  type: string;
+  kind: ContentKind;
+  path: string;
+  /** The role's levels there (`[]` where a row takes them away). */
+  levels: string[];
+  /** The entries that give them: the role itself, Everyone, Authenticated, a mapped role, or Creator. */
+  via: AccessEntry[];
+  /** How many items below it give the role the same levels (until the next row). */
+  items: number;
+  from?: string;
+  /** More levels the Creator role gives, on content a user in the role created only. */
+  creatorLevels?: string[];
+  /** Listed as the top of the map, a start page or an asset root, not because the levels change there. */
+  root?: boolean;
 }
 
 export interface RoleInfo {

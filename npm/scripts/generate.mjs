@@ -20,7 +20,7 @@ import * as overrides from './overrides.mjs';
 export const include = [
   'serve',
   // Content
-  'get', 'children', 'tree', 'ancestors', 'find', 'search', 'resolve', 'url', 'versions', 'drafts', 'history', 'where-used', 'access', 'trash',
+  'get', 'children', 'tree', 'ancestors', 'find', 'search', 'resolve', 'url', 'versions', 'drafts', 'history', 'where-used', 'links', 'access', 'trash',
   // The content model and the site
   'types', 'type', 'allowed-in', 'languages', 'sites', 'categories', 'visitor-groups', 'display-templates',
   // Writes
@@ -103,7 +103,9 @@ function command(schema, path) {
   }
   const method = camel(found.path.join('-'));
   const modes = (found.modes ?? []).map((m) => ({ ...m, alternatives: alternatives(m.when, args, options, path) })).filter((m) => m.alternatives.length > 0);
-  if (found.lists && [found, ...modes].some((m) => m.result?.type !== 'array')) throw new Error(`'${path}' lists, but its result isn't an array.`);
+  // A command that pages lists in at least one mode; its iterator (`...All`) takes only the modes that list (`access`
+  // lists across the tree with --role, and shows one item without it).
+  if (found.lists && ![found, ...modes].some((m) => m.result?.type === 'array')) throw new Error(`'${path}' lists, but no result of it is an array.`);
   return {
     path,
     words: found.path,
@@ -630,13 +632,15 @@ function methods(c, typeOf, sync) {
   if (c.lists) {
     const all = `${c.method}All`;
     const cursorless = `Omit<${c.optionsType}, 'cursor'>`;
-    for (const s of expanded) {
+    const listed = expanded.filter((s) => s.item !== undefined);
+    const manyListed = listed.length > 1 || !simple;
+    for (const s of listed) {
       out += `\n${doc([`Every page of \`${c.method}\`, one call per page (\`limit\` is the page size): ${firstSentence(c.description)}`, ...argDocs(s.documented)].join('\n'), '  ')}`;
-      out += `  ${all}(${[...s.params, ...trailing(s, s.options(cursorless), optionsRequired)].join(', ')}): ${iterator(s.item)}${many ? ';' : ' {'}\n`;
+      out += `  ${all}(${[...s.params, ...trailing(s, s.options(cursorless), optionsRequired)].join(', ')}): ${iterator(s.item)}${manyListed ? ';' : ' {'}\n`;
     }
     const iteratorParams = simple ? [...required.map((a) => `${a.key}: ${argType(a)}`), `options${optionsRequired ? '' : '?'}: ${cursorless}`, 'call?: RunOptions'] : ['...values: unknown[]'];
-    if (many) out += `  ${all}(${iteratorParams.join(', ')}): ${iterator('any')} {\n${simple ? '' : splitLine}`;
-    out += `    return this.#all<${many ? 'any' : expanded[0].item}>(${body}, ${call});\n  }\n`;
+    if (manyListed) out += `  ${all}(${iteratorParams.join(', ')}): ${iterator('any')} {\n${simple ? '' : splitLine}`;
+    out += `    return this.#all<${manyListed ? 'any' : listed[0].item}>(${body}, ${call});\n  }\n`;
   }
   return out;
 }
@@ -648,7 +652,7 @@ function methods(c, typeOf, sync) {
  * (`absent`).
  */
 function overloads(c, typeOf, custom) {
-  const item = (result) => (c.lists ? typeOf(result.items) : undefined);
+  const item = (result) => (c.lists && result?.type === 'array' ? typeOf(result.items) : undefined);
   const plain = (t) => t;
   if (custom) {
     typeOf(c.result);
@@ -676,7 +680,7 @@ function overloads(c, typeOf, custom) {
   signatures.push({
     options: plain,
     result: union(all.map((r) => typeOf(r))),
-    item: c.lists ? union(all.map((r) => typeOf(r.items))) : undefined,
+    item: c.lists ? union(all.filter((r) => r?.type === 'array').map((r) => typeOf(r.items))) : undefined,
     writes: c.writes || c.modes.some((m) => m.writes),
     required: false,
     present: [],
