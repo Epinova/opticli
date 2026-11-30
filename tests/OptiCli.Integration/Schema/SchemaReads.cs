@@ -131,6 +131,18 @@ internal static class SchemaReads
             await check.Ok("tree", [reference], ["--depth", "2"]);
             await check.Ok("ancestors", [reference]);
         }
+        // Access across the tree and links.
+        await check.Ok("access", options: ["--role", "WebEditors"]);
+        await check.Ok("access", options: ["--role", "WebAdmins", "--level", "Edit", "--under", start]);
+        await check.Paged("access", options: ["--role", "Everyone"]);
+        await check.Ok("access", options: ["--boundaries"]);
+        await check.Ok("access", options: ["--explicit", "--under", start]);
+        await check.Ok("links");
+        await check.Ok("links", options: ["--broken"]);
+        await check.Ok("links", options: ["--broken", "--kind", "content", "--pages"]);
+        await check.Ok("links", options: ["--under", start, "--kind", "external"]);
+        await check.Paged("links");
+
         await check.Ok("get", [start], ["--full", "--all-properties"]);
         await check.Ok("get", [start], ["--expand", "--version", "latest"]);
         await check.Ok("get", [start], ["--fields", "Name"]);
