@@ -75,7 +75,7 @@ internal static class LinksCommand
             }
             else
             {
-                warnings.Add($"Link Validation last ran {lastRun.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} UTC ({JobStatuses.Name(job.LastStatus)}{(JobViews.OneLine(job.LastText) is { Length: > 0 } message ? $": {message}" : "")}); it has checked {result.Checked} of these {result.Total} links.");
+                warnings.Add($"Link Validation last ran {lastRun.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} UTC ({JobStatuses.Name(job.LastStatus)}{(JobViews.OneLine(job.LastText)?.TrimEnd('.') is { Length: > 0 } message ? $": {message}" : "")}); it has checked {result.Checked} of the {result.Total} links looked at.");
             }
             if (result.InRecycleBin > 0)
             {
