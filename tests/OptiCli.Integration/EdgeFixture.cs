@@ -29,6 +29,36 @@ internal static class EdgeFixture
     /// <summary>A site whose hosts are all for English (hosts-c.localhost primary, alt.hosts-c.localhost undefined, https), no primary for every language.</summary>
     public const string HostsSiteC = "Edge hosts C";
 
+    /// <summary>
+    /// AreaAccessFixture.cs: "Area editors", where <see cref="AreaRole"/> may read, create, edit and publish (CmsEditors read,
+    /// create and edit), copied onto every page below it; "Off limits" below it takes the role away and gives Creator levels.
+    /// </summary>
+    public static readonly Guid AreaRoot = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e40");
+
+    public static readonly Guid AreaOffLimits = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e44");
+
+    /// <summary>A block in "Area editors"' "For this page" folder.</summary>
+    public static readonly Guid AreaBlock = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e46");
+
+    public const string AreaRole = "EdgeAreaEditors";
+
+    /// <summary>BrokenLinksFixture.cs: "Broken links", a published page with a link of each kind that breaks.</summary>
+    public static readonly Guid BrokenLinksPage = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e50");
+
+    /// <summary>A block on "Broken links" whose own ContentArea links to a page in the recycle bin.</summary>
+    public static readonly Guid BrokenLinksBlock = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e59");
+
+    /// <summary>The page "Broken links" links to that is in the recycle bin, and the working one.</summary>
+    public static readonly Guid TrashedLinkTarget = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e51");
+
+    public static readonly Guid WorkingLinkTarget = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e57");
+
+    /// <summary>The block in the recycle bin "Broken links" links to: not broken, as a block isn't routable.</summary>
+    public static readonly Guid TrashedLinkBlock = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e55");
+
+    /// <summary>The external link on "Broken links", to a host that doesn't resolve.</summary>
+    public const string UnreachableUrl = "https://alloy-broken.invalid/";
+
     /// <summary>The visitor group the personalized page's ContentArea uses ("Edge visitors").</summary>
     public static readonly Guid VisitorGroup = Guid.Parse("6e0a3c1d-4f3b-4c55-8d0e-2b7f5a9c1e10");
 
