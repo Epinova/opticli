@@ -30,7 +30,7 @@
   <div class="guide-head">
     <h1>Connect your assistant to the CMS</h1>
     <p class="lead">Connect Claude or another assistant to your Optimizely site, sign in with your own CMS account, and check that it works.</p>
-    <p class="guide-meta">Written for opticli 0.38.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/editors/connect-your-assistant.md">Edit on GitHub</a></p>
+    <p class="guide-meta">Written for opticli 0.40.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/editors/connect-your-assistant.md">Edit on GitHub</a></p>
   </div>
   <div class="guide-body">
     <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
@@ -69,8 +69,11 @@ Claude on the web (claude.ai) or Claude Code, or another assistant with that kin
 <p>Your developer may give you an address on a host of its own instead. Use the one they give you.</p>
 <h3 id="2-add-the-site-to-your-assistant">2. Add the site to your assistant</h3>
 <p><strong>Claude Desktop (recommended).</strong> Ask your developer for the extension file, <code>opticli-cms.mcpb</code>. It is also attached
-to every <a href="https://github.com/epinova/opticli/releases">opticli release</a>. Open the file, or drag it into Claude
-Desktop's Settings → Extensions. Fill in <strong>CMS address</strong> with the site's address. Your developer may give you an
+to every <a href="https://github.com/epinova/opticli/releases">opticli release</a>. Save it in a folder on your computer, such as
+Downloads (not straight from an email or a zip file). Then right-click the file, choose <strong>Open with</strong> and then
+<strong>Claude</strong>. Dragging the file into Claude Desktop often doesn't work, so use Open with. Claude Desktop asks you to
+install the extension. Fill in <strong>CMS address</strong> with the site's address. Once installed, it is listed under Settings →
+Customize → Connectors, with the type Desktop. Your developer may give you an
 extension made for your site instead: it has the address built in, so you aren't asked for it, and you can install
 one for the test site and one for the live site side by side. The extension connects from your own computer, so it
 also works when the site is only reachable on your company network. You don't need to install anything else.</p>
@@ -127,8 +130,8 @@ as the Claude Desktop extension.</li>
 <li><strong>&quot;No access&quot; and &quot;isn't an editor on this site&quot;.</strong> Your account doesn't have a role that may connect an assistant.
 Ask your CMS administrator.</li>
 <li><strong>&quot;Unknown app&quot;.</strong> The site has forgotten your assistant, usually because an earlier sign-in wasn't finished. The
-Claude Desktop extension registers again by itself the next time it starts: turn it off and on again in Settings →
-Extensions. With another assistant, remove the connector or server and add it again.</li>
+Claude Desktop extension registers again by itself the next time it starts: turn it off and on again under Settings →
+Customize → Connectors. With another assistant, remove the connector or server and add it again.</li>
 <li><strong>A web-based assistant can't reach the site at all.</strong> The site is probably only on your company network. Use the
 Claude Desktop extension, or ask your developer.</li>
 <li><strong>The assistant says it isn't allowed to change or publish anything.</strong> You may have unticked it on the consent page,
