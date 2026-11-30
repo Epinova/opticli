@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidy up what editors are offered · opticli guides</title>
+<meta name="description" content="Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.">
+<meta property="og:title" content="Tidy up what editors are offered · opticli guides">
+<meta property="og:description" content="Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/tidy-content-types/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=80f830025b">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Tidy up what editors are offered</h1>
+    <p class="lead">Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</p>
+    <p class="guide-meta">Written for opticli 0.39.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/tidy-content-types.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>An editor clicks &quot;New page&quot; and gets twenty page types, half of which her role shouldn't create; the &quot;New block&quot; list
+has blocks nobody has used in years. Before you remove types or change access rights, you want the whole picture: which
+types are unused, who may create each one, which page types are offered below which, and whether that is set in the
+code or in admin mode. opticli answers all of it from the database and your sources, so the same commands work on a copy
+of production. By the end of this guide you have that picture, and know where to make each change.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>opticli 0.39.0 or newer, run from anywhere inside the site's repository.</li>
+<li>A database opticli can read: <code>opticli doctor</code> shows which one. To look at production, read it by name
+(<code>--db prod</code>, see
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#environments">Environments</a>); these are
+all reads.</li>
+<li>Optional: <code>opticli serve</code>, so the running site answers instead of the database and a scan of your sources. It sees
+classes from packages and resolves mapped roles such as <code>CmsEditors</code>. Without it, every answer comes with a warning
+saying what the scan can't see.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-find-the-types-nobody-uses">1. Find the types nobody uses</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">opticli<span class="t-w"> </span>types<span class="t-w"> </span>--kind<span class="t-w"> </span>block<span class="t-w"> </span>--unused<span class="t-w"> </span>--access</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-2"><span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ContactBlock&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;block&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">0</span><span class="t-p">,</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SiteLogotypeBlock&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;block&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">0</span><span class="t-p">,</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">}</span></code></pre></div>
+<p><code>--unused</code> keeps the types no content uses (<code>instances: 0</code>; on CMS 13 also not used inline in a Visual Builder page).
+<code>--access</code> adds who may create each one. A type with <code>availableInEditMode: false</code> is offered to nobody already, so
+it isn't what clutters the list. Use <code>--kind page</code> for page types. Before you remove a type's class, check that nothing
+references it: <code>opticli where-used --type ContactBlock</code> and <code>opticli allowed-in ContactBlock</code>.</p>
+<h3 id="2-see-who-may-create-a-type">2. See who may create a type</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre><code id="code-3">opticli<span class="t-w"> </span>types<span class="t-w"> </span>--kind<span class="t-w"> </span>page<span class="t-w"> </span>--access</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-4"><span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ArticlePage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">5</span><span class="t-p">,</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;LandingPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">,</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">35</span><span class="t-p">,</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">}</span></code></pre></div>
+<p>Alloy restricts none of its types, so each is open to <code>Everyone</code> and <code>createFrom</code> is <code>default</code>. On your site,
+<code>create</code> lists the roles, users and visitor groups that may create content of the type, for example
+<code>[{&quot;name&quot;:&quot;WebAdmins&quot;,&quot;kind&quot;:&quot;role&quot;}]</code>. <code>createFrom</code> says where that is set, and so where to change it:</p>
+<table>
+<thead>
+<tr>
+<th><code>createFrom</code></th>
+<th>Set in</th>
+<th>Change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td><code>[Access(Roles = &quot;...&quot;)]</code> on the class, at <code>createSource</code></td>
+<td>in the code; the site picks it up when it starts</td>
+</tr>
+<tr>
+<td><code>stored</code></td>
+<td>admin mode, on the content type</td>
+<td>in admin mode, or set it back there to what the code gives</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>neither: everyone may create it</td>
+<td>add <code>[Access]</code> to the class, or set it in admin mode</td>
+</tr>
+</tbody>
+</table>
+<p>Admin mode wins over the code. On CMS 12 a stored &quot;Everyone&quot; also wins over an <code>[Access]</code> you add later, so set the
+type back in admin mode after adding one; CMS 13 lets the code's <code>[Access]</code> take its place.</p>
+<h3 id="3-list-what-one-role-may-create">3. List what one role may create</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-5">Copy</button></div><pre><code id="code-5">opticli<span class="t-w"> </span>types<span class="t-w"> </span>--kind<span class="t-w"> </span>page<span class="t-w"> </span>--role<span class="t-w"> </span>WebEditors</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-6"><span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;LandingPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">,</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;via&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">]}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;page&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">35</span><span class="t-p">,</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;via&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">]}</span></code></pre></div>
+<p><code>via</code> names the entries that give the role Create. <code>Everyone</code> and <code>Authenticated</code> count for every role. A mapped role
+such as <code>CmsEditors</code> (<code>EPiServer:Cms:MappedRoles</code> in the site's configuration) is resolved only by the running site:
+with <code>opticli serve</code>, a type only <code>CmsEditors</code> may create is listed with <code>&quot;via&quot;:[&quot;CmsEditors&quot;]</code>; without it, that type
+is missing, and a warning says so. opticli doesn't list who is in a
+role: the answer is in roles, as the access rights are.</p>
+<h3 id="4-see-which-page-types-are-offered-below-a-page-type">4. See which page types are offered below a page type</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-7">Copy</button></div><pre><code id="code-7">opticli<span class="t-w"> </span><span class="t-nb">type</span><span class="t-w"> </span>StartPage</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-8"><span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StartPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;access&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;create&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Everyone&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;role&quot;</span><span class="t-p">}],</span><span class="t-nt">&quot;createFrom&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;default&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;availableInEditMode&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">},</span>
+<span class="t-w"> </span><span class="t-nt">&quot;children&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;availability&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;specific&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;allowed&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;ArticlePage&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;ContainerPage&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;LandingPage&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;NewsPage&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;ProductPage&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;SearchPage&quot;</span><span class="t-p">,</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;from&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;stored&quot;</span><span class="t-p">}}</span></code></pre></div>
+<p><code>children</code> is what the edit UI offers below a page of this type: <code>all</code>, <code>none</code>, or <code>specific</code> with the <code>allowed</code> page
+types. Together with the role's list from step 3, it answers &quot;why is she offered this type here&quot;: a type is offered
+when the parent allows it, her role may create it, and it is available in edit mode.</p>
+<p><code>from</code> says where the list is set:</p>
+<table>
+<thead>
+<tr>
+<th><code>from</code></th>
+<th>Set in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code</code></td>
+<td><code>[AvailableContentTypes(...)]</code> on the class or a base class, or another class's <code>IncludeOn</code> or <code>ExcludeOn</code> naming this type</td>
+</tr>
+<tr>
+<td><code>stored</code></td>
+<td>admin mode's list of page types allowed below it, merged with the code's: the CMS keeps only what admin mode took away from the code's list and what it added</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>neither: every page type</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>typeof(StandardPage)</code> in <code>[AvailableContentTypes]</code> stands for StandardPage and every class derived from it, and an
+interface for every class that implements it, so a type can be offered without being named. To take one away for good,
+change the code; a change in admin mode stays until someone resets it there.</p>
+<h3 id="5-hand-it-to-your-coding-agent">5. Hand it to your coding agent</h3>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-9">Copy</button></div><pre><code id="code-9">Editors are offered too many types. List the unused block and page types with who may create them, then the page
+types WebEditors may create and which page types each allows below it. For each, say whether code or admin mode sets it,
+and propose the code changes.</code></pre></div>
+<p>The skill teaches the agent <code>types --access</code>, <code>types --role</code> and <code>type</code>'s <code>access</code> and <code>children</code>, so it runs these
+commands, reads <code>createSource</code> to find the attributes, and proposes <code>[Access]</code> and <code>[AvailableContentTypes]</code> changes
+in the code. Changes in admin mode stay yours: opticli doesn't change a type's access rights.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A warning that the answer is the database's and the sources'</td>
+<td><code>opticli serve</code> isn't running (or runs an older opticli). The answer is right for your own classes; start <code>serve</code> for packages' classes and mapped roles.</td>
+</tr>
+<tr>
+<td>A warning that some classes aren't in the site's sources</td>
+<td>Those types come from a package. What its code sets isn't seen without the site; start <code>opticli serve</code>.</td>
+</tr>
+<tr>
+<td><code>--role</code> misses types a mapped role such as <code>CmsEditors</code> may create</td>
+<td>Mapped virtual roles need the running site: start <code>opticli serve</code>.</td>
+</tr>
+<tr>
+<td>A type you removed from the code is still listed</td>
+<td>The CMS keeps a type while content uses it. <code>opticli types --orphaned</code> lists such types.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#who-may-create-a-type">Who may create a type</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/database-maintenance.md#orphaned-content-types-and-properties">Orphaned content types and properties</a></li>
+<li><a href="../../developers/find-content-and-code/">Find content and the code behind it</a></li>
+<li><a href="../../developers/restored-production-database/">Work on a restored production database</a></li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/playwright-seed-content/"><b>Seed CMS content for Playwright tests</b><span>Use the @epinova/opticli npm package to start the site, seed the content your Playwright tests read, and give each test pages of its own that are cleaned up afterwards.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/build-a-test-database/"><b>Build a test database from scratch</b><span>Start from an empty database, and let one seed plan add the languages, the content and the sites, so end-to-end tests run on a database that code builds the same way every time.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/node-scripts-and-playwright-config/"><b>Read the site from Node.js scripts and playwright.config</b><span>Call opticli&#x27;s commands as typed methods from a Node.js script, and build Playwright projects from the site&#x27;s own data, such as one project per enabled language.</span></a></li><li><a href="../../developers/seed-a-commerce-catalog/"><b>Seed a Commerce catalog for Playwright tests</b><span>Build an Optimizely Commerce site&#x27;s catalog, prices, stock and markets from a plan, so end-to-end tests start from the same products on every machine and in CI.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

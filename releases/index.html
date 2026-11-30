@@ -35,6 +35,22 @@
   </section>
   <section class="history" aria-label="Recent releases">
     <ol class="versions">
+      <li><div class="v"><b>0.39.0</b><span>30 November 2026</span></div>
+        <ul>
+          <li><b>Who may create each content type:</b> <code>opticli types --access</code> shows the roles, users and
+            visitor groups that may create each page and block type, and whether the code (<code>[Access]</code>, with
+            its file and line), admin mode or nothing sets it, so you know where to change it.
+            <code>types --kind block --unused --access</code> is the list to tidy up. See the guide
+            <a href="../guides/developers/tidy-content-types/">Tidy up what editors are offered</a>.</li>
+          <li><b>What one role may create:</b> <code>opticli types --role WebEditors</code> keeps the types that role
+            may create, with the entry that gives it: the role itself, Everyone, Authenticated, or with
+            <code>opticli serve</code> running a mapped role such as CmsEditors.</li>
+          <li><b>Page types allowed below a page type:</b> <code>opticli type &lt;name&gt;</code> shows who may create
+            the type and, for a page type, which page types the edit UI offers below it, merged from admin mode and
+            <code>[AvailableContentTypes]</code> as CMS 12 and 13 merge them.</li>
+          <li><b>Also on production:</b> with <code>opticli serve</code> running the site answers; without it opticli
+            reads the database and the site's sources, so it works on a test or production database too.</li>
+        </ul></li>
       <li><div class="v"><b>0.38.0</b><span>27 November 2026</span></div>
         <ul>
           <li><b>Site tools that change things outside the CMS:</b> an action tool lets editors' assistants change what a
