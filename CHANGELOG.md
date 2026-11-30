@@ -3,6 +3,28 @@
 Every release is on [nuget.org](https://www.nuget.org/packages/OptiCli). After updating, run `opticli skill install`
 again to update the skill.
 
+## Unreleased
+
+### CLI
+
+- **Who may create each content type.** `opticli types --access` adds each type's `create` (the roles, users, visitor
+  groups or applications that may create content of it; `Everyone` when nothing restricts it), `createFrom` (where it
+  is set, so you know where to change it: `stored` for admin mode, `code` for `[Access]` on the class, with its file
+  and line as `createSource`, or `default`) and `availableInEditMode`. `opticli types --role <name>` lists only the
+  types that role may create, with `via`: the entries that give it (the role, `Everyone`, `Authenticated`, or a mapped
+  virtual role such as `CmsEditors`). Both work with `--kind`, `--unused` and paging: `types --kind block --unused
+  --access` is the list to tidy up. See
+  [Who may create a type](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#who-may-create-a-type).
+- **`opticli type <name>` shows `access`, and for a page type `children`:** the page types the edit UI offers below its
+  pages (`all`, `none`, or `specific` with the allowed types), and whether admin mode (`stored`), the code
+  (`[AvailableContentTypes]`, also another class's `IncludeOn`/`ExcludeOn`) or neither sets that. opticli merges admin
+  mode's settings with the code's as the CMS does, including what CMS 12 and 13 do differently.
+- With `opticli serve` running, the running site answers (packages' classes and mapped virtual roles included).
+  Without it, opticli reads the database and scans the site's sources, with a warning, so it also answers for a test
+  or production database.
+- `access <ref>` names an application's entry `application` instead of `type3`.
+- New guide: [Tidy up what editors are offered](https://github.com/Epinova/opticli/blob/main/docs/guides/developers/tidy-content-types.md).
+
 ## 0.38.0 (27 November 2026)
 
 ### MCP module

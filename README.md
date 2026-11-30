@@ -235,6 +235,8 @@ MCP integrators. [CHANGELOG.md](https://github.com/Epinova/opticli/blob/main/CHA
   - `[AllowedTypes]` is parsed. Editor descriptors and metadata extenders that change allowed types at runtime are
     not; a `uiHint` flags the property. The MCP module's `get_content_type` does give them: it runs in the site and
     asks the CMS UI's own metadata.
+  - `[Access]`, `AvailableInEditMode` and `[AvailableContentTypes]` (who may create a type, and where) are parsed
+    when `opticli serve` isn't running, for the site's own classes only; with it running, the site answers.
   - Validation attributes are only pointed at (file and line).
   - URLs a site rewrites in code (custom segments, partial routing) show as the plain content path.
   - `type` lists views, but not controllers.

@@ -3,7 +3,7 @@ title: Find content and the code behind it
 summary: Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.
 audience: developers
 order: 2
-written-for: 0.30.0
+written-for: 0.39.0
 ---
 
 You are looking at a block on a page and want to know what it is, which C# class and Razor view render it, and what
@@ -80,13 +80,16 @@ opticli type TeaserBlock
  "properties":[{"name":"Heading","type":"String","cultureSpecific":true,"required":true,"source":"Models/Blocks/TeaserBlock.cs:18"}],
  "sourceRoot":"/home/you/alloy",
  "classes":[{"file":"Models/Blocks/TeaserBlock.cs","line":11,"matchedBy":"guid","baseTypes":["SiteBlockData"]}],
- "views":[{"file":"Views/Shared/Blocks/TeaserBlock.cshtml","matchedBy":"fileName"}]}
+ "views":[{"file":"Views/Shared/Blocks/TeaserBlock.cshtml","matchedBy":"fileName"}],
+ "access":{"create":[{"name":"Everyone","kind":"role"}],"createFrom":"default","availableInEditMode":true}}
 ```
 
 Paths are relative to `sourceRoot`, the solution folder. Views are matched by file name and by `@model`, so partial and teaser views show up
 next to the page template; `matchedBy: fileName` is usually the main one. Each property has the `file:line` that
 declares it, and `allowedTypes` where `[AllowedTypes]` restricts it. Controllers and view components aren't listed:
-search the code for the class name, for example `PageController<ProductPage>`.
+search the code for the class name, for example `PageController<ProductPage>`. `access` says who may create content of
+the type and whether that is set in the code or in admin mode, and a page type also has `children`, the page types
+allowed below it; [Tidy up what editors are offered](tidy-content-types.md) goes through both.
 
 To ask the reverse, which properties accept this type at all, run:
 

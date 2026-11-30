@@ -71,7 +71,7 @@ the database (`tblContentType.ACL` and `Available`, `tblContentTypeToContentType
 `[Access]`, `AvailableInEditMode` and `[AvailableContentTypes]`, as the CMS combines them, with a warning: a class from a
 package isn't scanned (its types are listed), and `--role` matches only the role's own entry, `Everyone` and
 `Authenticated`, as mapped virtual roles (`EPiServer:Cms:MappedRoles`) are the site's to resolve. That path reads a
-test or production database as well (`--connection-name`); run it from the site's repository. On CMS 12 a stored
+test or production database as well (`--db <name>`); run it from the site's repository. On CMS 12 a stored
 `Everyone` stays when the code later gets `[Access]`; on CMS 13 the code's `[Access]` takes its place.
 
 ## Writing (needs `opticli serve`)

@@ -62,6 +62,7 @@ Add `--lang <code>` to choose a language branch (default: the item's master lang
 | Which page/block types exist, how many items each? | `opticli types --kind block --sort instances` (`page`, `media`, `folder`; CMS 13 also `experience`, `section`, `element`, `contract`) |
 | A type's properties, C# class file and views | `opticli type ArticlePage` |
 | Types or properties left behind by removed code | `opticli types --orphaned`; `opticli type <Name>` (`existsOnModel: false`, `values`) |
+| Which roles may create a page or block type | `opticli types --kind block --unused --access` (`create`, `createFrom`: stored/code/default, `availableInEditMode`); `opticli types --role WebEditors` (`via`); `opticli type <Name>` (`access`, and for a page type `children`: the page types allowed below it). Asks the site while `serve` runs, else database + source scan |
 | Remove them (only when asked) | `opticli types prune --dry-run`; `opticli types remove <Type>`, `opticli types remove-property <Type> <Prop>` (needs `serve`) |
 | Which ContentAreas/references accept a type | `opticli allowed-in TeaserBlock --kind page` |
 | Everything in one item, decoded | `opticli get 123` (`--fields Heading,MainArea`, `--lang en`) |
