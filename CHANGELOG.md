@@ -7,9 +7,32 @@ again to update the skill.
 
 ### CLI
 
+- **Who may edit what, across the tree.** `opticli access --role <name>` lists where a role's levels change from the
+  parent's: `levels`, `via` (the entries that give them: the role, `Everyone`, `Authenticated`, a mapped role such as
+  `CmsEditors`, `Creator` with `creatorLevels`) and `items` below; `--level Edit` keeps the places where it may edit.
+  `opticli access --boundaries` lists every item whose access rights differ from its parent's, with its entries and the
+  items below it, and `roles`: every name the access rights use. `opticli access --explicit` lists every item with
+  entries of its own, `sameAsParent` marking the copies "Apply settings for all subitems" leaves. `--under` limits it to
+  a subtree. Read from the database in one pass, as the CMS reads them ("For this page" folders included); with
+  `opticli serve` running, the site resolves mapped roles. See
+  [Who may edit what](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#who-may-edit-what).
+- **Broken links.** `opticli links --broken` lists the broken links on published content: the page, language and
+  property each is in, where it goes, and why (`reason`): from the CMS's Link Validation job (`source: job`, with its
+  HTTP status), and for links to content from the database too, also when the job has never run (`source: database`:
+  `missing`, `deleted`, `unpublished`, `expired`, checked as the job checks them). `--under`, `--kind`, `--since` and
+  `--pages` (the pages that show a block a link is in) narrow it. `opticli links` without `--broken` lists every link
+  with its status. See
+  [Broken links](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#broken-links).
+- New guides: [Review who may edit what](https://github.com/Epinova/opticli/blob/main/docs/guides/developers/review-who-may-edit-what.md)
+  and [Find and fix broken links](https://github.com/Epinova/opticli/blob/main/docs/guides/developers/find-and-fix-broken-links.md).
 - An empty list (`[]`) written to a property that has no value, or an empty one, is left as it is: a ContentArea,
   links, a block list, a list of refs or of the site's own items. The CMS stores an empty list as no value, so a plan
   with `[]` was `saved` on every run instead of `unchanged`. This also applies to the MCP module's writes.
+
+### npm package
+
+- `links()` and `linksAll()`; `access()` takes `role`, `under`, `level`, `boundaries` and `explicit`, and
+  `accessAll()` pages through `role`'s rows. A ref is optional for `access()` now, as for the tree-wide reads.
 
 ## 0.39.0 (30 November 2026)
 

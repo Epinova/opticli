@@ -3,7 +3,7 @@ title: Tidy up what editors are offered
 summary: Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.
 audience: developers
 order: 9
-written-for: 0.39.0
+written-for: 0.40.0
 ---
 
 An editor clicks "New page" and gets twenty page types, half of which her role shouldn't create; the "New block" list
@@ -83,6 +83,9 @@ with `opticli serve`, a type only `CmsEditors` may create is listed with `"via":
 is missing, and a warning says so. opticli doesn't list who is in a
 role: the answer is in roles, as the access rights are.
 
+A type's access rights say who may create it; the content's access rights say where. To see where in the tree the role
+may create, edit and publish, see [Review who may edit what](review-who-may-edit-what.md).
+
 ### 4. See which page types are offered below a page type
 
 ```bash
@@ -134,6 +137,7 @@ in the code. Changes in admin mode stay yours: opticli doesn't change a type's a
 ## Related
 
 - [Who may create a type](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#who-may-create-a-type)
+- [Review who may edit what](review-who-may-edit-what.md): where a role may edit and publish content, across the tree
 - [Orphaned content types and properties](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/database-maintenance.md#orphaned-content-types-and-properties)
 - [Find content and the code behind it](find-content-and-code.md)
 - [Work on a restored production database](restored-production-database.md)

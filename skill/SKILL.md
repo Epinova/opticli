@@ -75,6 +75,9 @@ Add `--lang <code>` to choose a language branch (default: the item's master lang
 | Where a block, page or file is used | `opticli where-used 456` (`--pages`: follow nested blocks up to the pages) |
 | Text anywhere in names or text properties | `opticli search "opening hours" --in strings` |
 | Who may read or edit an item (access rights) | `opticli access 123` (`inherited`, `from`: where they come from; `assetsOf`: the owner, for "For this page" content) |
+| Where may a role edit or publish | `opticli access --role WebEditors --level Edit` (rows where its `levels` change from the parent's, `via`, `items` below, `creatorLevels`; `--under /en/`). Mapped roles such as `CmsEditors` only with `serve` running, else by name with a warning |
+| Where do access rights differ from the parent; which roles does the site's access use | `opticli access --boundaries --under /en/` (`boundaries[]` with `entries` and `items`; `roles[]`); `opticli access --explicit` (every item with entries of its own, `sameAsParent`: copied by "Apply settings for all subitems") |
+| Which links are broken, where, and why | `opticli links --broken` (`reason`: missing, deleted, unpublished, expired, http, unreachable; `source`: job or database; `--under`, `--kind content\|external\|image`, `--since 7d`, `--pages`). Links to content are checked from the database; external ones only by the CMS's job: `opticli jobs run "Link Validation"` (needs `serve`) |
 | Version history / unpublished work | `opticli versions 123` / `opticli drafts --since 2024-06-01 --kind page` |
 | Which projects exist, what is in one, how much is ready | `opticli projects` (`items`, `ready`) / `opticli projects "<name or id>"` |
 | Collect many drafts for one review and publish them together (only when asked) | `--in-project "<name>"` on the writes (`--ready`), or `"project"` in a plan; `opticli projects publish <project> --dry-run` (needs `serve`; see Projects below) |

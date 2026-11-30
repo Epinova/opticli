@@ -3,9 +3,9 @@
 A command-line tool for reading and changing the content of an **Optimizely CMS 12 or 13** site you develop on your
 own machine. It is built for AI coding agents (Claude Code and similar) as much as for people. It answers the questions
 you would otherwise answer with hand-written SQL or by clicking through the edit UI: what content exists, what a page
-contains, which C# class and view render it, where a block is used, what is unpublished. It can also make changes
-(set properties, add blocks to a ContentArea, build a Visual Builder page, create, translate, publish), as drafts by
-default. On an **Optimizely Commerce** 14 or 15 site it also writes and reads the catalog, prices, stock and markets,
+contains, which C# class and view render it, where a block is used, what is unpublished, who may edit what, which
+links are broken. It can also make changes (set properties, add blocks to a ContentArea, build a Visual Builder page,
+create, translate, publish), as drafts by default. On an **Optimizely Commerce** 14 or 15 site it also writes and reads the catalog, prices, stock and markets,
 through the running site (see [Optimizely Commerce](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commerce.md)).
 
 For editors, a separate package adds an MCP server to the site itself, so they can work on its content with their AI
@@ -243,6 +243,8 @@ MCP integrators. [CHANGELOG.md](https://github.com/Epinova/opticli/blob/main/CHA
 - Content types are matched to C# classes by GUID or name with a lightweight source scan, not a compiler. Unusual
   declarations may be missed.
 - `serve` runs the existing build output; it doesn't build unless `--build` is given.
+- Whether an external link works is known only from the CMS's Link Validation job (`opticli jobs run "Link Validation"`):
+  `links --broken` checks links to content from the database, external links only from the job's results.
 - Output field names may still change before 1.0.
 
 ## Development
