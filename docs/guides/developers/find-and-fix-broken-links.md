@@ -117,7 +117,7 @@ opticli links --broken --kind content --pages
 ```
 
 ```json
-{"ref":"10260","name":"Block with a broken link","type":"EdgeContainerBlock","language":"en","property":"Items","path":"SysContentAssets / Broken links / Block with a broken link","kind":"content","url":"~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e51.aspx","target":"10252","targetName":"Link target in the recycle bin","broken":true,"source":"database","reason":"deleted","job":"broken","httpStatus":404,"linkStatus":"ProtocolError","firstBroken":"2026-11-30T09:29:59.803Z","lastChecked":"2026-11-30T09:44:13.77Z","pages":[{"ref":"10257","name":"Broken links","language":"en","url":"/en/edge-cases/broken-links2/"}]}
+{"ref":"10260","name":"Block with a broken link","type":"EdgeContainerBlock","language":"en","property":"Items","path":"SysContentAssets / Broken links / Block with a broken link","kind":"content","url":"~/link/6e0a3c1d4f3b4c558d0e2b7f5a9c1e51.aspx","target":"10252","targetName":"Link target in the recycle bin","broken":true,"source":"database","reason":"deleted","job":"broken","httpStatus":404,"linkStatus":"ProtocolError","firstBroken":"2026-11-30T09:29:59.803Z","lastChecked":"2026-11-30T09:44:13.77Z","pages":[{"ref":"10257","name":"Broken links","language":"en","url":"/en/edge-cases/broken-links/"}]}
 ```
 
 (Trimmed.) `pages` lists the pages (and other content) that show the block, with `via` when other blocks are in

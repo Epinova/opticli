@@ -131,7 +131,7 @@ published version (drafts' links aren't recorded), sorted by the owner's path. `
 | `broken` | the job found it broken, or, for a link to content, the database shows it is |
 | `source` | where `broken` comes from: `job` (the Link Validation job's status) or `database` (opticli's check of links to content) |
 | `reason` | `missing` (the content doesn't exist: deleted for good), `deleted` (in the recycle bin), `unpublished` (no published version the CMS shows, or one scheduled for later), `expired` (its stop-publish date has passed); from the job: `http` (an HTTP status other than success) or `unreachable` (CMS 12: no HTTP status, as when the host's name doesn't resolve) |
-| `job` | what the job recorded: `unchecked` (it hasn't run since the link was saved), `ok`, `broken`, `skipped` (checked with no status: not HTTP(S), an exclude pattern, robots.txt) |
+| `job` | what the job recorded: `unchecked` (it hasn't run since the link was saved, or never checks it: a link that isn't http(s), such as `mailto:`), `ok`, `broken`, `skipped` (checked with no status: an exclude pattern, robots.txt, internal links turned off) |
 | `httpStatus`, `linkStatus` | the job's HTTP status, and on CMS 12 its `WebExceptionStatus` by name (`ProtocolError`, `UnknownError`) |
 | `firstBroken`, `lastChecked` | when the job first found it broken and last checked it; for the database's answer, when the content was deleted or expired (UTC) |
 | `pages` | with `--pages`, for a link in a block: the pages (and other content) that show the block, with `via`, the blocks in between |

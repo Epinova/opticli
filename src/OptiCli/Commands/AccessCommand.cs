@@ -168,7 +168,7 @@ internal static class AccessCommand
                 await using var session = await context.OpenContentAsync(cancellationToken);
                 var (accessTree, scope, top, warnings) = await ReadTreeAsync(context, session, parse.GetValue(under), parse.GetValue(content.Site), cancellationToken);
                 var answer = await SiteFallback.AskAsync(context.ConnectAgentAsync,
-                    agent => agent.SendAsync<RoleMatchResult>(HttpMethod.Get, AgentRoutes.RoleMatchFor(name, accessTree.RoleNames()), null, cancellationToken), cancellationToken);
+                    agent => RoleMatchAsync(agent, name, accessTree.RoleNames(), cancellationToken), cancellationToken);
                 Func<string, RoleMatchKind> match;
                 if (answer.Value is { } site)
                 {
@@ -213,6 +213,39 @@ internal static class AccessCommand
                 return new CommandResult<AccessView>(new AccessView(identity.Ref!, header.Guid, identity.Type, identity.Name, access.Inherited, access.From, access.AssetsOf, access.Entries, approval));
             }));
         return command;
+    }
+
+    /// <summary>
+    /// How the site resolves each role name the access rights use, a few at a time: the names go in the query string, and
+    /// a site with many roles would pass the server's request line limit in one request.
+    /// </summary>
+    private static async Task<RoleMatchResult> RoleMatchAsync(AgentClient agent, string role, IReadOnlyList<string> names, CancellationToken cancellationToken)
+    {
+        const int MaxQuery = 2000;
+        var matches = new List<RoleMatch>();
+        var batch = new List<string>();
+        var length = 0;
+        async Task SendAsync()
+        {
+            matches.AddRange((await agent.SendAsync<RoleMatchResult>(HttpMethod.Get, AgentRoutes.RoleMatchFor(role, batch), null, cancellationToken)).Names);
+            batch.Clear();
+            length = 0;
+        }
+        foreach (var name in names)
+        {
+            var encoded = Uri.EscapeDataString(name).Length + 6;
+            if (batch.Count > 0 && length + encoded > MaxQuery)
+            {
+                await SendAsync();
+            }
+            batch.Add(name);
+            length += encoded;
+        }
+        if (batch.Count > 0 || matches.Count == 0)
+        {
+            await SendAsync();
+        }
+        return new RoleMatchResult(matches);
     }
 
     /// <summary>The whole tree's access rights in one pass, and the subtree to list.</summary>

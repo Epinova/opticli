@@ -39,7 +39,7 @@ public static class LinkKinds
 [ValueSetName("LinkJobState")]
 public static class LinkJobStates
 {
-    /// <summary>Never checked: the job hasn't run since the link was saved (or skips it: a blueprint's on CMS 13).</summary>
+    /// <summary>Never checked: the job hasn't run since the link was saved, or never checks it (a link that isn't http(s), such as <c>mailto:</c>; on CMS 13 one on a blueprint).</summary>
     public const string Unchecked = "unchecked";
 
     /// <summary>Checked and working.</summary>
@@ -48,7 +48,7 @@ public static class LinkJobStates
     /// <summary>Checked and broken: the CMS's own broken-links report lists it.</summary>
     public const string Broken = "broken";
 
-    /// <summary>Checked with no status: not HTTP(S) (mailto:), an exclude pattern, a robots.txt that forbids it, or internal links turned off.</summary>
+    /// <summary>Checked with no status: an exclude pattern, a robots.txt that forbids it, or internal links turned off (on CMS 13 before <c>EPiServer.LinkAnalyzer</c> 13.5 also a host it couldn't reach).</summary>
     public const string Skipped = "skipped";
 }
 
