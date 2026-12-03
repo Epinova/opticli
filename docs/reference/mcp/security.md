@@ -268,3 +268,29 @@
   `fencedframe`, `object` or `embed`) gets a 403 page instead, and the consent and revoke posts are refused when the
   browser says they came from another site or origin (`Sec-Fetch-Site` other than `same-origin`). A browser too old to
   send these headers gets the page as before. The metadata documents are sent with `Cache-Control: no-store`.
+
+## Cryptography
+
+The module has no public-key cryptography of its own: no RSA, no elliptic curves, no signed JWTs. What it issues, it
+protects with symmetric keys and hashes:
+
+- **Access tokens, the write and [action tools](tools.md#action-tools)' tokens and preview links** are protected with
+  the site's ASP.NET Core Data Protection keys, each under a purpose of its own. The module doesn't change the site's
+  Data Protection settings; with the defaults that is AES-256-CBC with HMAC-SHA256.
+- **Authorization codes, refresh tokens and client secrets** are 32 random bytes from the system's cryptographic random
+  number generator, stored only as SHA-256 hashes and compared in constant time.
+- **PKCE** is S256 (SHA-256) only.
+
+The CLI works the same way: a seal for production carries an HMAC-SHA256 keyed with a random 32-byte `seal.key` (see
+[Writing to production](../cli/databases.md#writing-to-production)), the token `opticli serve` and IDE mode give the
+site's agent is 32 random bytes, compared in constant time, and the fingerprints of builds, plans, drift and media
+files are SHA-256.
+
+So an attack on public-key algorithms (factoring, discrete logarithms), whether by a quantum computer or new
+mathematics, doesn't reach what opticli issues. Against symmetric keys and hashes, the known quantum attacks halve
+their strength at most, which leaves 128 bits of a 256-bit key.
+
+The public-key cryptography around the module is the site's and its host's, and that's where an upgrade happens:
+HTTPS, wherever it ends (DXP, a CDN, a load balancer); what protects the Data Protection key ring at rest
+(`ProtectKeysWithCertificate`, `ProtectKeysWithAzureKeyVault`, DPAPI, or on DXP the platform); and the identity provider
+the editor signs in with (Opti ID, Entra ID, another OpenID Connect provider). The module follows what the site sets.

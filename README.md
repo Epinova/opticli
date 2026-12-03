@@ -207,7 +207,7 @@ The reference, one page per area:
 | [Configuring the MCP module](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md) | options, endpoints, another MCP server beside it, connections and audit log |
 | [MCP tools](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/tools.md) | the module's tools, projects, a site's own tools |
 | [Connecting an assistant](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/connecting.md) | Claude and other MCP clients |
-| [MCP security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md) | sign-in, tokens, what an editor's assistant can and can't do, headers |
+| [MCP security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md) | sign-in, tokens, what an editor's assistant can and can't do, headers, cryptography |
 
 [The guides](https://epinova.github.io/opticli/guides/) walk through one task each, for editors, CLI developers and
 MCP integrators. [CHANGELOG.md](https://github.com/Epinova/opticli/blob/main/CHANGELOG.md) lists what changed in each release.
