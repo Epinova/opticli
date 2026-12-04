@@ -1509,7 +1509,7 @@ internal sealed class PropertyWriter(
             var at = $"{path}.{property.Name}";
             if (call.Properties.Access(block, property) != PropertyAccess.Editable)
             {
-                if (values.GetValueOrDefault(property.Name)?.GetRawText() != defaults.GetValueOrDefault(property.Name)?.GetRawText())
+                if (!PropertyValues.Same(values.GetValueOrDefault(property.Name), defaults.GetValueOrDefault(property.Name)))
                 {
                     yield return (at, area, index);
                 }
@@ -1618,7 +1618,7 @@ internal sealed class PropertyWriter(
             _trial--;
         }
         var after = PropertyValues.Snapshot(copy);
-        return before.All(p => after.GetValueOrDefault(p.Key)?.GetRawText() == p.Value?.GetRawText());
+        return before.All(p => PropertyValues.Same(after.GetValueOrDefault(p.Key), p.Value));
     }
 
     /// <summary>What an item of a whole area shows: content (its link), or a new inline block (its type).</summary>
@@ -1740,7 +1740,7 @@ internal sealed class PropertyWriter(
     private bool SameValues(IContentData existing, IReadOnlyDictionary<string, JsonElement?> wanted, IReadOnlyDictionary<string, JsonElement>? given) =>
         PropertyValues.Snapshot(existing) is var has
         && (given ?? new Dictionary<string, JsonElement>()).All(pair =>
-            has.GetValueOrDefault(pair.Key)?.GetRawText() == wanted.GetValueOrDefault(pair.Key)?.GetRawText()
+            PropertyValues.Same(has.GetValueOrDefault(pair.Key), wanted.GetValueOrDefault(pair.Key))
             || (pair.Value.ValueKind == JsonValueKind.String && StoredAlready(Value(existing, pair.Key), pair.Value.GetString()!)));
 
     /// <summary>

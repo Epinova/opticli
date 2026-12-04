@@ -217,7 +217,7 @@ internal sealed class EditUiProperties(CmsCall call, bool check)
         JsonElement? Filtered(JsonElement? value) => value is { ValueKind: JsonValueKind.Object } node ? ShownNode(node, null, root, blocks, readable) : value;
         var before = Filtered(change.Before);
         var after = Filtered(change.After);
-        return before?.GetRawText() == after?.GetRawText() ? null : change with { Before = before, After = after };
+        return PropertyValues.Same(before, after) ? null : change with { Before = before, After = after };
     }
 
     /// <param name="parentNodeType">The node type of the node it is in; null at the root.</param>

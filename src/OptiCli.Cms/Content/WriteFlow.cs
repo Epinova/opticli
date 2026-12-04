@@ -585,7 +585,7 @@ internal sealed class WriteFlow
         foreach (var change in diff.Where(c => !c.Property.Equals(PropertyValues.CompositionKey, StringComparison.OrdinalIgnoreCase)
             && !(c.After is null && FilledByCms.Contains(c.Property))))
         {
-            if (now.GetValueOrDefault(change.Property)?.GetRawText() != change.After?.GetRawText())
+            if (!PropertyValues.Same(now.GetValueOrDefault(change.Property), change.After))
             {
                 values ??= PropertyValues.Snapshot(stored);
                 overridden.Add(new PropertyChange(change.Property, change.After, values.GetValueOrDefault(change.Property)));
@@ -600,7 +600,7 @@ internal sealed class WriteFlow
         var stored = overridden.ToDictionary(c => c.Property, c => c.After, StringComparer.OrdinalIgnoreCase);
         return diff
             .Select(c => stored.TryGetValue(c.Property, out var value) ? c with { After = value } : c)
-            .Where(c => c.Before?.GetRawText() != c.After?.GetRawText())
+            .Where(c => !PropertyValues.Same(c.Before, c.After))
             .ToList();
     }
 

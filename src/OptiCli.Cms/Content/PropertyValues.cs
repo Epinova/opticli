@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using EPiServer;
 using EPiServer.Core;
 using EPiServer.DataAbstraction;
@@ -15,7 +17,7 @@ namespace OptiCli.Cms.Content;
 /// Renders property values as JSON in the same shapes the draft endpoint accepts, so a diff's
 /// <c>after</c> can be sent back as-is.
 /// </summary>
-internal static class PropertyValues
+internal static partial class PropertyValues
 {
     public const string DisplayOptionKey = "data-epi-content-display-option";
 
@@ -75,13 +77,58 @@ internal static class PropertyValues
         foreach (var (name, value) in after)
         {
             var previous = before.GetValueOrDefault(name);
-            if (previous?.GetRawText() != value?.GetRawText())
+            if (!Same(previous, value))
             {
                 changes.Add(new PropertyChange(name, ExplicitPersonalization(previous), value));
             }
         }
         return changes;
     }
+
+    /// <summary>
+    /// Whether two values of a snapshot are the same, but for the names of visitor groups in rich text. Personalized
+    /// content in rich text carries a header for the edit UI with the name of each of its visitor groups (or "Deleted
+    /// Audience", <c>epi_vg_deleted</c>, for one the CMS can't find), next to their ids in <c>data-groups</c>. The CMS
+    /// writes the header again from the groups as they are now whenever it writes the markup out again, as for a writable
+    /// clone, while a version it loads keeps the header as it was saved. So after a visitor group is renamed (or in data
+    /// imported before its groups were), the same rich text reads two ways, and every comparison of a loaded version with
+    /// its clone would see a change that isn't one. The header never decides who sees what; the ids do, and those are
+    /// compared.
+    /// </summary>
+    public static bool Same(JsonElement? value, JsonElement? other)
+    {
+        var text = value?.GetRawText();
+        var otherText = other?.GetRawText();
+        if (text == otherText)
+        {
+            return true;
+        }
+        if (text is null || otherText is null || !(text.Contains(GroupLabelClass, StringComparison.Ordinal) || otherText.Contains(GroupLabelClass, StringComparison.Ordinal)))
+        {
+            return false;
+        }
+        return WithoutGroupNames(JsonNode.Parse(text))?.ToJsonString() == WithoutGroupNames(JsonNode.Parse(otherText))?.ToJsonString();
+    }
+
+    /// <summary>The class of a visitor group's name in a personalized content header (<c>epi_vg</c>, <c>epi_vg_deleted</c>).</summary>
+    private const string GroupLabelClass = "epi_vg";
+
+    /// <summary>A copy of <paramref name="node"/> with every run of visitor group names in its text emptied (<see cref="Same"/>).</summary>
+    private static JsonNode? WithoutGroupNames(JsonNode? node) => node switch
+    {
+        JsonObject properties => new JsonObject(properties.Select(p => KeyValuePair.Create(p.Key, WithoutGroupNames(p.Value)))),
+        JsonArray items => new JsonArray(items.Select(WithoutGroupNames).ToArray()),
+        JsonValue text when text.GetValueKind() == JsonValueKind.String => JsonValue.Create(GroupNames().Replace(text.GetValue<string>(), "<div class=\"epi_vg\"></div>")),
+        _ => node?.DeepClone(),
+    };
+
+    /// <summary>
+    /// The names the CMS writes into a personalized content header, one <c>&lt;div class="epi_vg"&gt;</c> per group (its
+    /// name HTML-encoded), <c>epi_vg_deleted</c> for one it can't find, and <c>...</c> once the names run past 40
+    /// characters, so a rename can change how many there are (<c>VisitorGroupMarkupGenerator</c>, CMS 12 and 13).
+    /// </summary>
+    [GeneratedRegex("""(?:<div class="epi_vg(?:_deleted)?">[^<]*</div>)+""", RegexOptions.CultureInvariant)]
+    private static partial Regex GroupNames();
 
     /// <summary>
     /// ContentArea items in a <c>before</c> say <c>"group": ""</c> and <c>"visitorGroups": []</c> when they had none:

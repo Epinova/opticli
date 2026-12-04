@@ -5,6 +5,16 @@ again to update the skill.
 
 ## Unreleased
 
+### CLI and MCP module
+
+- **Rich text with personalized content no longer shows changes that aren't there.** Personalized content in rich text
+  carries a header with its visitor groups' names for the edit UI. The CMS writes the names again from the groups as
+  they are now, while a version it loads keeps them as they were saved. So after a visitor group was renamed (or in
+  data imported before its groups existed, as in the Alloy sample, where the header says "Deleted Audience"), a dry
+  run, a save and `discard` could list the property as changed, and a draft could count as carrying a colleague's
+  change. Values are now compared without those names; the group ids, which decide who sees what, are still compared.
+  Nothing was stored differently.
+
 ### Docs
 
 - New guide: [Get started with opticli on your site](https://github.com/Epinova/opticli/blob/main/docs/guides/developers/get-started.md),
