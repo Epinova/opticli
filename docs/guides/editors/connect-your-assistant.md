@@ -3,7 +3,7 @@ title: Connect your assistant to the CMS
 summary: Connect Claude or another assistant to your Optimizely site, sign in with your own CMS account, and check that it works.
 audience: editors
 order: 1
-written-for: 0.40.0
+written-for: 0.40.1
 ---
 
 By the end of this guide your AI assistant is connected to your Optimizely CMS site. It works as you: it sees what you
@@ -25,10 +25,11 @@ There are two forms of the address. Which one you need depends on the assistant:
 
 | Address | Used by |
 |---|---|
-| The site itself, such as `https://www.example.com` | the Claude Desktop extension, which adds the rest |
-| The full address, such as `https://www.example.com/episerver/opticli/mcp` (`/optimizely/opticli/mcp` on CMS 13) | every other assistant |
+| The site itself, such as `https://www.example.com` | the Claude Desktop extension, which finds the rest itself |
+| The full address, which depends on the site's CMS version: `https://www.example.com/episerver/opticli/mcp` on CMS 12, `https://www.example.com/optimizely/opticli/mcp` on CMS 13 | every other assistant |
 
-Your developer may give you an address on a host of its own instead. Use the one they give you.
+You don't need to know which CMS version your site runs: ask your developer for the full address. They may also have
+moved it, for example to a host of its own. Use the one they give you.
 
 ### 2. Add the site to your assistant
 
@@ -113,6 +114,10 @@ in again the same way.
 - **"Unknown app".** The site has forgotten your assistant, usually because an earlier sign-in wasn't finished. The
   Claude Desktop extension registers again by itself the next time it starts: turn it off and on again under Settings →
   Customize → Connectors. With another assistant, remove the connector or server and add it again.
+- **"Not found" (404) at the full address.** The address may be for the other CMS version: on CMS 13 it has
+  `/optimizely/` where CMS 12 has `/episerver/`. When a site moves from CMS 12 to 13, the address usually moves
+  with it, and a connection made before the upgrade stops working: remove it and add the new address. If neither works, ask your
+  developer.
 - **A web-based assistant can't reach the site at all.** The site is probably only on your company network. Use the
   Claude Desktop extension, or ask your developer.
 - **The assistant says it isn't allowed to change or publish anything.** You may have unticked it on the consent page,

@@ -3,7 +3,7 @@ title: Install the MCP module in your site
 summary: Add the opticli MCP module to a CMS 12 or CMS 13 site, decide what assistants may do, and connect a first assistant to check that it works.
 audience: mcp
 order: 1
-written-for: 0.38.0
+written-for: 0.40.1
 ---
 
 The MCP module turns your Optimizely site into an MCP server with its own OAuth sign-in. Editors connect an AI
@@ -192,7 +192,9 @@ doesn't trust the ASP.NET Core development certificate: the README's
 certificate signed by a test CA of your own.
 
 Editors don't use Claude Code. Send them the editors' guide, [Connect your assistant](../editors/connect-your-assistant.md),
-which covers the Claude Desktop extension and custom connectors. Web assistants such as claude.ai call the site from
+which covers the Claude Desktop extension and custom connectors, together with the site's full MCP address: the
+editors' guide shows both defaults, but editors don't know which CMS version the site runs or whether you changed
+`BasePath`. Web assistants such as claude.ai call the site from
 their own servers, so they need a site they can reach: see [Take the MCP module to production](hardening.md).
 
 ### 6. Check that it works

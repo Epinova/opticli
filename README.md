@@ -84,7 +84,9 @@ To run from source without installing: `dotnet run --project src/OptiCli -- <com
 Run opticli from anywhere inside the site's repository. It walks up to the solution and picks the web project that
 references `EPiServer.CMS.AspNetCore`, `EPiServer.CMS` or `EPiServer.CMS.UI` (or, for a site that lists the CMS's
 packages one by one, any `EPiServer.CMS.*` package). It then finds that project's development database, as described
-under [Which database](#which-database).
+under [Which database](#which-database). New to opticli? The guide
+[Get started with opticli on your site](https://epinova.github.io/opticli/guides/developers/get-started/) walks
+through these commands on a site of your own, from install to a first draft.
 
 ```sh
 opticli doctor                                      # what was found and where; does the database answer?
@@ -184,6 +186,10 @@ assistant then works as that editor, with their access rights in the CMS.
 |---|---|
 | CMS 12 (`EPiServer.CMS.Core` 12.12.1 and `EPiServer.CMS.UI.Core` 12.16.1 or newer), on .NET 8 or newer | `OptiCli.Mcp` |
 | CMS 13 (13.0.0 or newer) | `OptiCli.Mcp.Cms13` |
+
+Editors connect their assistant at the site's MCP address: `https://<site>/episerver/opticli/mcp` on CMS 12 and
+`https://<site>/optimizely/opticli/mcp` on CMS 13, under the CMS's own path on each, unless the site moves it with
+the `BasePath` option. With the default path, a site that moves from CMS 12 to 13 moves the address too, so editors connect again.
 
 See [Installing the MCP module](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md).
 

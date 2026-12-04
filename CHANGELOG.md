@@ -3,6 +3,15 @@
 Every release is on [nuget.org](https://www.nuget.org/packages/OptiCli). After updating, run `opticli skill install`
 again to update the skill.
 
+## Unreleased
+
+### Docs
+
+- New guide: [Get started with opticli on your site](https://github.com/Epinova/opticli/blob/main/docs/guides/developers/get-started.md),
+  from install to a first read and a first draft.
+- The MCP module's address is spelled out for CMS 12 (`/episerver/opticli/mcp`) and CMS 13 (`/optimizely/opticli/mcp`)
+  in the README and the editors' guide, with what to do when an assistant gets "Not found".
+
 ## 0.40.0 (30 November 2026)
 
 ### CLI
