@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=80f830025b">
+<link rel="stylesheet" href="../style.css?v=450cc54233">
 <style>
 .history { margin-top: 56px; }
 .older { margin-top: 24px; font-weight: 700; }
@@ -35,6 +35,18 @@
   </section>
   <section class="history" aria-label="Recent releases">
     <ol class="versions">
+      <li><div class="v"><b>0.40.1</b><span>4 December 2026</span></div>
+        <ul>
+          <li><b>No more phantom changes in personalized rich text:</b> after a visitor group was renamed, or in content
+            imported before its groups existed, a dry run, a save or <code>discard</code> could list a rich-text
+            property as changed when it wasn't, and a draft could look like it carried a colleague's change. The names
+            the edit UI shows on personalized content are now left out of the comparison; the groups themselves still
+            count. Nothing was ever stored differently. This also applies to the MCP module.</li>
+          <li><b>A guide to start with:</b> <a href="../guides/developers/get-started/">Get started with opticli on your
+            site</a> takes you from install to a first read and a first draft, in about ten minutes.</li>
+          <li><b>The MCP address on CMS 12 and 13:</b> the editors' page and guide show both,
+            <code>/episerver/opticli/mcp</code> on CMS 12 and <code>/optimizely/opticli/mcp</code> on CMS 13.</li>
+        </ul></li>
       <li><div class="v"><b>0.40.0</b><span>30 November 2026</span></div>
         <ul>
           <li><b>Where a role may edit, across the tree:</b> <code>opticli access --role WebEditors --level Edit</code>

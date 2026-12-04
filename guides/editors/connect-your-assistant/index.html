@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../style.css?v=80f830025b">
+<link rel="stylesheet" href="../../../style.css?v=450cc54233">
 </head>
 <body>
 <header>
@@ -30,7 +30,7 @@
   <div class="guide-head">
     <h1>Connect your assistant to the CMS</h1>
     <p class="lead">Connect Claude or another assistant to your Optimizely site, sign in with your own CMS account, and check that it works.</p>
-    <p class="guide-meta">Written for opticli 0.40.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/editors/connect-your-assistant.md">Edit on GitHub</a></p>
+    <p class="guide-meta">Written for opticli 0.40.1 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/editors/connect-your-assistant.md">Edit on GitHub</a></p>
   </div>
   <div class="guide-body">
     <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
@@ -58,15 +58,16 @@ Claude on the web (claude.ai) or Claude Code, or another assistant with that kin
 <tbody>
 <tr>
 <td>The site itself, such as <code>https://www.example.com</code></td>
-<td>the Claude Desktop extension, which adds the rest</td>
+<td>the Claude Desktop extension, which finds the rest itself</td>
 </tr>
 <tr>
-<td>The full address, such as <code>https://www.example.com/episerver/opticli/mcp</code> (<code>/optimizely/opticli/mcp</code> on CMS 13)</td>
+<td>The full address, which depends on the site's CMS version: <code>https://www.example.com/episerver/opticli/mcp</code> on CMS 12, <code>https://www.example.com/optimizely/opticli/mcp</code> on CMS 13</td>
 <td>every other assistant</td>
 </tr>
 </tbody>
 </table>
-<p>Your developer may give you an address on a host of its own instead. Use the one they give you.</p>
+<p>You don't need to know which CMS version your site runs: ask your developer for the full address. They may also have
+moved it, for example to a host of its own. Use the one they give you.</p>
 <h3 id="2-add-the-site-to-your-assistant">2. Add the site to your assistant</h3>
 <p><strong>Claude Desktop (recommended).</strong> Ask your developer for the extension file, <code>opticli-cms.mcpb</code>. It is also attached
 to every <a href="https://github.com/epinova/opticli/releases">opticli release</a>. Save it in a folder on your computer, such as
@@ -132,6 +133,10 @@ Ask your CMS administrator.</li>
 <li><strong>&quot;Unknown app&quot;.</strong> The site has forgotten your assistant, usually because an earlier sign-in wasn't finished. The
 Claude Desktop extension registers again by itself the next time it starts: turn it off and on again under Settings →
 Customize → Connectors. With another assistant, remove the connector or server and add it again.</li>
+<li><strong>&quot;Not found&quot; (404) at the full address.</strong> The address may be for the other CMS version: on CMS 13 it has
+<code>/optimizely/</code> where CMS 12 has <code>/episerver/</code>. When a site moves from CMS 12 to 13, the address usually moves
+with it, and a connection made before the upgrade stops working: remove it and add the new address. If neither works, ask your
+developer.</li>
 <li><strong>A web-based assistant can't reach the site at all.</strong> The site is probably only on your company network. Use the
 Claude Desktop extension, or ask your developer.</li>
 <li><strong>The assistant says it isn't allowed to change or publish anything.</strong> You may have unticked it on the consent page,

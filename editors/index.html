@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=80f830025b">
+<link rel="stylesheet" href="../style.css?v=450cc54233">
 <script>
 // Before the first paint: the examples start empty, so hide what the first play builds up. motion.js takes over;
 // without it (no script, a failed load) the page shows everything again after 3 seconds.
@@ -92,8 +92,9 @@ pre.code .c { color: #8a949e; }
       <h1 id="hero-h">Edit your site's content with your AI assistant. <span>It signs in as you.</span></h1>
       <p class="lead">An MCP server in your site lets the assistant you already use work with your CMS login and access rights. Everything it saves stays a draft until someone publishes it.</p>
       <div class="get">
-        <p>Add your site's MCP address to any assistant that supports MCP servers:</p>
-        <p class="install"><code id="c-url">https://<wbr>your-site.example/<wbr>episerver/<wbr>opticli/<wbr>mcp</code><button class="copy" type="button" data-copy="c-url" aria-live="polite">Copy</button></p>
+        <p>Add your site's MCP address to any assistant that supports MCP servers. Your developer gives it to you; it depends on the CMS version:</p>
+        <p class="install v"><span class="ver">CMS 12</span><code id="c-url">https://<wbr><span>your-site.example/</span><wbr>episerver/<wbr>opticli/<wbr>mcp</code><button class="copy" type="button" data-copy="c-url" aria-live="polite">Copy</button></p>
+        <p class="install v"><span class="ver">CMS 13</span><code id="c-url13">https://<wbr><span>your-site.example/</span><wbr>optimizely/<wbr>opticli/<wbr>mcp</code><button class="copy" type="button" data-copy="c-url13" aria-live="polite">Copy</button></p>
         <p>You'll sign in with your usual CMS login. Using Claude Desktop? <a href="#claude">Install the extension</a>.</p>
       </div>
     </div>
@@ -175,9 +176,9 @@ pre.code .c { color: #8a949e; }
     <div class="group" id="claude">
       <div><h3>With Claude</h3><p>Three ways in, depending on where you use it.</p></div>
       <ul class="features">
-        <li><h4>Claude Desktop</h4><p>Open the extension file, or drag it into Claude Desktop's Settings → Extensions, and fill in the site's address. Nothing else to install. Your site may have its own extension with the address built in: ask your developer.</p><a class="download" href="https://github.com/epinova/opticli/releases/latest/download/opticli-cms.mcpb"><svg aria-hidden="true"><use href="#i-down"/></svg>opticli-cms.mcpb</a></li>
+        <li><h4>Claude Desktop</h4><p>Right-click the extension file, choose Open with and then Claude, and fill in the site's address, such as <code>https://<wbr>your-site.example</code>: the extension finds the MCP address itself, on CMS 12 and 13. Nothing else to install. Your site may have its own extension with the address built in: ask your developer.</p><a class="download" href="https://github.com/epinova/opticli/releases/latest/download/opticli-cms.mcpb"><svg aria-hidden="true"><use href="#i-down"/></svg>opticli-cms.mcpb</a></li>
         <li><h4>claude.ai</h4><p>Add a custom connector with the site's MCP address. On Team and Enterprise plans an owner may have to add it for the organization. Connectors reach your site from Anthropic's cloud, so the site has to be reachable from the internet.</p></li>
-        <li><h4>Claude Code</h4><p><code>claude mcp add --transport http cms https://<wbr>your-site.example/<wbr>episerver/<wbr>opticli/<wbr>mcp</code>, then <code>/mcp</code> in Claude Code to sign in.</p></li>
+        <li><h4>Claude Code</h4><p><code>claude mcp add --transport http cms</code> followed by the site's MCP address, then <code>/mcp</code> in Claude Code to sign in.</p></li>
       </ul>
     </div>
   </section>
@@ -198,7 +199,7 @@ services.AddOptiCliMcp();
 endpoints.MapOptiCliMcp();</pre>
       </div>
       <div class="say">
-        <p>Install <code>OptiCli.Mcp</code> in the site, in any environment, production included. On CMS 13, use <code>OptiCli.Mcp.Cms13</code>: setup is the same, so upgrading is a package swap. Editors sign in with the site's existing login, Entra ID or ASP.NET Identity, and the assistant uses the same operations as opticli's site agent.</p>
+        <p>Install <code>OptiCli.Mcp</code> in the site, in any environment, production included. On CMS 13, use <code>OptiCli.Mcp.Cms13</code>: setup is the same, so upgrading is a package swap, but the MCP address moves from <code>/episerver/<wbr>opticli/<wbr>mcp</code> to <code>/optimizely/<wbr>opticli/<wbr>mcp</code>, beside the CMS's own login, so editors connect again. Editors sign in with the site's existing login, Entra ID or ASP.NET Identity, and the assistant uses the same operations as opticli's site agent.</p>
         <p>The reference has every option: publishing and deleting, preview links, the web addresses assistants may connect from (<code>AllowedRedirectHosts</code>) and a dedicated host.</p>
         <div class="links"><a href="../guides/#editors">Guides for editors</a><a href="../guides/#mcp">Guides for developers</a><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md">Read the reference</a></div>
       </div>

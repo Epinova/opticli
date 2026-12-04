@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get started with opticli on your site · opticli guides</title>
+<meta name="description" content="Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.">
+<meta property="og:title" content="Get started with opticli on your site · opticli guides">
+<meta property="og:description" content="Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/get-started/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=450cc54233">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Get started with opticli on your site</h1>
+    <p class="lead">Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.</p>
+    <p class="guide-meta">Written for opticli 0.40.1 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/get-started.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#where-to-go-next">Where to go next</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>Start here if you have heard of opticli and want to try it on a site you develop. In about ten minutes, opticli finds
+your site and its database, you read a page and see the C# class behind it, your coding agent learns the commands, and
+you save a draft through the CMS, look at it and throw it away again. Nothing in this guide publishes anything or
+changes a database other than your local one.</p>
+<p>The examples use Optimizely's Alloy sample site. On your own site, use one of your own pages instead of Alloy Track.</p>
+<blockquote>
+<p><strong>Note:</strong> This guide is for developers using the CLI. Editors who want to use their AI assistant on the CMS start
+with <a href="../../editors/connect-your-assistant/">Connect your assistant to the CMS</a>; to add that to a site, see
+<a href="../../mcp/install-the-module/">Install the MCP module in your site</a>. For Playwright tests, see
+<a href="../../developers/playwright-seed-content/">Seed CMS content for Playwright tests</a>.</p>
+</blockquote>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>The .NET 8 SDK or newer.</li>
+<li>An Optimizely CMS 12 or 13 site whose repository you have checked out.</li>
+<li>Its database on SQL Server: the one the site uses when you run it locally. A local SQL Server, a container, LocalDB
+on Windows or a remote development database such as Azure SQL all work.</li>
+<li>For step 5: the site builds and starts on your machine in <code>Development</code>. A CMS 12 site must run on .NET 8 or newer
+for that; reads work on any CMS 12 or 13 site.</li>
+<li>For step 4: a coding agent such as Claude Code. You can skip that step and use opticli on your own.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-install-opticli">1. Install opticli</h3>
+<p>opticli is a .NET global tool on NuGet:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">dotnet<span class="t-w"> </span>tool<span class="t-w"> </span>install<span class="t-w"> </span>-g<span class="t-w"> </span>OptiCli
+opticli<span class="t-w"> </span>--version</code></pre></div>
+<p>To update it later, run <code>dotnet tool update -g OptiCli</code>.</p>
+<h3 id="2-check-what-opticli-finds">2. Check what opticli finds</h3>
+<p>Go to the site's repository (anywhere inside it works) and run <code>doctor</code>:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre><code id="code-2"><span class="t-nb">cd</span><span class="t-w"> </span>~/src/alloy
+opticli<span class="t-w"> </span>doctor</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-3">healthy: yes
+project:
+  found:           yes
+  path:            ~/src/alloy/Alloy.csproj
+  howFound:        nearest CMS project above the working directory (~/src/alloy)
+  cmsVersion:      12.21.2
+connection:
+  name:            EPiServerDB
+  chosen:
+    source:   appSettingsDevelopment
+    location: appsettings.Development.json
+    server:   localhost,1433
+    database: alloy-demo
+    local:    yes
+database:
+  reachable:        yes
+  contentTypes:     24
+  contentItems:     161
+agent:
+  state:     stopped
+  message:   No opticli agent is running for this project.</code></pre></div>
+<p>This is shortened; <code>doctor</code> says more. Check three things:</p>
+<ul>
+<li><strong>project:</strong> the web project opticli picked. It walks up from where you are to the solution and takes the project
+that references the CMS.</li>
+<li><strong>connection:</strong> the connection string it uses and where it found it. It reads the site's <code>Development</code> configuration
+in ASP.NET Core's order: launch profiles, exported variables, user secrets, <code>appsettings.Development.json</code>,
+<code>appsettings.json</code>. A local database is used without asking. When the connection string points at a remote server,
+or the sources disagree, opticli asks you once which one is your development database and remembers it.</li>
+<li><strong>database:</strong> whether it answers, and how much content it holds.</li>
+</ul>
+<p><code>agent: stopped</code> is expected. Reads go straight to the database, so the site doesn't need to be running for steps 3
+and 4.</p>
+<p>If <code>healthy</code> says <code>no</code>, the lines under it say why, and <a href="#if-something-goes-wrong">If something goes wrong</a> below covers
+the usual causes.</p>
+<h3 id="3-read-a-first-page">3. Read a first page</h3>
+<p>See which page types the site has and how many pages use each:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-4">Copy</button></div><pre><code id="code-4">opticli<span class="t-w"> </span>types<span class="t-w"> </span>--kind<span class="t-w"> </span>page</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-5">name           kind  instances  guid
+-------------  ----  ---------  ------------------------------------
+ArticlePage    page  5          aeecadf2-3e89-4117-adeb-f8d43565d2f4
+ProductPage    page  3          17583dcd-3c11-49dd-a66d-0def0dd601fc
+StandardPage   page  12         9ccc8a41-5c8c-4be0-8e73-520ff3de8267
+StartPage      page  1          19671657-b684-4d95-a61f-8dd4fe60d559
+...</code></pre></div>
+<p>Find the content behind a URL. A full URL works when the database has its host; a bare path uses the site with the
+<code>*</code> host:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-6">Copy</button></div><pre><code id="code-6">opticli<span class="t-w"> </span>resolve<span class="t-w"> </span>/en/alloy-track/</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-7">ref:            7
+type:           ProductPage
+name:           Alloy Track
+language:       en
+status:         published
+url:            /en/alloy-track/
+site:           Alloy</code></pre></div>
+<p><code>ref</code> is what every other command takes. Read two of its properties:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-8">Copy</button></div><pre><code id="code-8">opticli<span class="t-w"> </span>get<span class="t-w"> </span><span class="t-m">7</span><span class="t-w"> </span>--fields<span class="t-w"> </span>TeaserText,MetaTitle</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-9">ref:            7
+type:           ProductPage
+name:           Alloy Track
+status:         published
+version:        7_1749
+...
+properties:
+  MetaTitle:
+    type:    LongString
+    value:   Alloy Track, online risk management where the whole team gets involved in the project plan
+    culture: en
+  TeaserText:
+    type:    LongString
+    value:   Involve the whole team!
+    culture: en</code></pre></div>
+<p>Leave out <code>--fields</code> to get every property, with ContentAreas, links and rich text decoded. To go from the content to
+the code, <code>opticli type ProductPage</code> lists the type's properties with the file and line that declare each one, and the
+C# class and Razor views it found in your source tree:</p>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-10">properties:
+  name        type        cultureSpecific  required  tab          order  source                           declaredIn
+  ----------  ----------  ---------------  --------  -----------  -----  -------------------------------  ------------
+  MetaTitle   LongString  yes              no        Metadata     100    Models/Pages/SitePageData.cs:17  SitePageData
+  TeaserText  LongString  yes              no        Information  200    Models/Pages/SitePageData.cs:62  SitePageData
+  ...
+classes:
+  file                         line  matchedBy  baseTypes
+  ---------------------------  ----  ---------  --------------------------------
+  Models/Pages/ProductPage.cs  16    guid       StandardPage, IHasRelatedContent</code></pre></div>
+<p>On a terminal opticli prints tables like these. When its output goes to a pipe or a coding agent, every command prints
+one line of JSON instead, with the same fields:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-11"><span class="t-p">{</span><span class="t-nt">&quot;ok&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;data&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;7&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ProductPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy Track&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;published&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/en/alloy-track/&quot;</span><span class="t-p">,</span>
+<span class="t-w"> </span><span class="t-nt">&quot;properties&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;TeaserText&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;LongString&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;value&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Involve the whole team!&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;culture&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">}}},</span>
+<span class="t-w"> </span><span class="t-nt">&quot;meta&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;db&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;version&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;0.40.0&quot;</span><span class="t-p">}}</span></code></pre></div>
+<h3 id="4-teach-your-coding-agent">4. Teach your coding agent</h3>
+<p>opticli comes with a skill for Claude Code: what opticli is for, when to use it and how to use it safely. Install it
+for yourself, or into the repository to share it with your team through git:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-12">Copy</button></div><pre><code id="code-12">opticli<span class="t-w"> </span>skill<span class="t-w"> </span>install<span class="t-w">          </span><span class="t-c1"># into ~/.claude/skills/opticli/</span>
+opticli<span class="t-w"> </span>skill<span class="t-w"> </span>install<span class="t-w"> </span>--repo<span class="t-w">   </span><span class="t-c1"># into the repository&#39;s .claude/skills/opticli/</span></code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-13">status:    installed
+version:   0.40.0
+files:     reference.md, SKILL.md</code></pre></div>
+<p>For another agent, add the skill to its instruction file instead: <code>opticli skill print &gt;&gt; AGENTS.md</code>. Then ask your
+agent a question about the site's content as you would ask a colleague:</p>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-14">Copy</button></div><pre><code id="code-14">What does the Alloy Track page show in its content areas, and which C# class defines its page type?</code></pre></div>
+<p>The agent runs <code>resolve</code>, <code>get</code> and <code>type</code> itself and answers with names next to refs. The skill tells it to only
+read unless you ask for a change, to dry-run every change first, and never to publish or delete unless you ask. After
+updating opticli, run <code>opticli skill install</code> again: <code>doctor</code> warns when the installed skill is older than opticli.</p>
+<h3 id="5-save-a-first-draft">5. Save a first draft</h3>
+<p>Changes go through the CMS's own API inside the running site, so they are validated, versioned and saved as drafts,
+as when an editor saves in the edit UI. <code>opticli serve</code> starts the site's existing build output with a small site
+agent loaded into it. It doesn't change your code or files. Build the site first if you haven't (<code>opticli serve --build</code> does that for you):</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-15">Copy</button></div><pre><code id="code-15">opticli<span class="t-w"> </span>serve</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-16">state:        running
+message:      Agent running at http://127.0.0.1:5201/.
+mode:         background
+agent:
+  version:     0.40.0
+  cmsVersion:  12.21.2
+  environment: Development
+  principal:   opticli
+database:
+  name:           alloy-demo
+  local:          yes
+  pinned:         yes
+scheduler:    off</code></pre></div>
+<p>The site starts in the background, which takes 30 to 60 seconds. It runs against the database <code>doctor</code> showed
+(<code>pinned</code>), and the site's scheduled jobs stay off while it runs.</p>
+<blockquote>
+<p><strong>Note:</strong> If you already have the site running from your IDE, <code>serve</code> starts a second copy. The one in your IDE keeps
+its own content cache, so it shows what opticli saved only after you restart it. <code>opticli ide on</code> makes the site you
+start from Rider, Visual Studio or <code>dotnet run</code> load the site agent itself, so changes go through that site and show
+there at once: see
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/serve.md#running-the-site-from-your-ide-ide-mode">IDE mode</a>.
+For this guide, <code>serve</code> is simpler: it starts and stops without changing anything in the project.</p>
+</blockquote>
+<p>Try the change as a dry run first. Nothing is saved:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-17">Copy</button></div><pre><code id="code-17">opticli<span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-m">7</span><span class="t-w"> </span><span class="t-nv">TeaserText</span><span class="t-o">=</span><span class="t-s2">&quot;Plan, track and report with the whole team&quot;</span><span class="t-w"> </span>--dry-run</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-18">saved:        no
+published:    no
+dryRun:       yes
+valid:        yes
+changes:
+  property    before                   after
+  ----------  -----------------------  ------------------------------------------
+  TeaserText  Involve the whole team!  Plan, track and report with the whole team</code></pre></div>
+<p><code>valid: yes</code> means the CMS accepted the value. Now save it:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-19">Copy</button></div><pre><code id="code-19">opticli<span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-m">7</span><span class="t-w"> </span><span class="t-nv">TeaserText</span><span class="t-o">=</span><span class="t-s2">&quot;Plan, track and report with the whole team&quot;</span></code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-20">ref:          7
+version:      7_2754
+status:       checkedOut
+saved:        yes
+published:    no</code></pre></div>
+<p>The page has a new draft, version <code>7_2754</code>; the published page is unchanged. <code>opticli get 7 --version latest --fields TeaserText</code> reads the draft back, and in the edit UI the draft shows as saved by <code>opticli</code>. To sign in to the edit UI
+on a database where you have no login, <code>opticli users add</code> makes one: see
+<a href="../../developers/restored-production-database/#5-get-a-local-login">Get a local login</a>.</p>
+<h3 id="6-throw-the-draft-away-and-stop-the-site">6. Throw the draft away and stop the site</h3>
+<p>This was a test, so discard the draft. <code>discard</code> deletes one unpublished version and can't be undone:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-21">Copy</button></div><pre><code id="code-21">opticli<span class="t-w"> </span>discard<span class="t-w"> </span>7_2754
+opticli<span class="t-w"> </span>serve<span class="t-w"> </span>--stop</code></pre></div>
+<p>The page is back as it was. When you do want a change live, <code>opticli publish</code> publishes it, or leave the draft for an
+editor to review and publish in the CMS.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../../developers/find-content-and-code/">Find content and the code behind it</a>: from a URL or a name to the content, its class, its
+views and every page that uses it.</li>
+<li><a href="../../developers/restored-production-database/">Work on a restored production database</a>: sites on localhost, a local login and
+scheduled jobs kept quiet.</li>
+<li><a href="../../developers/pull-from-staging/">Pull content from staging into your local database</a>: keep your local database current without
+another restore.</li>
+<li><a href="../../developers/hand-changes-to-editors-as-a-project/">Hand a batch of changes to editors as a project</a>: let an editor review
+your agent's drafts together and publish them in one go.</li>
+<li><a href="../../developers/playwright-seed-content/">Seed CMS content for Playwright tests</a> and
+<a href="../../developers/build-a-test-database/">Build a test database from scratch</a>: content for end-to-end tests, made by code.</li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>not_found</code> (exit 2): &quot;No Optimizely CMS 12 or 13 project … found&quot;</td>
+<td>Run opticli from inside the site's repository, or pass <code>--project &lt;path to the site's .csproj&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>not_found</code> (exit 2): &quot;No connection string 'EPiServerDB' found&quot;</td>
+<td>The site names its connection string differently: pass <code>--connection-name &lt;name&gt;</code>. Or it keeps it somewhere opticli doesn't read, such as Key Vault: put the development one in user secrets.</td>
+</tr>
+<tr>
+<td><code>needs_selection</code> (exit 6)</td>
+<td>opticli doesn't know which database is your development database yet. On a terminal it shows a list; otherwise run <code>opticli db list</code> and <code>opticli db use &lt;id&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>doctor</code> shows the wrong database</td>
+<td>A launch profile in <code>Properties/launchSettings.json</code> wins over user secrets. Fix the source, or choose with <code>opticli db use &lt;id&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3) on a LocalDB connection string</td>
+<td>Linux and macOS have no LocalDB. Point the connection string at a SQL Server database by name, such as SQL Server in a container.</td>
+</tr>
+<tr>
+<td><code>login_failed</code> (exit 4)</td>
+<td>The server answered but refused the login: the identity has no user in the database, the password is wrong, or the database doesn't exist. For Microsoft Entra ID, sign in with <code>az login</code> first. <code>error.details.identity</code> names who opticli signed in as.</td>
+</tr>
+<tr>
+<td><code>serve</code> warns that the sources are newer than the build</td>
+<td>Run <code>opticli serve --build</code>, or build the site yourself, and start it again.</td>
+</tr>
+<tr>
+<td>The site doesn't start</td>
+<td><code>opticli serve --logs</code> shows the site's own log. It starts in <code>Development</code> with the site's own configuration, so it needs whatever the site needs to start on your machine.</td>
+</tr>
+<tr>
+<td><code>serve</code> refuses a remote database</td>
+<td><code>serve</code> runs the site against a local database or the one you chose as your development database. See <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#which-database">Which database</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#which-database">Which database</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/serve.md">serve and env</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/safety.md">Safety model</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md">Commands</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/output.md#output-and-exit-codes">Output and exit codes</a></li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/playwright-seed-content/"><b>Seed CMS content for Playwright tests</b><span>Use the @epinova/opticli npm package to start the site, seed the content your Playwright tests read, and give each test pages of its own that are cleaned up afterwards.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/build-a-test-database/"><b>Build a test database from scratch</b><span>Start from an empty database, and let one seed plan add the languages, the content and the sites, so end-to-end tests run on a database that code builds the same way every time.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/node-scripts-and-playwright-config/"><b>Read the site from Node.js scripts and playwright.config</b><span>Call opticli&#x27;s commands as typed methods from a Node.js script, and build Playwright projects from the site&#x27;s own data, such as one project per enabled language.</span></a></li><li><a href="../../developers/seed-a-commerce-catalog/"><b>Seed a Commerce catalog for Playwright tests</b><span>Build an Optimizely Commerce site&#x27;s catalog, prices, stock and markets from a plan, so end-to-end tests start from the same products on every machine and in CI.</span></a></li><li><a href="../../developers/tidy-content-types/"><b>Tidy up what editors are offered</b><span>Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</span></a></li><li><a href="../../developers/review-who-may-edit-what/"><b>Review who may edit what</b><span>See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.</span></a></li><li><a href="../../developers/find-and-fix-broken-links/"><b>Find and fix broken links</b><span>List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

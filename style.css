@@ -90,6 +90,10 @@ header nav a[aria-current="page"] { color: var(--ink); text-decoration: underlin
 .get { margin-top: auto; display: grid; gap: 10px; padding-top: 22px; border-top: 1.5px solid color-mix(in srgb, var(--c) 30%, transparent); }
 .get .install { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; font-size: 1.1rem; }
 .get .install code { font-size: 1.02rem; font-weight: 400; white-space: nowrap; }
+.get .install.v { max-width: none; display: grid; grid-template-columns: max-content minmax(0, max-content) max-content; gap: 4px 14px; }
+.get .install.v code { white-space: normal; }
+.get .install.v code span { white-space: nowrap; }
+.get .install .ver { font-size: .85rem; font-weight: 700; color: var(--soft); }
 @media (max-width: 420px) { .get .install code { font-size: .9rem; } }
 .get p { color: color-mix(in srgb, var(--ink) 72%, var(--bg)); font-size: .98rem; max-width: 52ch; }
 .get p code { color: var(--ink); }
