@@ -100,7 +100,7 @@ internal static class GuidText
         var found = new Dictionary<Guid, bool>();
         for (var i = 0; i + 36 <= text.Length; i++)
         {
-            if (text[i + 8] == '-' && text[i + 13] == '-' && text[i + 18] == '-' && text[i + 23] == '-' && IsDashedHex(text.AsSpan(i, 36)))
+            if (IsDashedGuid(text.AsSpan(i, 36)))
             {
                 var guid = Guid.ParseExact(text.AsSpan(i, 36), "D");
                 var fragment = i >= FragmentPrefix.Length
@@ -125,12 +125,16 @@ internal static class GuidText
         return found.Select(f => (f.Key, f.Value));
     }
 
-    /// <summary>Hex digits with the dashes already checked by the caller (Guid parsing alone would also take whitespace).</summary>
-    private static bool IsDashedHex(ReadOnlySpan<char> value)
+    /// <summary>
+    /// The <c>D</c> form: dashes at 8, 13, 18 and 23 and hex digits everywhere else. Checked here because
+    /// <c>Guid.ParseExact</c> throws on anything else, and alone would
+    /// also take whitespace.
+    /// </summary>
+    private static bool IsDashedGuid(ReadOnlySpan<char> value)
     {
-        foreach (var c in value)
+        for (var i = 0; i < value.Length; i++)
         {
-            if (!char.IsAsciiHexDigit(c) && c != '-')
+            if (i is 8 or 13 or 18 or 23 ? value[i] != '-' : !char.IsAsciiHexDigit(value[i]))
             {
                 return false;
             }

@@ -31,6 +31,22 @@ public class PropertyReferenceIndexTests
         Assert.DoesNotContain(GuidText.Find(text), g => g.Guid == Block);
     }
 
+    // Dashes at the separator positions with more dashes elsewhere: a horizontal rule, a dashed date run.
+    [Theory]
+    [InlineData("<p>------------------------------------</p>")]
+    [InlineData("12345678-1234-1234-1234-12345678-abc")]
+    [InlineData("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa-")]
+    public void Dashes_where_hex_digits_belong_are_not_a_guid(string text)
+    {
+        Assert.Empty(GuidText.Find(text));
+    }
+
+    [Fact]
+    public void A_guid_next_to_a_run_of_dashes_is_still_found()
+    {
+        Assert.Contains((Block, false), GuidText.Find($"------------------------------------{Block:D}------------------------------------"));
+    }
+
     [Fact]
     public void A_value_is_found_once_by_its_link_columns_and_once_by_its_text()
     {
