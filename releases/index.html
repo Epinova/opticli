@@ -35,6 +35,15 @@
   </section>
   <section class="history" aria-label="Recent releases">
     <ol class="versions">
+      <li><div class="v"><b>0.40.2</b><span>6 December 2026</span></div>
+        <ul>
+          <li><b>Where a block type is used, on any site:</b> <code>opticli where-used --type</code> stopped with an
+            internal error (<code>Guid string should only contain hexadecimal characters</code>) when any stored text
+            had a long run of dashes, such as a line of <code>-</code> in rich text. The same went for
+            <code>where-used --pages</code> and <code>links --pages</code> through nested blocks, and for putting a
+            page with more than three items below it in the recycle bin. They work again, and find the same as
+            before.</li>
+        </ul></li>
       <li><div class="v"><b>0.40.1</b><span>4 December 2026</span></div>
         <ul>
           <li><b>No more phantom changes in personalized rich text:</b> after a visitor group was renamed, or in content
