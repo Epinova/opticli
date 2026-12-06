@@ -3,6 +3,17 @@
 Every release is on [nuget.org](https://www.nuget.org/packages/OptiCli). After updating, run `opticli skill install`
 again to update the skill.
 
+## 0.40.2 (6 December 2026)
+
+### CLI
+
+- **`where-used --type` no longer fails with `FormatException: Guid string should only contain hexadecimal
+  characters`.** When there are more than three items to look up, opticli reads every stored value once and finds the
+  GUIDs written in it. A run of dashes in any value (a line of 36 or more `-` in rich text, say) was taken for a GUID
+  and the command stopped with an internal error. This affected `where-used --type`, `where-used --pages` and
+  `links --pages` on blocks used inside other blocks, and `trash` of a page or folder with more than three items below
+  it. Only real GUIDs are read now; what is found is unchanged.
+
 ## 0.40.1 (4 December 2026)
 
 ### CLI and MCP module
