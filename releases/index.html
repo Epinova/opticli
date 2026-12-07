@@ -35,6 +35,15 @@
   </section>
   <section class="history" aria-label="Recent releases">
     <ol class="versions">
+      <li><div class="v"><b>0.40.3</b><span>7 December 2026</span></div>
+        <ul>
+          <li><b>Any <code>--since</code> works:</b> a date before 1753 or a very long age, such as
+            <code>--since 999999w</code>, stopped <code>trash</code>, <code>history</code>, <code>drafts</code>,
+            <code>links --broken</code> and <code>jobs log</code> with an internal error. It now means everything.</li>
+          <li><b><code>sql</code> on map and tree columns:</b> a <code>geography</code>, <code>geometry</code> or
+            <code>hierarchyid</code> column gets a clear message saying to select it as text,
+            <code>col.ToString()</code>, instead of a missing-file error.</li>
+        </ul></li>
       <li><div class="v"><b>0.40.2</b><span>6 December 2026</span></div>
         <ul>
           <li><b>Where a block type is used, on any site:</b> <code>opticli where-used --type</code> stopped with an
