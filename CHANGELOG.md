@@ -3,6 +3,20 @@
 Every release is on [nuget.org](https://www.nuget.org/packages/OptiCli). After updating, run `opticli skill install`
 again to update the skill.
 
+## 0.40.4 (7 December 2026)
+
+### CLI
+
+- **`get` says which site its URL belongs to.** `url` is relative to a site's host, and on a database with several
+  sites the same path can mean different pages. `get` now has `site` next to `url`, as `url` and `resolve` already
+  did, so `opticli resolve <url> --site <site>` finds the item again; without `--site`, a path is looked up on the site
+  with the `*` host. `site` is absent without a URL and for global assets. Also in the npm package's `ContentDocument`.
+- **A URL that several pages share now gives the page the site shows, with a warning.** Imported content can leave
+  two siblings with the same URL segment. `resolve`, and every command given such a URL as its ref, took the lowest
+  id; the CMS shows another one (of those in the URL's language, the highest id; checked on CMS 12 and 13). They now
+  pick the same as the site, and `meta.warnings` says the URL is ambiguous and names the others, which the URL can't
+  reach until they get a segment of their own.
+
 ## 0.40.3 (7 December 2026)
 
 ### CLI
