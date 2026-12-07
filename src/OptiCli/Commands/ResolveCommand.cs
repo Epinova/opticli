@@ -49,7 +49,10 @@ internal static class ResolveCommand
             var identity = session.Identities.Describe(header, resolved.Language);
             return new CommandResult<ResolveOutput>(new ResolveOutput(
                 identity.Ref!, identity.Guid, identity.Type!, identity.Name, identity.Language, identity.Status!.Value, identity.Url,
-                resolved.Site?.Name, resolved.Host, resolved.LanguageSource, resolved.MatchedBy));
+                resolved.Site?.Name, resolved.Host, resolved.LanguageSource, resolved.MatchedBy))
+            {
+                Warnings = resolved.Warnings(context.Parse.GetValue(url)!) is { Count: > 0 } shared ? shared : null,
+            };
         });
         return command;
     }

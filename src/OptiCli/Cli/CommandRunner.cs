@@ -50,7 +50,7 @@ internal static class CommandRunner
                         context.RequireWritable();
                     }
                     var result = await body(context, cancellationToken);
-                    var warnings = (result.Warnings ?? []).Concat(context.DatabaseWarnings).ToList();
+                    var warnings = context.Warnings.Concat(result.Warnings ?? []).Distinct().Concat(context.DatabaseWarnings).ToList();
                     if (!warnings.Any(w => w.StartsWith(DriftText.Prefix, StringComparison.Ordinal)))
                     {
                         warnings.AddRange(context.DriftWarnings);

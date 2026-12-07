@@ -70,6 +70,9 @@ internal sealed class CliContext(ParseResult parse, GlobalOptions options, OptiC
     public async Task<CmsDatabase> OpenDatabaseAsync(CancellationToken cancellationToken) =>
         await CmsDatabase.OpenAsync(UseConnection(), cancellationToken);
 
+    /// <summary>Warnings about the command's input that any command can raise (an ambiguous URL ref); added to <c>meta.warnings</c>.</summary>
+    public List<string> Warnings { get; } = [];
+
     /// <summary>Warnings about the database used: a production database, or a remote one that isn't the development database.</summary>
     public IReadOnlyList<string> DatabaseWarnings => _databaseUsed ? ResolveConnection().Warnings() : [];
 

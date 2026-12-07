@@ -48,4 +48,47 @@ public class SegmentMatcherTests
         Assert.Equal(20, SegmentMatcher.Match(children, "privacy", Sv)?.ContentId);
         Assert.Equal(20, SegmentMatcher.Match(children, "integritet", Sv)?.ContentId);
     }
+
+    // As the CMS (DefaultContentLoader.GetBySegment): netContentMatchSegment lists matches by content id, and SortMatches
+    // puts those in the requested language first by inserting each at the front, which reverses them.
+    [Fact]
+    public void Of_siblings_sharing_a_segment_in_the_language_the_highest_id_wins_and_the_others_are_named()
+    {
+        ChildSegment[] children = [new(30, En, "flat-8"), new(32, En, "flat-8"), new(31, En, "flat-8"), new(33, Sv, "flat-8")];
+
+        var found = SegmentMatcher.MatchAll(children, "flat-8", En);
+
+        Assert.Equal(32, found!.Chosen.ContentId);
+        Assert.Equal([30, 31], found.Others);
+    }
+
+    [Fact]
+    public void Of_siblings_sharing_a_segment_without_a_language_or_by_fallback_the_lowest_id_wins()
+    {
+        ChildSegment[] assets = [new(41, En, "logo.png"), new(40, En, "logo.png")];
+        ChildSegment[] fallback = [new(51, En, "team"), new(50, En, "team")];
+
+        Assert.Equal(40, SegmentMatcher.MatchAll(assets, "logo.png", null)!.Chosen.ContentId);
+        Assert.Equal([41], SegmentMatcher.MatchAll(assets, "logo.png", null)!.Others);
+        Assert.Equal(50, SegmentMatcher.MatchAll(fallback, "team", Sv)!.Chosen.ContentId);
+        Assert.Equal([51], SegmentMatcher.MatchAll(fallback, "team", Sv)!.Others);
+    }
+
+    [Fact]
+    public void One_child_with_a_segment_has_no_others_even_with_several_branches()
+    {
+        Assert.Empty(SegmentMatcher.MatchAll(Children, "om-oss", null)!.Others);
+        ChildSegment[] children = [new(60, En, "same"), new(60, Sv, "same")];
+        Assert.Empty(SegmentMatcher.MatchAll(children, "same", null)!.Others);
+    }
+
+    [Fact]
+    public void A_shared_segment_warning_names_the_shown_item_and_the_others()
+    {
+        var warning = new SharedSegment("flat-8", 13, 32, [30, 31]).Warning("/en/flats/flat-8/");
+
+        Assert.Contains("'/en/flats/flat-8/' is ambiguous", warning);
+        Assert.Contains("30, 31 also have the URL segment 'flat-8'", warning);
+        Assert.Contains("The site shows 32", warning);
+    }
 }

@@ -9,7 +9,25 @@ namespace OptiCli.Core.Urls;
 
 /// <param name="Language">The language the URL selects; null for media.</param>
 /// <param name="MatchedBy"><c>path</c> (segments walked from the root) or <c>simpleAddress</c>.</param>
-public sealed record ResolvedUrl(int ContentId, LanguageBranch? Language, string? LanguageSource, SiteInfo? Site, string? Host, string MatchedBy);
+public sealed record ResolvedUrl(int ContentId, LanguageBranch? Language, string? LanguageSource, SiteInfo? Site, string? Host, string MatchedBy)
+{
+    /// <summary>Segments of the walk that more than one sibling has; empty when the URL names one item all the way down.</summary>
+    public IReadOnlyList<SharedSegment> Shared { get; init; } = [];
+
+    /// <summary>One warning per segment that more than one sibling has, naming the one the CMS shows and the others.</summary>
+    public IReadOnlyList<string> Warnings(string url) => Shared.Select(s => s.Warning(url)).ToList();
+}
+
+/// <summary>A URL segment that several children of <paramref name="ParentId"/> have.</summary>
+/// <param name="Chosen">The child the CMS routes the segment to, and opticli with it.</param>
+/// <param name="Others">The other children with the same segment, which the URL can't reach.</param>
+public sealed record SharedSegment(string Segment, int ParentId, int Chosen, IReadOnlyList<int> Others)
+{
+    public string Warning(string url) =>
+        $"'{url}' is ambiguous: below content {ParentId}, {string.Join(", ", Others)} also {(Others.Count == 1 ? "has" : "have")} the URL segment '{Segment}'. " +
+        $"The site shows {Chosen}, as the CMS picks among them, so the other{(Others.Count == 1 ? "" : "s")} can't be reached by this URL; " +
+        "give each its own segment (PageURLSegment).";
+}
 
 /// <summary>
 /// URL → content: picks site and language with <see cref="SiteMap.Parse"/>, then walks URL segments down
@@ -39,6 +57,7 @@ public sealed class UrlResolver(CmsDatabase db, CmsModel model)
         var pagesOnly = parsed.Root == UrlRoot.StartPage;
         var current = parsed.RootId;
         var walked = new List<string>();
+        var shared = new List<SharedSegment>();
 
         foreach (var segment in parsed.Segments)
         {
@@ -52,8 +71,8 @@ public sealed class UrlResolver(CmsDatabase db, CmsModel model)
                 .Select(c => c.Segment)
                 .ToList();
 
-            var match = SegmentMatcher.Match(candidates, segment, pagesOnly ? parsed.Language?.Id : null);
-            if (match is null)
+            var found = SegmentMatcher.MatchAll(candidates, segment, pagesOnly ? parsed.Language?.Id : null);
+            if (found is null)
             {
                 // The CMS tries simple addresses after the page tree, for the whole path after the language prefix.
                 if (pagesOnly && await SimpleAddressAsync(parsed, cancellationToken) is { } simple)
@@ -65,11 +84,15 @@ public sealed class UrlResolver(CmsDatabase db, CmsModel model)
                 throw NotFound(url, parsed, walked, current, segment, candidates);
             }
 
-            current = match.ContentId;
+            if (found.Others.Count > 0)
+            {
+                shared.Add(new SharedSegment(segment, current, found.Chosen.ContentId, found.Others));
+            }
+            current = found.Chosen.ContentId;
             walked.Add(segment);
         }
 
-        return new ResolvedUrl(current, pagesOnly ? parsed.Language : null, parsed.LanguageSource, parsed.Site, parsed.Host, "path");
+        return new ResolvedUrl(current, pagesOnly ? parsed.Language : null, parsed.LanguageSource, parsed.Site, parsed.Host, "path") { Shared = shared };
     }
 
     private async Task<(int ContentId, int LanguageId)?> SimpleAddressAsync(ParsedUrl parsed, CancellationToken cancellationToken)

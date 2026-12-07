@@ -37,8 +37,17 @@ internal sealed class ContentOptions
         }
     }
 
-    public Task<LocatedContent> LocateAsync(CliContext context, ContentSession session, CancellationToken cancellationToken) =>
-        session.LocateAsync(context.Parse.GetValue(Ref)!, context.Parse.GetValue(Site), cancellationToken);
+    /// <summary>The ref; a URL that several siblings share adds a warning (<see cref="CliContext.Warnings"/>).</summary>
+    public async Task<LocatedContent> LocateAsync(CliContext context, ContentSession session, CancellationToken cancellationToken)
+    {
+        var reference = context.Parse.GetValue(Ref)!;
+        var located = await session.LocateAsync(reference, context.Parse.GetValue(Site), cancellationToken);
+        if (located.Url is { } url)
+        {
+            context.Warnings.AddRange(url.Warnings(reference));
+        }
+        return located;
+    }
 
     /// <summary><c>--lang</c> if given, else the language a URL ref selected, else null (master).</summary>
     public LanguageBranch? Language(CliContext context, ContentSession session, LocatedContent? located = null) =>
