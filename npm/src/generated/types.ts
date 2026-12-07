@@ -465,6 +465,8 @@ export interface ContentDocument {
   language?: string;
   status: VersionStatus;
   url?: string;
+  /** The site whose host the URL is relative to, as `url` and `resolve` name it: on a database with several sites, pass it as `--site` to resolve the URL. Null without a URL, and for global assets. */
+  site?: string;
   kind: ContentKind;
   /** The version shown, as a ref (`123_456`). */
   version: string;

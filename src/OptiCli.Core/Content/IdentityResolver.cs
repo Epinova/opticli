@@ -84,6 +84,9 @@ public sealed class IdentityResolver(CmsDatabase db, CmsModel model)
         : _providerContent.TryGetValue(guid, out var mapped) ? ContentIdentity.FromProvider(guid, mapped.Id, mapped.Provider)
         : ContentIdentity.MissingGuid(guid);
 
+    /// <summary>The site whose host the URL <see cref="Describe"/> gives is relative to; null without one (and for global assets).</summary>
+    public string? SiteOf(ContentHeader header, LanguageBranch? shown) => Urls.UrlOf(header, shown is { IsInvariant: false } ? shown : null)?.Site;
+
     /// <summary>
     /// The identity in <paramref name="language"/> when the item has that branch, otherwise in its
     /// master language (the <c>language</c> field says which).

@@ -924,6 +924,7 @@ ContentDocument.requestedLanguage?
 ContentDocument.saved?
 ContentDocument.shortcut?
 ContentDocument.simpleAddress?
+ContentDocument.site?
 ContentDocument.sortIndex?
 ContentDocument.startPublish?
 ContentDocument.status

@@ -3,6 +3,10 @@ using System.Text.Json.Nodes;
 namespace OptiCli.Core.Content;
 
 /// <summary>The result of <c>get</c>: identity, version facts and decoded properties.</summary>
+/// <param name="Site">
+/// The site whose host the URL is relative to, as <c>url</c> and <c>resolve</c> name it: on a database
+/// with several sites, pass it as <c>--site</c> to resolve the URL. Null without a URL, and for global assets.
+/// </param>
 /// <param name="Version">The version shown, as a ref (<c>123_456</c>).</param>
 /// <param name="Variation">CMS 13: the content variation the version shown belongs to; null for the content's own versions.</param>
 /// <param name="Languages">All language branches the item has.</param>
@@ -29,6 +33,7 @@ public sealed record ContentDocument(
     string? Language,
     VersionStatus Status,
     string? Url,
+    string? Site,
     Cms.ContentKind Kind,
     string Version,
     string? Variation,
