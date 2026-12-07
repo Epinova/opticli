@@ -3,6 +3,18 @@
 Every release is on [nuget.org](https://www.nuget.org/packages/OptiCli). After updating, run `opticli skill install`
 again to update the skill.
 
+## 0.40.3 (7 December 2026)
+
+### CLI
+
+- **A `--since` further back than the database reaches no longer stops with an internal error.** `--since 0001-01-01`
+  on `trash`, `history` and `drafts` failed with `SqlDateTime overflow`, and a very long age (`--since 999999w`) on
+  `trash`, `history`, `links --broken` and `jobs log` with `ArgumentOutOfRangeException`. The CMS tables start in
+  1753, so anything earlier now means everything.
+- **`sql` on a `geography`, `geometry` or `hierarchyid` column says what to do.** It failed with `not_found` and
+  "Could not load file or assembly 'Microsoft.SqlServer.Types'". It is now a usage error naming the column, with the
+  hint to select it as text (`col.ToString()`).
+
 ## 0.40.2 (6 December 2026)
 
 ### CLI
