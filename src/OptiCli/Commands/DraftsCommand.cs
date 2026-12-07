@@ -46,7 +46,7 @@ internal static class DraftsCommand
             {
                 // Saved dates are UTC in the database: read the input as UTC, and convert an explicit offset to it.
                 from = DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var date)
-                    ? date
+                    ? Core.Jobs.JobTimes.NotBeforeEarliest(date)
                     : throw new UsageException($"Invalid --since '{text}'.", "Use yyyy-MM-dd or yyyy-MM-ddTHH:mm:ss (UTC; a Z or +01:00 suffix is honoured).");
             }
             await using var session = await context.OpenContentAsync(cancellationToken);

@@ -296,6 +296,25 @@ public class JobsTests
     public void Since_takes_an_age_or_a_utc_date(string text, string expected) =>
         Assert.Equal(DateTime.Parse(expected, null, System.Globalization.DateTimeStyles.AdjustToUniversal), JobTimes.ParseSince(text, Now));
 
+    // The CMS tables' datetime columns start in 1753: anything earlier is everything, not an overflow.
+    [Theory]
+    [InlineData("0001-01-01")]
+    [InlineData("1752-12-31")]
+    [InlineData("999999w")]
+    [InlineData("2147483647w")]
+    [InlineData("2147483647d")]
+    [InlineData("2147483647m")]
+    public void Since_further_back_than_the_tables_reach_is_their_earliest_time(string text) =>
+        Assert.Equal(JobTimes.Earliest, JobTimes.ParseSince(text, Now));
+
+    [Fact]
+    public void Since_on_the_earliest_time_or_later_is_kept()
+    {
+        Assert.Equal(JobTimes.Earliest, JobTimes.ParseSince("1753-01-01", Now));
+        Assert.Equal(new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc), JobTimes.ParseSince("1900-01-01", Now));
+        Assert.Equal(new DateTime(9999, 12, 31, 0, 0, 0, DateTimeKind.Utc), JobTimes.ParseSince("9999-12-31", Now));
+    }
+
     [Fact]
     public void Next_takes_now_or_a_time_and_allows_one_that_has_passed()
     {

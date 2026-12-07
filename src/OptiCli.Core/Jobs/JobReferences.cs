@@ -74,27 +74,37 @@ public static class JobTimes
 
     public const string NextSyntax = $"now, or {PublishTimes.Syntax}";
 
+    /// <summary>
+    /// The earliest time the CMS tables can hold (their columns are <c>datetime</c>). An earlier <c>--since</c>
+    /// (<c>0001-01-01</c>, or an age such as <c>999999w</c>) means everything, so it is read as this one.
+    /// </summary>
+    public static readonly DateTime Earliest = new(1753, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>A date or age as <see cref="Earliest"/> or later, for a query on a <c>datetime</c> column.</summary>
+    public static DateTime NotBeforeEarliest(DateTime value) => value < Earliest ? Earliest : value;
+
     /// <exception cref="UsageException">Neither a date nor an age.</exception>
     public static DateTime ParseSince(string text, DateTime now)
     {
         var value = text.Trim();
         if (value.Length >= 2 && int.TryParse(value[..^1], NumberStyles.None, CultureInfo.InvariantCulture, out var amount) && amount > 0)
         {
-            TimeSpan? age = char.ToLowerInvariant(value[^1]) switch
+            double? minutes = char.ToLowerInvariant(value[^1]) switch
             {
-                'm' => TimeSpan.FromMinutes(amount),
-                'h' => TimeSpan.FromHours(amount),
-                'd' => TimeSpan.FromDays(amount),
-                'w' => TimeSpan.FromDays(7 * amount),
+                'm' => amount,
+                'h' => amount * 60.0,
+                'd' => amount * 60.0 * 24,
+                'w' => amount * 60.0 * 24 * 7,
                 _ => null,
             };
-            if (age is { } span)
+            if (minutes is { } span)
             {
-                return now - span;
+                // An age further back than the tables reach is everything, not an overflow.
+                return span >= (now - Earliest).TotalMinutes ? Earliest : now - TimeSpan.FromMinutes(span);
             }
         }
         return DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var date)
-            ? DateTime.SpecifyKind(date, DateTimeKind.Utc)
+            ? NotBeforeEarliest(DateTime.SpecifyKind(date, DateTimeKind.Utc))
             : throw new UsageException($"Invalid --since '{text}'.", $"Give {SinceSyntax}.");
     }
 
