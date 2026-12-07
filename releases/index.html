@@ -35,6 +35,15 @@
   </section>
   <section class="history" aria-label="Recent releases">
     <ol class="versions">
+      <li><div class="v"><b>0.40.4</b><span>7 December 2026</span></div>
+        <ul>
+          <li><b>A URL that two pages share gives the page visitors see:</b> imported content can leave two pages
+            side by side with the same address. <code>resolve</code>, and any command given such a URL, now pick
+            the page the site shows (on CMS 12 and 13), and say which other pages that address can't reach.</li>
+          <li><b>Which site a URL belongs to:</b> <code>get</code> shows <code>site</code> next to
+            <code>url</code>, so on a database with several sites <code>opticli resolve &lt;url&gt; --site &lt;site&gt;</code>
+            finds the page again.</li>
+        </ul></li>
       <li><div class="v"><b>0.40.3</b><span>7 December 2026</span></div>
         <ul>
           <li><b>Any <code>--since</code> works:</b> a date before 1753 or a very long age, such as
