@@ -57,4 +57,21 @@ public sealed class SqlTests
         Assert.Equal(200, result.RowCount);
         Assert.Null(result.Truncated);
     }
+
+    [SiteFact]
+    public async Task A_clr_type_column_is_a_usage_error_that_says_to_select_it_as_text()
+    {
+        var cancellationToken = CancellationToken.None;
+        await using var site = await SiteUnderTest.ConnectAsync(cancellationToken);
+
+        foreach (var sql in new[] { "SELECT geography::Point(1, 1, 4326) AS p", "SELECT hierarchyid::Parse(N'/1/') AS p" })
+        {
+            var error = await Assert.ThrowsAsync<UsageException>(() => RawQuery.RunAsync(site.Session.Db, sql, 10, false, false, cancellationToken));
+            Assert.Contains("Column 'p'", error.Message);
+            Assert.Contains("p.ToString()", error.Hint);
+        }
+        var text = await RawQuery.RunAsync(site.Session.Db, "SELECT geography::Point(1, 1, 4326).ToString() AS p, CAST(NULL AS geography) AS n", 10, false, false, cancellationToken);
+        Assert.Equal("POINT (1 1)", text.Rows[0]["p"]);
+        Assert.Null(text.Rows[0]["n"]);
+    }
 }

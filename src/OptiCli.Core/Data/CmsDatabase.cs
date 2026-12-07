@@ -239,7 +239,17 @@ public sealed class CmsDatabase : IAsyncDisposable
                 var row = new Dictionary<string, object?>(columns.Count);
                 for (var i = 0; i < columns.Count; i++)
                 {
-                    row[columns[i]] = reader.IsDBNull(i) ? null : convert(reader.GetValue(i));
+                    try
+                    {
+                        row[columns[i]] = reader.IsDBNull(i) ? null : convert(reader.GetValue(i));
+                    }
+                    catch (Exception ex) when (ex is FileNotFoundException or FileLoadException && ex.Message.Contains("Microsoft.SqlServer.Types", StringComparison.Ordinal))
+                    {
+                        // geography, geometry and hierarchyid come back as .NET types from an assembly opticli doesn't ship.
+                        throw new UsageException(
+                            $"Column '{columns[i]}' is a SQL Server CLR type (geography, geometry or hierarchyid), which opticli can't read as it is.",
+                            $"Select it as text instead, e.g. {columns[i]}.ToString() AS {columns[i]} (for geography and geometry also .STAsText()).");
+                    }
                 }
                 rows.Add(row);
             }
