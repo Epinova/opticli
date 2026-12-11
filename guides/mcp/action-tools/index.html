@@ -30,7 +30,7 @@
   <div class="guide-head">
     <h1>Let assistants change things outside the CMS</h1>
     <p class="lead">Write action tools so editors&#x27; assistants can save and publish events in a calendar service the site keeps outside the CMS, with the same dry run, confirmation and audit as content changes.</p>
-    <p class="guide-meta">Written for opticli 0.38.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/mcp/action-tools.md">Edit on GitHub</a></p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/mcp/action-tools.md">Edit on GitHub</a></p>
   </div>
   <div class="guide-body">
     <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#what-the-module-does-and-what-your-code-does">What the module does, and what your code does</a></li><li><a href="#build-the-tools">Build the tools</a></li><li><a href="#try-the-dry-run-and-confirm-flow">Try the dry run and confirm flow</a></li><li><a href="#test-it">Test it</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
@@ -178,8 +178,9 @@ request.</li>
 <span class="t-w">    </span><span class="t-p">}</span>
 <span class="t-p">}</span></code></pre></div>
 <p>A <code>Live</code> target needs the site to let assistants publish (<code>AllowPublish</code>) and the editor to have approved
-<code>content:publish</code>, as <code>publish_content</code> does. Where they haven't, the assistant gets <code>publishingOff</code> and tells the
-editor to publish in the calendar's own editor.</p>
+<code>content:publish</code>, as <code>publish_content</code> does. Where the site doesn't, the assistant gets <code>publishingOff</code> and tells the
+editor to publish in the calendar's own editor. Where the editor didn't approve it, it gets <code>missingScope</code> and tells
+them to connect the assistant again and allow publishing on the consent page.</p>
 <h3 id="3-register-them">3. Register them</h3>
 <div class="snippet lang-csharp"><div class="snippet-bar"><span>C#</span></div><pre><code id="code-3"><span class="t-n">services</span><span class="t-p">.</span><span class="t-n">AddOptiCliMcp</span><span class="t-p">()</span>
 <span class="t-w">    </span><span class="t-p">.</span><span class="t-n">WithActionTool</span><span class="t-o">&lt;</span><span class="t-n">SaveEventTool</span><span class="t-o">&gt;</span><span class="t-p">()</span>

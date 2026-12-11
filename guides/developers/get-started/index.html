@@ -30,7 +30,7 @@
   <div class="guide-head">
     <h1>Get started with opticli on your site</h1>
     <p class="lead">Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.</p>
-    <p class="guide-meta">Written for opticli 0.40.1 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/get-started.md">Edit on GitHub</a></p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/get-started.md">Edit on GitHub</a></p>
   </div>
   <div class="guide-body">
     <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#where-to-go-next">Where to go next</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
@@ -153,16 +153,17 @@ classes:
   Models/Pages/ProductPage.cs  16    guid       StandardPage, IHasRelatedContent</code></pre></div>
 <p>On a terminal opticli prints tables like these. When its output goes to a pipe or a coding agent, every command prints
 one line of JSON instead, with the same fields:</p>
-<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-11"><span class="t-p">{</span><span class="t-nt">&quot;ok&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;data&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;7&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ProductPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy Track&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;published&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/en/alloy-track/&quot;</span><span class="t-p">,</span>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-11"><span class="t-p">{</span><span class="t-nt">&quot;ok&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;data&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;7&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ProductPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy Track&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;published&quot;</span><span class="t-p">,</span>
+<span class="t-w"> </span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/en/alloy-track/&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;site&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy&quot;</span><span class="t-p">,</span>
 <span class="t-w"> </span><span class="t-nt">&quot;properties&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;TeaserText&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;LongString&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;value&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Involve the whole team!&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;culture&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">}}},</span>
-<span class="t-w"> </span><span class="t-nt">&quot;meta&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;db&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;version&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;0.40.0&quot;</span><span class="t-p">}}</span></code></pre></div>
+<span class="t-w"> </span><span class="t-nt">&quot;meta&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;db&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;version&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;0.40.4&quot;</span><span class="t-p">}}</span></code></pre></div>
 <h3 id="4-teach-your-coding-agent">4. Teach your coding agent</h3>
 <p>opticli comes with a skill for Claude Code: what opticli is for, when to use it and how to use it safely. Install it
 for yourself, or into the repository to share it with your team through git:</p>
 <div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-12">Copy</button></div><pre><code id="code-12">opticli<span class="t-w"> </span>skill<span class="t-w"> </span>install<span class="t-w">          </span><span class="t-c1"># into ~/.claude/skills/opticli/</span>
 opticli<span class="t-w"> </span>skill<span class="t-w"> </span>install<span class="t-w"> </span>--repo<span class="t-w">   </span><span class="t-c1"># into the repository&#39;s .claude/skills/opticli/</span></code></pre></div>
 <div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-13">status:    installed
-version:   0.40.0
+version:   0.40.4
 files:     reference.md, SKILL.md</code></pre></div>
 <p>For another agent, add the skill to its instruction file instead: <code>opticli skill print &gt;&gt; AGENTS.md</code>. Then ask your
 agent a question about the site's content as you would ask a colleague:</p>
@@ -179,7 +180,7 @@ agent loaded into it. It doesn't change your code or files. Build the site first
 message:      Agent running at http://127.0.0.1:5201/.
 mode:         background
 agent:
-  version:     0.40.0
+  version:     0.40.4
   cmsVersion:  12.21.2
   environment: Development
   principal:   opticli

@@ -30,7 +30,7 @@
   <div class="guide-head">
     <h1>Pull content from staging into your local database</h1>
     <p class="lead">Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</p>
-    <p class="guide-meta">Written for opticli 0.30.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/pull-from-staging.md">Edit on GitHub</a></p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/pull-from-staging.md">Edit on GitHub</a></p>
   </div>
   <div class="guide-body">
     <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#what-a-pull-brings-and-what-it-doesn-t">What a pull brings, and what it doesn't</a></li><li><a href="#production">Production</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
@@ -42,7 +42,7 @@ runs a first pull and the pulls after it, and shows <code>opticli export</code> 
 is only ever read; everything is written to your local database through your local site.</p>
 <h2 id="before-you-start">Before you start</h2>
 <ul>
-<li>opticli 0.30.0 or newer, run from inside the site's repository.</li>
+<li>opticli 0.30.0 or newer (0.38.0 for <code>--blobs -</code>), run from inside the site's repository.</li>
 <li>A local database with content and the site's schema, usually a restored copy of staging or production (see
 <a href="../../developers/restored-production-database/">Work on a restored production database</a>). <code>sync pull</code> doesn't make an empty
 database usable; a backup or bacpac does that.</li>
@@ -74,9 +74,10 @@ So build what staging runs, or newer, and restart <code>serve</code> after each 
 can't tell your local change from staging's, so a page you published locally gets staging's content (your version
 stays in the history). Read <code>updated</code> before you go on. Also look at <code>skipped</code> (with reasons), <code>dropped</code> (values that
 point at content, visitor groups or categories your database lacks) and <code>model</code>.</p>
-<p>For an Azure container, pass its URL with a SAS token instead of a folder, quoted:
-<code>--blobs &quot;https://&lt;account&gt;.blob.core.windows.net/mysitemedia?&lt;sas&gt;&quot;</code>. Without <code>--blobs</code>, media whose file can't be
-found is left out and listed.</p>
+<p>For an Azure container, give its URL with a SAS token instead of a folder. Pass <code>--blobs -</code> and paste the URL
+(<code>https://&lt;account&gt;.blob.core.windows.net/mysitemedia?&lt;sas&gt;</code>) at the prompt, which doesn't show it, or pipe it in, so
+the token stays out of your shell history and process list. Without <code>--blobs</code>, media whose file can't be found is left
+out and listed.</p>
 <h3 id="4-check-the-content-model">4. Check the content model</h3>
 <p><code>model</code> lists where staging's content types and properties differ from your build's. Content of a type your build
 lacks is skipped, and a property it lacks, or has as another type, is left out of the values. That usually means
@@ -109,8 +110,9 @@ folder with the content's GUIDs, media files and long texts:</p>
 <div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-8">Copy</button></div><pre><code id="code-8">opticli<span class="t-w"> </span><span class="t-nb">export</span><span class="t-w"> </span>/en/about-us/<span class="t-w"> </span>--descendants<span class="t-w"> </span>--db<span class="t-w"> </span>staging<span class="t-w"> </span>--blobs<span class="t-w"> </span>../staging-blobs<span class="t-w"> </span>--out<span class="t-w"> </span>about-us
 opticli<span class="t-w"> </span>apply<span class="t-w"> </span>about-us/plan.json<span class="t-w"> </span>--update-existing<span class="t-w"> </span>--dry-run
 opticli<span class="t-w"> </span>apply<span class="t-w"> </span>about-us/plan.json<span class="t-w"> </span>--update-existing</code></pre></div>
-<p>Check the export's <code>externalRefs</code> (content the plan points at but doesn't create, which your database must have),
-<code>skipped</code>, <code>drafts</code> and <code>dropped</code> before you apply. Running the same plan again updates what changed.</p>
+<p>As for a pull, give a container's SAS URL with <code>--blobs -</code> instead of a folder. Check the export's <code>externalRefs</code>
+(content the plan points at but doesn't create, which your database must have), <code>skipped</code>, <code>drafts</code> and <code>dropped</code>
+before you apply. Running the same plan again updates what changed.</p>
 <h2 id="what-a-pull-brings-and-what-it-doesn-t">What a pull brings, and what it doesn't</h2>
 <table>
 <thead>

@@ -30,7 +30,7 @@
   <div class="guide-head">
     <h1>When someone else has changes on the page</h1>
     <p class="lead">Understand why your assistant stops before publishing a colleague&#x27;s unpublished changes, decide what goes live, and send pages for review where an approval sequence applies.</p>
-    <p class="guide-meta">Written for opticli 0.35.0 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/editors/someone-elses-draft.md">Edit on GitHub</a></p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/editors/someone-elses-draft.md">Edit on GitHub</a></p>
   </div>
   <div class="guide-body">
     <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
@@ -68,7 +68,9 @@ them;</li>
 <li><strong>which fields differ from the published page</strong>, with the published value and the new one.</li>
 </ul>
 <p>Nothing has gone live at this point. The same happens when you ask for an earlier version by name (&quot;publish the
-version from Tuesday&quot;): if it holds a colleague's changes, the assistant asks you first.</p>
+version from Tuesday&quot;): if it holds a colleague's changes, the assistant asks you first. It also asks when a colleague
+has published a newer version since: publishing the earlier one would replace their published changes, and the assistant
+tells you who published them and when.</p>
 <h3 id="4-decide-what-to-do">4. Decide what to do</h3>
 <p>You have three choices:</p>
 <ul>
@@ -125,6 +127,8 @@ Publish</strong> is what says &quot;this can go live&quot;:</p>
 again. The assistant still tells you whose changes they are before you confirm the publish.</li>
 <li><strong>Someone else's changes that nobody marked ready</strong> (an older draft the ready version carries) stop the publish
 until you have said they may go live, as in step 4.</li>
+<li><strong>A colleague published a newer version of a ready page after it was marked ready.</strong> Publishing the project would
+replace their published changes with the older ready version, so the assistant asks you first.</li>
 <li><strong>You ask the assistant to mark a colleague's draft ready.</strong> It asks you first: after that, the CMS records you as the
 one who saved it, and the publish could no longer tell whose changes they are.</li>
 </ul>
@@ -136,6 +140,9 @@ publish it in the CMS.</li>
 <li><strong>&quot;The write would save a new version of the block … over changes saved by …&quot;.</strong> See step 5.</li>
 <li><strong>&quot;… is a draft … saved, so it stays a draft&quot;.</strong> A colleague's draft of one of the page's blocks didn't go live with
 the page. See step 5 to name it.</li>
+<li><strong>&quot;Publishing version … would replace the published version …, which is newer&quot;.</strong> A colleague published the page
+after the version you asked for was saved. Talk to them, then either confirm that their changes may be replaced, or
+have the assistant make your change again on top of the published version. See steps 3 and 7.</li>
 <li><strong>&quot;… is not the latest version&quot;.</strong> Someone saved in the meantime. Ask the assistant to read the page again and redo
 the change.</li>
 <li><strong>&quot;This site doesn't let assistants delete content, or discard what someone else saved&quot;.</strong> Discard the draft in the
@@ -151,7 +158,7 @@ other people's changes is a safety net, not a replacement for reading what goes 
 <li><a href="../../editors/translate-a-page/">Translate a page with your assistant</a></li>
 <li><a href="../../editors/collect-changes-in-a-project/">Collect changes in a project and publish them together</a></li>
 <li><a href="https://epinova.github.io/opticli/editors/">Opticli for editors</a></li>
-<li>README: <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model">Security model</a>, on approval sequences and confirming
+<li>Reference: <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model">Security model</a>, on approval sequences and confirming
 other people's changes</li>
 </ul>
     </article>
