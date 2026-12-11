@@ -3,7 +3,7 @@ title: Fix image alt texts with your assistant
 summary: Have your assistant look at your images, suggest alt texts or descriptions, and save them as drafts you review first.
 audience: editors
 order: 3
-written-for: 0.30.0
+written-for: 0.40.4
 ---
 
 By the end of this guide your assistant has looked at the images you pointed it to, suggested an alt text (or
@@ -97,5 +97,5 @@ by default). If someone else has unpublished changes on the same page or image, 
 - [Connect your assistant to the CMS](connect-your-assistant.md)
 - [When someone else has changes on the page](someone-elses-draft.md)
 - [Opticli for editors](https://epinova.github.io/opticli/editors/)
-- README: [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model), which describes what the assistant can
+- Reference: [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model), which describes what the assistant can
   see in images

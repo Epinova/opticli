@@ -3,7 +3,7 @@ title: Let assistants change things outside the CMS
 summary: Write action tools so editors' assistants can save and publish events in a calendar service the site keeps outside the CMS, with the same dry run, confirmation and audit as content changes.
 audience: mcp
 order: 3
-written-for: 0.38.0
+written-for: 0.40.4
 ---
 
 Not everything editors work on is CMS content. Offers in a commerce system, events in a calendar service, a search
@@ -161,8 +161,9 @@ public sealed class PublishEventTool(IOptiCliEditor editor, IEventCalendar calen
 ```
 
 A `Live` target needs the site to let assistants publish (`AllowPublish`) and the editor to have approved
-`content:publish`, as `publish_content` does. Where they haven't, the assistant gets `publishingOff` and tells the
-editor to publish in the calendar's own editor.
+`content:publish`, as `publish_content` does. Where the site doesn't, the assistant gets `publishingOff` and tells the
+editor to publish in the calendar's own editor. Where the editor didn't approve it, it gets `missingScope` and tells
+them to connect the assistant again and allow publishing on the consent page.
 
 ### 3. Register them
 

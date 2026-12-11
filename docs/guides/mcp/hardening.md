@@ -3,7 +3,7 @@ title: Take the MCP module to production
 summary: Configure the MCP module for a shared or production environment, from which assistants may connect and how the site is reached to error pages, uploads, the audit log and preview links.
 audience: mcp
 order: 4
-written-for: 0.38.0
+written-for: 0.40.4
 ---
 
 On your machine the module works with its defaults. A shared test environment or production adds a proxy or load
@@ -141,7 +141,7 @@ every save, the edit UI's included: `"EPiServer": {"Cms": {"ScriptParser": {"Sav
 Assistants may upload media up to `MaxUploadBytes`, 10 MB by default and 50 MB at most. The CMS's own upload limit
 applies too, whichever is lower (`EPiServer:CmsUI:Upload:FileSizeLimit` on CMS 12, `EPiServer:Cms:MediaFile:FileSizeLimit`
 on CMS 13). Uploads travel as base64, so IIS's `maxAllowedContentLength` (30,000,000 bytes by default) stops anything
-past about 20 MB. Raise it in `web.config` when you raise `MaxUploadBytes`; the README's
+past about 20 MB. Raise it in `web.config` when you raise `MaxUploadBytes`; the reference's
 [Uploads on IIS](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#uploads-on-iis) has the snippet.
 
 ### 7. Bound connections and keep the audit log
@@ -215,15 +215,17 @@ runs in the editor's name. If that is more than you want to give away, turn it o
   Configure them in the services.
 - **The client gets a 405 instead of a 401:** something outside the module rewrites the error; the module's own
   requests are already exempt from the site's status code pages.
-- **Uploads past about 20 MB fail on IIS before they reach the site:** raise `maxAllowedContentLength`. A 413 from the
-  module itself means the file is over `MaxUploadBytes`.
+- **Uploads past about 20 MB fail on IIS before they reach the site:** raise `maxAllowedContentLength`. A file over
+  `MaxUploadBytes` (or the CMS's own `FileSizeLimit`, if lower) gets a `usage` error saying the file is larger than the
+  site lets assistants upload; a 413 from the module itself means the whole request is over `MaxUploadBytes` as base64
+  plus 1 MB.
 
 ## Related
 
 - [Install the MCP module in your site](install-the-module.md)
 - [Write your first site-specific tool](custom-tools.md)
 - [Connect your assistant](../editors/connect-your-assistant.md), for editors
-- README: [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model),
+- Reference: [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model),
   [Options](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#options),
   [Connecting an assistant](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/connecting.md#connecting-an-assistant),
   [Error pages and security headers](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#error-pages-and-security-headers),

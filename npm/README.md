@@ -1,6 +1,6 @@
 # opticli for Node.js and Playwright
 
-Typed access to [opticli](https://github.com/epinova/opticli) from Node.js, and Playwright fixtures that use it: start
+Typed access to [opticli](https://github.com/Epinova/opticli) from Node.js, and Playwright fixtures that use it: start
 an Optimizely CMS 12 or 13 site, seed the content the tests need, give each test content of its own, and clean up
 after. Writes go through the CMS (versions, cache, events), so a page shows a change at once.
 
@@ -25,7 +25,7 @@ or chosen development database (`opticli doctor` shows which), never production.
 
 ## Playwright
 
-A seed plan: content every test can read. It is an [opticli plan](https://github.com/epinova/opticli/blob/main/skill/reference.md#plans-apply)
+A seed plan: content every test can read. It is an [opticli plan](https://github.com/Epinova/opticli/blob/main/skill/reference.md#plans-apply)
 that setup applies with `--update-existing` on every run, so the first run creates it and later runs only repair what
 changed. Give it a fixed `guidNamespace` and an `id` on each step that creates something.
 
@@ -251,7 +251,7 @@ A command that lists gives one page (`limit`, then `cursor`); its `...All` itera
 `searchAll`, ...) runs it again for each next page and yields every item.
 
 What's generated: reading content (`get`, `children`, `tree`, `ancestors`, `find`, `search`, `resolve`, `url`,
-`versions`, `drafts`, `history`, `whereUsed`, `access`, `trash`), content types and settings (`types`, `type`,
+`versions`, `drafts`, `history`, `whereUsed`, `links`, `access`, `trash`), content types and settings (`types`, `type`,
 `allowedIn`, `languages`, `sites`, `categories`, `visitorGroups`, `displayTemplates`), writes (`set`, `create`,
 `area`, `blockCreate`, `composition`, `translate`, `upload`, `publish`, `unpublish`, `move`, `delete`, `restore`,
 `discard`, `apply`, `access` with a change, `languagesEnable`, `languagesDisable`), projects (`projects`,
@@ -259,8 +259,9 @@ What's generated: reading content (`get`, `children`, `tree`, `ancestors`, `find
 (`jobs`, `jobsLog`, `jobsRun`, `jobsStop`, `jobsSet`), users (`usersAdd`, `usersRemove`, `usersRoles`), Optimizely
 Commerce (`commerce`, `commerceGet`, `commerceChildren`, `commerceTree`, `commerceRelations`, `commercePrices`,
 `commerceStock`, `commerceWarehouses`, `commerceMarkets`, `commerceRelationAdd`, `commerceRelationRemove`,
-`commercePriceSet`, `commercePriceRemove`, `commerceWarehouseSet`, `commerceInventorySet`, `commerceMarketSet`; a plan
-takes the `relation`, `price`, `warehouse`, `inventory` and `market` steps), `serve` and `sql`. Commands for the terminal or for setting up (`db`, `doctor`, `sync`, `export`, `drift`, `ide`, `env`, ...)
+`commercePriceSet`, `commercePriceRemove`, `commerceWarehouseSet`, `commerceInventorySet`, `commerceMarketSet`,
+`commerceMarketRemove`; a plan takes the `relation`, `price`, `warehouse`, `inventory` and `market` steps), `serve`
+and `sql`. Commands for the terminal or for setting up (`db`, `doctor`, `sync`, `export`, `drift`, `ide`, `env`, ...)
 aren't: `run(['drift'])` runs any command and returns its envelope (`data`, `meta`).
 
 A method puts its options first and its arguments last, after `--`, so an argument that starts with `-` (a name, a
@@ -353,7 +354,7 @@ test('the campaign page waits in its project', async ({ cms, opticli }) => {
 ### Upgrading from 0.33
 
 0.34 generated the client from the CLI, and some names and types changed with it; the
-[CHANGELOG](https://github.com/epinova/opticli/blob/main/CHANGELOG.md) lists every one. What most code meets:
+[CHANGELOG](https://github.com/Epinova/opticli/blob/main/CHANGELOG.md) lists every one. What most code meets:
 
 - `serveStatus()` and `serveStop()` are `serve({ status: true })` and `serve({ stop: true })`; `serve()` returns
   `AgentStatus`, not the envelope.

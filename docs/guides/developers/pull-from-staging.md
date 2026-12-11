@@ -3,7 +3,7 @@ title: Pull content from staging into your local database
 summary: Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.
 audience: developers
 order: 4
-written-for: 0.30.0
+written-for: 0.40.4
 ---
 
 Your local database drifts away from staging the day you restore it: editors add pages, move things and publish new
@@ -14,7 +14,7 @@ is only ever read; everything is written to your local database through your loc
 
 ## Before you start
 
-- opticli 0.30.0 or newer, run from inside the site's repository.
+- opticli 0.30.0 or newer (0.38.0 for `--blobs -`), run from inside the site's repository.
 - A local database with content and the site's schema, usually a restored copy of staging or production (see
   [Work on a restored production database](restored-production-database.md)). `sync pull` doesn't make an empty
   database usable; a backup or bacpac does that.
@@ -66,9 +66,10 @@ can't tell your local change from staging's, so a page you published locally get
 stays in the history). Read `updated` before you go on. Also look at `skipped` (with reasons), `dropped` (values that
 point at content, visitor groups or categories your database lacks) and `model`.
 
-For an Azure container, pass its URL with a SAS token instead of a folder, quoted:
-`--blobs "https://<account>.blob.core.windows.net/mysitemedia?<sas>"`. Without `--blobs`, media whose file can't be
-found is left out and listed.
+For an Azure container, give its URL with a SAS token instead of a folder. Pass `--blobs -` and paste the URL
+(`https://<account>.blob.core.windows.net/mysitemedia?<sas>`) at the prompt, which doesn't show it, or pipe it in, so
+the token stays out of your shell history and process list. Without `--blobs`, media whose file can't be found is left
+out and listed.
 
 ### 4. Check the content model
 
@@ -123,8 +124,9 @@ opticli apply about-us/plan.json --update-existing --dry-run
 opticli apply about-us/plan.json --update-existing
 ```
 
-Check the export's `externalRefs` (content the plan points at but doesn't create, which your database must have),
-`skipped`, `drafts` and `dropped` before you apply. Running the same plan again updates what changed.
+As for a pull, give a container's SAS URL with `--blobs -` instead of a folder. Check the export's `externalRefs`
+(content the plan points at but doesn't create, which your database must have), `skipped`, `drafts` and `dropped`
+before you apply. Running the same plan again updates what changed.
 
 ## What a pull brings, and what it doesn't
 

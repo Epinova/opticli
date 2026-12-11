@@ -3,7 +3,7 @@ title: Get started with opticli on your site
 summary: Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.
 audience: developers
 order: 0
-written-for: 0.40.1
+written-for: 0.40.4
 ---
 
 Start here if you have heard of opticli and want to try it on a site you develop. In about ten minutes, opticli finds
@@ -170,9 +170,10 @@ On a terminal opticli prints tables like these. When its output goes to a pipe o
 one line of JSON instead, with the same fields:
 
 ```json
-{"ok":true,"data":{"ref":"7","type":"ProductPage","name":"Alloy Track","status":"published","url":"/en/alloy-track/",
+{"ok":true,"data":{"ref":"7","type":"ProductPage","name":"Alloy Track","status":"published",
+ "url":"/en/alloy-track/","site":"Alloy",
  "properties":{"TeaserText":{"type":"LongString","value":"Involve the whole team!","culture":"en"}}},
- "meta":{"source":"db","version":"0.40.0"}}
+ "meta":{"source":"db","version":"0.40.4"}}
 ```
 
 ### 4. Teach your coding agent
@@ -187,7 +188,7 @@ opticli skill install --repo   # into the repository's .claude/skills/opticli/
 
 ```text
 status:    installed
-version:   0.40.0
+version:   0.40.4
 files:     reference.md, SKILL.md
 ```
 
@@ -218,7 +219,7 @@ state:        running
 message:      Agent running at http://127.0.0.1:5201/.
 mode:         background
 agent:
-  version:     0.40.0
+  version:     0.40.4
   cmsVersion:  12.21.2
   environment: Development
   principal:   opticli

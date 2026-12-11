@@ -3,7 +3,7 @@ title: Install the MCP module in your site
 summary: Add the opticli MCP module to a CMS 12 or CMS 13 site, decide what assistants may do, and connect a first assistant to check that it works.
 audience: mcp
 order: 1
-written-for: 0.40.1
+written-for: 0.40.4
 ---
 
 The MCP module turns your Optimizely site into an MCP server with its own OAuth sign-in. Editors connect an AI
@@ -145,7 +145,7 @@ instead, which needs no publishing option at all.
 > save too: `"EPiServer": {"Cms": {"ScriptParser": {"SavingMode": "Remove"}}}`. CMS 13 already refuses such saves by
 > default.
 
-The full list of options, with token lifetimes and rate limits, is in the README under
+The full list of options, with token lifetimes and rate limits, is in the reference under
 [Options](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#options).
 
 ### 4. Run the site and check the endpoint
@@ -172,7 +172,7 @@ curl https://localhost:5001/.well-known/oauth-protected-resource/episerver/optic
 ```
 
 The other paths (authorization server metadata, `register`, `authorize`, `token`, the connections page) are listed in
-the README under [Endpoints](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#endpoints).
+the reference under [Endpoints](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#endpoints).
 
 ### 5. Connect a first assistant
 
@@ -187,7 +187,7 @@ Allow it, and Claude Code has a connection. Claude Code returns to a loopback ad
 allows, so nothing needs registering on the site first.
 
 Plain http on a loopback address (`http://127.0.0.1:5000/...`) works if your site allows it. Over https, Claude Code
-doesn't trust the ASP.NET Core development certificate: the README's
+doesn't trust the ASP.NET Core development certificate: the reference's
 [Connecting Claude](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/connecting.md#connecting-claude) section shows how to make a localhost
 certificate signed by a test CA of your own.
 
@@ -235,14 +235,16 @@ and can revoke it there.
   [On CMS 13](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#on-cms-13).
 - **`UNABLE_TO_VERIFY_LEAF_SIGNATURE` in Claude Code:** the development certificate. Use plain http on loopback or a
   certificate signed by a test CA.
-- **Publishing is refused with a hint to save a draft:** `AllowPublish` is off, or the editor unticked publishing on
-  the consent page. Change the option, then have them connect again.
+- **Publishing is refused with a hint to save a draft (`publishingOff`):** `AllowPublish` is off. Turn it on, then
+  have editors connect again: a connection made without it has no `content:publish`.
+- **Publishing is refused with a hint to connect again (`missingScope`):** the editor unticked publishing on the consent
+  page. They connect again and leave it ticked.
 
 ## Related
 
 - [Write your first site-specific tool](custom-tools.md)
 - [Take the MCP module to production](hardening.md)
 - [Connect your assistant](../editors/connect-your-assistant.md), for editors
-- README: [MCP server for editors](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#mcp-server-for-editors),
+- Reference: [MCP server for editors](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#mcp-server-for-editors),
   [Install](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#install), [On CMS 13](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#on-cms-13),
   [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model)

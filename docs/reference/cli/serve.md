@@ -23,7 +23,8 @@ agent injected, and returns once the site agent answers.
 - `--status` (and `doctor`) also say whether the site's scheduler runs (`scheduler`) and how its edit UI makes a new
   block in a ContentArea, which writes follow (`inlineBlocks`: `inline` or `shared`; see
   [New blocks in a ContentArea](content-areas.md#new-blocks-in-a-contentarea)).
-- Each start writes a new log. `--logs` reads the latest from its end, and `data.previous` lists the two before it.
+- Each start writes a new log. `--logs` reads the latest from its end (the last 200 lines unless `--tail N`), and
+  `data.previous` lists the two before it.
 - A state file opticli can't read is treated as stale: `--status` and `--stop` remove it, `doctor` reports it.
 - Two `serve` runs for the same project don't start two sites: the second waits for the first and reports its site.
   `serve`s for different sites started at the same moment don't pick the same free port either (best effort: they

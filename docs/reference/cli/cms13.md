@@ -69,9 +69,10 @@ opticli where-used 103                        # names the experience, section an
 `get` of an experience (or a section) shows `composition` instead of the two properties it is stored in, `Layout` and
 `UnstructuredData` (`--fields Layout` shows the stored value). Each node has `key`, `name` and `type`, styles as
 `displayTemplate` and `displaySettings`, and an inline block's `properties` or a shared block's `content`. A
-section-enabled block in the outline is listed in `sections` with `"nodeType": "component"`. `search` and `where-used`
-name the section and element a match is in, `where-used --type` adds a row (`inline: true`) for the type's inline
-blocks, and `allowed-in` lists where a composition takes a type (`property: "composition"`).
+section-enabled block in the outline is listed in `sections` with `"nodeType": "component"`. `missing: true` marks a
+node whose block isn't stored, and `unplaced` lists stored blocks no node shows (the CMS ignores both). `search` and
+`where-used` name the section and element a match is in, `where-used --type` adds a row (`inline: true`) for the type's
+inline blocks, and `allowed-in` lists where a composition takes a type (`property: "composition"`).
 
 ```json
 {"ref": "104", "type": "LandingExperience", "kind": "experience", "version": "104_105",
@@ -121,7 +122,8 @@ published version when it has none yet; `publish <id>_<version>` publishes it.
 **Blueprints** are templates new content is made from. `create <parent> --blueprint <ref|name> --name <name>` makes
 content with the blueprint's type, values and composition (one language, one version; dry runs, `--guid` and plans
 work), and `composition <ref> add section --blueprint <name>` adds a section from a section blueprint, with new keys.
-opticli doesn't make or change blueprints or display templates.
+`tree`, `children`, `find`, `search` and `drafts` leave blueprints out unless `--blueprints`
+([Reading](commands.md#reading)). opticli doesn't make or change blueprints or display templates.
 
 ## Also different on CMS 13
 
@@ -134,4 +136,5 @@ opticli doesn't make or change blueprints or display templates.
   later step creates: reorder it, or add the link in a later `set`.
 - The edit UI is at `/Optimizely/CMS/`.
 - The MCP server for editors is the `OptiCli.Mcp.Cms13` package on CMS 13: see
-  [MCP server for editors](../mcp/install.md#mcp-server-for-editors).
+  [MCP server for editors](../mcp/install.md#mcp-server-for-editors). Its address is `/optimizely/opticli/mcp`, not
+  CMS 12's `/episerver/opticli/mcp` ([On CMS 13](../mcp/install.md#on-cms-13)).

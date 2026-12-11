@@ -3,7 +3,7 @@ title: Tidy up what editors are offered
 summary: Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.
 audience: developers
 order: 9
-written-for: 0.40.0
+written-for: 0.40.4
 ---
 
 An editor clicks "New page" and gets twenty page types, half of which her role shouldn't create; the "New block" list
@@ -14,7 +14,7 @@ of production. By the end of this guide you have that picture, and know where to
 
 ## Before you start
 
-- opticli 0.39.0 or newer, run from anywhere inside the site's repository.
+- opticli 0.40.2 or newer, run from anywhere inside the site's repository.
 - A database opticli can read: `opticli doctor` shows which one. To look at production, read it by name
   (`--db prod`, see
   [Environments](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#environments)); these are

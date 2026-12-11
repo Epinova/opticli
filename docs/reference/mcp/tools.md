@@ -12,6 +12,35 @@ need others (see [Custom tools](#custom-tools)).
 | `delete_content` | `content:write` | to the recycle bin; offered only with `AllowDelete` |
 | `list_projects`, `get_project`, `create_project`, `mark_ready_to_publish`, `remove_from_project`, `publish_project`, `reactivate_project` | see [Projects](#projects-for-editors-assistants) | CMS projects |
 
+## Arguments
+
+Arguments go by name; one left out takes its default. A `reference` is a content id (`123`) or GUID, and where noted a
+version (`123_456`). `lang` is a language branch (`en`), the master language when left out. The project tools'
+arguments are under [Projects](#projects-for-editors-assistants).
+
+| Tool | Arguments |
+|---|---|
+| `whoami` | none |
+| `get_content` | `reference` (or a version), `lang`, `version` (`published` by default, `latest`, or a version id) |
+| `list_children` | `reference` (the parent; `1` is the root), `lang`, `cursor` (`next` of the previous page), `limit` (50 by default, at most 200) |
+| `resolve_url` | `url`: a public URL or path, a permanent link (`/link/<guid>.aspx`) or a link into the edit UI |
+| `find_content` | `name` (text the name contains, any case), `root` (the whole site when left out), `type`, `lang`, `limit` (20 by default, at most 50); answers within 20 seconds, with `truncated` when it stopped early |
+| `get_content_type` | `name`: the type's name or GUID |
+| `list_versions` | `reference`, `lang` (every branch when left out), `cursor`, `limit` (20 by default, at most 100) |
+| `view_media` | `reference` (or a version), `lang`, `version` (as `get_content`'s), `maxSize` (longest side in pixels, 64 to 1568, the default) |
+| `create_content` | `type`, `name`, `parent` or `forContent` (that content's "For this page" folder), `lang` (the parent's master language when left out), `properties`, `publish`, `requestApproval`, `publishAt`, `dryRun`, `project`, `ready` |
+| `update_content` | `reference`, `properties`, `areaOps` (`{op: add\|remove\|move\|set, property, ref, index, at, displayOption, ifMissing}`, with `type`, `values` and `name` for a new or inline block), `name`, `lang`, `baseVersion`, `dryRun`, `publish`, `requestApproval`, `publishAt`, `includeDraft`, `project`, `ready` |
+| `add_language` | `reference`, `lang` (the new branch, enabled on the site), `name` (the master language's when left out), `properties`, `publish`, `requestApproval`, `dryRun`, `project`, `ready` |
+| `upload_media` | `fileName` (with its extension), `data` (base64; left out only with `dryRun`), `parent` (a media folder) or `forContent`, `name`, `type` (where several media types take the extension), `properties`, `replace` (existing media that gets the file as a new version), `publish`, `requestApproval`, `dryRun`, `project`, `ready` |
+| `move_content` | `reference`, `destination` (the new parent), `dryRun` |
+| `discard_draft` | `reference` (or a version), `version` (the latest when left out), `lang`, `includeDraft` (a draft someone else saved), `dryRun` |
+| `delete_content` | `reference` |
+| `publish_content` | `reference` (or a version), `version` (the latest when left out), `lang`, `publishAt`, `requestApproval`, `includeDraft`, `dryRun`, `blocks` and `skipBlocks` (refs of blocks of its "For this page" folder to put live with it, or to leave as drafts) |
+| `unpublish_content` | `reference`, `lang`, `dryRun` |
+
+`publishAt` is ISO 8601 with an offset (`2026-10-05T08:00:00+02:00`). `project` and `ready` aren't taken with `publish`
+or `publishAt`; `ready` where an approval sequence applies is refused unless `requestApproval` sends it for review.
+
 ## Projects for editors' assistants
 
 An editor's assistant can collect drafts in a CMS project, so the editor reviews them together in the CMS and they go

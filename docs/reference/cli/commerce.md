@@ -86,11 +86,12 @@ Catalog content is a draft until it is published (`--publish`, or `apply --publi
 `guid` (or a `guidNamespace`) and `apply --update-existing` updates the content when it exists, and reports
 `unchanged` when nothing differs. What catalog content doesn't take is a `usage` error before anything is saved:
 `--for` and `--blueprint`, projects (`--in-project`; a plan's own `project` leaves catalog steps out, as it leaves out
-folders), `--request-approval`, `--publish-at`, `--from`, `--variation`, ContentArea and composition edits. `translate`
-takes catalog content ([Languages and translations](#languages-and-translations)); `publish`, `unpublish`, `discard`,
-`move`, `delete`, `translate --remove` and `access` refuse it: opticli never deletes it (Commerce has no recycle bin
-for it); use Commerce's catalog UI. Results print catalog content's ref and version as Commerce has them
-(`1__CatalogContent`, `1_4_CatalogContent`); `get` and `versions` don't read them.
+folders), `--request-approval`, `--publish-at`, `--from`, `--variation`, ContentArea and composition edits, and
+`translate --with-blocks`. `translate` takes catalog content ([Languages and
+translations](#languages-and-translations)); `publish`, `unpublish`, `discard`, `move`, `delete`, `translate --remove`
+and `access` refuse it: opticli never deletes it (Commerce has no recycle bin for it); use Commerce's catalog UI.
+Results print catalog content's ref and version as Commerce has them (`1__CatalogContent`, `1_4_CatalogContent`); `get`
+and `versions` don't read them.
 
 Blocks and media don't go "for" catalog content or below it: catalog content has no "For this page" folder, and
 holds no CMS content. `upload --for` or `--parent`, `block create --for` or `--parent`, and a plan's `create` step
@@ -176,10 +177,10 @@ opticli set code:P-1001-S --values '{"CommerceMediaCollection": [{"ref": "<media
 
 Which relation it is follows from the two (`kind`): a product and a variant (`variant`), a bundle or a package and an
 entry (`bundleEntry`, `packageEntry`, with `--quantity`, default 1), a node and an entry (`category`: an extra node,
-besides the entry's own parent). Any other pair is a `usage` error. The result is `{parent, child, kind, status,
-quantity, sortOrder, dryRun}`: `created`, `updated` (another quantity or sort order), `unchanged`, `removed` or `absent`
-(nothing to remove). In a plan: `{"op": "relation", "parent": "$dress", "child": "$dress-s"}` (`quantity`, `sortOrder`,
-`"remove": true`).
+besides the entry's own parent). `--sort-order` defaults to 0 for a new relation. Any other pair is a `usage` error.
+The result is `{parent, child, kind, status, quantity, sortOrder, dryRun}`: `created`, `updated` (another quantity or
+sort order), `unchanged`, `removed` or `absent` (nothing to remove). In a plan: `{"op": "relation", "parent":
+"$dress", "child": "$dress-s"}` (`quantity`, `sortOrder`, `"remove": true`).
 
 ## Prices
 
@@ -285,9 +286,9 @@ tree`. `get`, `children` and `tree` read the CMS database, where it isn't: given
 | Command | Shows |
 |---|---|
 | `commerce` | `{version, catalogRoot, catalogRootGuid, catalogs: [{ref, guid, name}], priceTypes: [{name, id, description}]}`: `priceTypes` are Commerce's three (`all` 0, `user` 1, `group` 2) and [the site's own](#price-types-of-the-sites-own) |
-| `commerce get <ref> [--lang <code>]` | one catalog item as the site loads it: `ref`, `guid`, `name`, `type`, `kind` (`catalog`, `node`, `product`, `variation`, `bundle`, `package`), `language`, `masterLanguage`, `languages`, `status`, `parent`, `startPublish`, `saved`, `url`, and every property `{type, value}` (the model's and Commerce's: `Code`, `DisplayName`, `SeoUri`, `CommerceMediaCollection`, ...); the published version in that language, else its latest draft |
+| `commerce get <ref> [--lang <code>]` | one catalog item as the site loads it: `ref`, `guid`, `name`, `type`, `kind` (`root`, `catalog`, `node`, `product`, `variation`, `bundle`, `package`, `dynamicPackage`), `language`, `masterLanguage`, `languages`, `status`, `parent`, `startPublish`, `saved`, `url`, and every property `{type, value}` (the model's and Commerce's: `Code`, `DisplayName`, `SeoUri`, `CommerceMediaCollection`, ...); the published version in that language, else its latest draft |
 | `commerce children [<ref>] [--limit <n>]` | `{parent, children, more}`: the catalogs below the root (the default), the nodes and entries below a catalog or node, also the entries a node has as an extra category; each `{ref, guid, name, type, kind, code, parent, masterLanguage, languages, version, catalogLanguages}` (`languages`: the languages it is in, on Commerce 14 every one of its catalog's; `catalogLanguages`: its catalog's). At most `--limit` (200) |
-| `commerce tree [<ref>] [--depth <n>]` | depth first, each `{depth, ref, guid, name, type, kind, code}`: the item and `--depth` (3) levels below it |
+| `commerce tree [<ref>] [--depth <n>]` | depth first, each `{depth, ref, guid, name, type, kind, code}`: the item and `--depth` (3) levels below it, at most 200 children per item and 5000 items (a warning says where it stopped); a negative `--depth` is a `usage` error |
 | `commerce relations`, `commerce prices`, `commerce stock`, `commerce warehouses`, `commerce markets` | as above |
 
 `url` is where the site's catalog routing puts the item (`/en/fashion/women/summer-dress/`); null on a site that

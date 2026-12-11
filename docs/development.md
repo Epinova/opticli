@@ -9,7 +9,8 @@ cd npm && npm ci && npm test    # the npm package, against a stand-in opticli
 The EPiServer packages come from Optimizely's public NuGet feed, which [nuget.config](../nuget.config) already lists.
 Building needs the .NET 10 SDK and the .NET 8 runtime (CI installs both SDKs): the site agent, `OptiCli.Cms` and `OptiCli.Agent.Tests` build twice, for
 CMS 12 (net8.0, `EPiServer.CMS.Core` 12.0.3) and CMS 13 (net10.0, 13.0.0, with `CMS13` defined), and CMS-specific code
-stays in their `Compat/` adapter files. The MCP module builds the same way, as two packages (`OptiCli.Mcp` for CMS 12
+stays in their `Compat/` adapter files. The Commerce agent and `OptiCli.Agent.Commerce.Tests` build twice too, for
+Commerce 14 (net8.0) and 15 (net10.0). The MCP module builds the same way, as two packages (`OptiCli.Mcp` for CMS 12
 from 12.12.1, `OptiCli.Mcp.Cms13` for CMS 13), and `OptiCli.Mcp.Tests` runs against each.
 
 | Project | What it is |
@@ -26,7 +27,7 @@ from 12.12.1, `OptiCli.Mcp.Cms13` for CMS 13), and `OptiCli.Mcp.Tests` runs agai
 | `npm/` | the `@epinova/opticli` package: a typed Node.js API and Playwright fixtures (see [The npm package](#the-npm-package)) |
 | `mcp-extension/` | the Claude Desktop extension for the MCP module (`opticli-cms.mcpb`), attached to each GitHub release |
 | `docs/` | the reference pages and the how-to guides on the landing page |
-| `tests/` | unit tests for the CLI (`OptiCli.Tests`), Core, the site agent and the MCP module (both on both CMS majors); `OptiCli.Integration` and `OptiCli.Mcp.Integration`, tests against a real site; `fixtures/`, the test sites' scripts |
+| `tests/` | unit tests for the CLI (`OptiCli.Tests`), Core, the site agent, the Commerce agent (`OptiCli.Agent.Commerce.Tests`) and the MCP module (the agents and the MCP module on both CMS majors); `OptiCli.Integration` and `OptiCli.Mcp.Integration`, tests against a real site; `fixtures/`, the test sites' scripts |
 
 The unit tests use generic fixtures and need no database or site, also for CMS 13 (one, `LocalDbTests`, needs LocalDB
 and skips itself elsewhere). The integration test is an oracle. It samples content
@@ -337,7 +338,9 @@ tests/fixtures/mcp/serve.sh path/to/AlloyMcp --port 5182 --stop
 A CMS 13 site served with `EPiServer__CmsUI__ProjectUI__ProjectModeEnabled=true` needs
 `OPTICLI_MCP_IT_EDITOR_UI=projectMode`. `tests/fixtures/projects/check-mcp.sh [--all] [--project-mode] <site>:<port> ...`
 rebuilds MCP test sites with this checkout's module and fixtures and runs `ProjectTests` (or, with `--all`, everything)
-on `<port>` and on `<port>+1` with publishing off.
+on `<port>` and on `<port>+1` with publishing off. Next to it, `check-endpoints.py <site>` (the site agent's project
+endpoints) and `check-cli.py <site>` (the CLI's project commands) are older end-to-end checks against a served copy of
+the edge-case site, from before the integration tests covered projects; the comment at the top of each says how to run it.
 
 ## The schema output tests
 

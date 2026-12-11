@@ -4,14 +4,15 @@
 
 - Redirected stdout gets compact JSON:
   `{"ok": true, "data": …, "meta": {"source", "version", "next", "warnings", "database"}}`.
-  - `source` is `db` for reads, `agent` for writes and `cli` for local commands.
+  - `source` is `db` for reads from the database, `agent` for writes and for reads the running site answers (`trash`,
+    `types --orphaned`, `users roles`, ...), and `cli` for local commands.
   - `database` is present when the database is remote, or has a role other than `local` (`server`, `name`, `local`,
     `development`, `role`).
 - A terminal gets tables. `--json` and `--text` force either.
 - `--jsonl` on list commands prints one item per line. A final `{"meta": {…}}` line follows only when there is a
   next page or warnings.
-- Lists return 50 items by default (`jobs log`: 20 runs, `sql`: 100 rows). Pass `meta.next` as `--cursor` for the next page, or raise
-  `--limit`. There is no total count.
+- Lists return 50 items by default (`jobs log`: 20 runs, `sql`: 100 rows, `commerce children`: 200). Pass `meta.next`
+  as `--cursor` for the next page, or raise `--limit`. There is no total count.
 - Strings over 300 characters are cut (`truncated: true, length: N`); `--full` or `--fields` gives them whole.
   Dates are UTC (`…Z`).
 - Errors look like `{"ok": false, "error": {"code", "message", "hint", "details"}, "meta": {"version"}}`. The hint says
@@ -41,13 +42,14 @@
 | Generated passwords of `users add` | `$XDG_STATE_HOME/opticli/users/<project>/<name>.txt`, readable by you only (the folders too) | `%LOCALAPPDATA%\opticli\users\<project>\<name>.txt`, in your user profile, which other users can't read by default (opticli sets no ACL of its own) |
 | What `types remove`, `remove-property` and `prune` removed (one JSON line each, never rotated) | `$XDG_STATE_HOME/opticli/removals.jsonl`, readable by you only | `%LOCALAPPDATA%\opticli\removals.jsonl` |
 | The sync state of `sync pull`, one file per project, source and local database (deleting one takes a new baseline, which writes the source's content over published local changes) | `$XDG_CONFIG_HOME/opticli/sync/<hash>.json`, readable by you only | `%APPDATA%\opticli\sync\<hash>.json` |
+| The plan `sync pull` applies, while it runs (removed afterwards; `--out` keeps it elsewhere) | `opticli-sync-<random>/` in the system's temporary folder, readable by you only | `opticli-sync-<random>\` in `%TEMP%` |
 | Seals for production, their key, and the mark that one was run | `$XDG_CONFIG_HOME/opticli/seals/<id>.json` and `<id>.used`, `$XDG_CONFIG_HOME/opticli/seal.key`, readable by you only | `%APPDATA%\opticli\seals\`, `%APPDATA%\opticli\seal.key` |
 | A sealed apply's site log and what was compared before it started | `$XDG_STATE_HOME/opticli/sealed/<id>.log`, `<id>.drift.json`, readable by you only | `%LOCALAPPDATA%\opticli\sealed\` |
 
 You can set per-project defaults in the user config (`connection`, the development database; `output`, `port`, `https`, `httpsPort` and `scheduler` for `serve`).
 `opticli db use` adds the chosen `database` there, `opticli db add` an entry to `databases` (and its role to `roles`,
 which holds the roles of every project's databases), and `opticli sites primary --save` the `sites.primary` mapping.
-opticli keeps the file's permissions when it rewrites it, and creates it readable by you only on Linux and macOS. A
+On Linux and macOS opticli saves it readable by you only, whatever permissions it had (also one made by hand). A
 `roles` entry opticli can't read stops it from using any database until it is fixed.
 
 ```json

@@ -3,7 +3,7 @@ title: Write your first site-specific tool
 summary: Add a read tool and a write tool of your own to the MCP module, so editors' assistants can find Alloy product pages without a teaser and fill them in as drafts.
 audience: mcp
 order: 2
-written-for: 0.38.0
+written-for: 0.40.4
 ---
 
 The module's own tools work on any content, one item at a time. A tool of your own can know your site: which page
@@ -259,7 +259,7 @@ the assistant to ask before putting changes in one. The editor then reviews and 
 - [Install the MCP module in your site](install-the-module.md)
 - [Let assistants change things outside the CMS](action-tools.md), with action tools
 - [Take the MCP module to production](hardening.md)
-- README: [Custom tools](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/tools.md#custom-tools), with every `ContentPlan` step (create,
+- Reference: [Custom tools](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/tools.md#custom-tools), with every `ContentPlan` step (create,
   create in a "For this page" folder, move, trash) and the rules a tool must follow
-- README: [Beside another MCP server](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#beside-another-mcp-server), if the site runs
+- Reference: [Beside another MCP server](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#beside-another-mcp-server), if the site runs
   one of its own

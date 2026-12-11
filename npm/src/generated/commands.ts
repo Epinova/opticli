@@ -2499,7 +2499,7 @@ export abstract class OptiCliCommands {
    * ["en", "sv"], "countries": ["SWE", "NOR"]}.
    * Example: opticli commerce market set NORDIC --name Nordic --currencies SEK,NOK --languages en,sv --countries SWE,NOR
    * Writes: needs the site running (`opticli serve`).
-   * @param id - The market's id: 1 to 8 letters or digits (DEFAULT, US, NORDIC).
+   * @param id - The market's id: 1 to 8 letters, digits, '-' or '_' (DEFAULT, US, NORDIC).
    */
   async commerceMarketSet(id: string, options?: CommerceMarketSetOptions, call?: RunOptions): Promise<MarketResult> {
     return this.#data<MarketResult>(argv(['commerce', 'market', 'set'], [id], options, specs.commerceMarketSet), call);
@@ -3785,7 +3785,7 @@ export abstract class OptiCliCommandsSync {
   /**
    * Make a market, or change one, by its id (Commerce's IMarketService). Writes: needs the site running (`opticli serve`).
    * Blocks until opticli exits; see `OptiCliCommands.commerceMarketSet`.
-   * @param id - The market's id: 1 to 8 letters or digits (DEFAULT, US, NORDIC).
+   * @param id - The market's id: 1 to 8 letters, digits, '-' or '_' (DEFAULT, US, NORDIC).
    */
   commerceMarketSet(id: string, options?: CommerceMarketSetOptions, call?: RunOptions): MarketResult {
     return this.#data<MarketResult>(argv(['commerce', 'market', 'set'], [id], options, specs.commerceMarketSet), call);

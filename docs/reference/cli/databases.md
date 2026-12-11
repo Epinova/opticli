@@ -100,9 +100,9 @@ opticli get /en/about/ --db prod   # read production for one run
 ```
 
 A database added by name is listed by `db list` and used only when a command names it (`--db <name>`, `sync pull
---from`, `--seal-for`), or once `db use <name>` makes it the development database (never a `prod` one). The
-connection string is kept in the user config (see [Files](output.md#files)), with its password, so **save only a read-only
-login for production** (`db_datareader`): `opticli doctor` warns when a production entry's login can write (it checks
+--from`, `sync push --to`, `--seal-for`), or once `db use <name>` makes it the development database (never a `prod`
+one). The connection string is kept in the user config (see [Files](output.md#files)), with its password, so **save
+only a read-only login for production** (`db_datareader`): `opticli doctor` warns when a production entry's login can write (it checks
 `db_owner`, `db_datawriter` and INSERT/UPDATE on `tblContent`, and says nothing when it may not ask or can't connect).
 Run `db add` at your own terminal rather than having an agent pass `--connection`, which puts the password in the
 command line.
@@ -260,14 +260,14 @@ opticli apply /path/to/plan.json --db prod --seal 7f3a9c1e0b7d4e55  # the user, 
 **Sealing** (`apply <plan> --dry-run --seal-for <name>`, an agent may do it) checks the plan against the local site (a
 dry run, as `apply --dry-run` does; the development database must be `local`, with its site running on this build),
 reads production over SQL with its saved read-only login, and writes nothing there:
-- the plan may only create, change, move, translate and publish content, and upload media files, by GUID (or `$id` of
-  what it creates): every other op is refused, among them `delete`, `unpublish`, `access`, `discard`, `site`,
-  `language` and the Commerce ops (`relation`, `price`, `warehouse`, `inventory`, `market`), and so are a translation's
-  `remove`, `includeDraft`, `force`, `"project"`, version ids and a blueprint not named by GUID are refused (`refused`, exit 3, `details.reason: "sealedPlan"`, every problem listed), and so are content ids
-  and URLs (in refs, a ContentArea item's `ref`, the value of a reference property), which name other content in another
-  database. A create or upload needs a fixed GUID (`guid`, or `guidNamespace`), so a second run can't make a copy (an
-  upload with `replace` keeps the media's own GUID). An
-  `upload` (or `replace`) is only sealed for a site whose build has the CMS's Azure blob provider (`EPiServer.Azure`, on
+- the plan may only create, change, move, translate, publish and restore content, and upload media files, by GUID (or
+  `$id` of what it creates): every other op is refused, among them `delete`, `unpublish`, `access`, `discard`, `site`,
+  `language` and the Commerce ops (`relation`, `price`, `warehouse`, `inventory`, `market`). A translation's `remove`,
+  `includeDraft`, `force`, `"project"`, version ids, a blueprint not named by GUID, and content ids and URLs (in refs, a
+  ContentArea item's `ref`, the value of a reference property), which name other content in another database, are
+  refused too (`refused`, exit 3, `details.reason: "sealedPlan"`, every problem listed). A create or upload needs a
+  fixed GUID (`guid`, or `guidNamespace`), so a second run can't make a copy (an upload with `replace` keeps the
+  media's own GUID). An `upload` (or `replace`) is only sealed for a site whose build has the CMS's Azure blob provider (`EPiServer.Azure`, on
   CMS 13 `EPiServer.Blobs.Azure`): the run writes files only to production's blob storage, which the user gives it;
 - production's content model must be the build's: compared with the local database's (which holds the build's model)
   both ways, by GUID and name, and the local site's code with its own database. One kind of difference is accepted:

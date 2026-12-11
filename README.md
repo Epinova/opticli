@@ -71,7 +71,7 @@ To install from source instead, build the package and install it from the output
 (the site agent is built for .NET 8 and .NET 10):
 
 ```sh
-git clone https://github.com/epinova/opticli.git && cd opticli
+git clone https://github.com/Epinova/opticli.git && cd opticli
 dotnet pack src/OptiCli -c Release -o artifacts
 dotnet tool install -g OptiCli --add-source ./artifacts
 ```
@@ -111,7 +111,7 @@ When stdout is redirected, every command prints a single JSON line:
 
 ```json
 {"ok":true,"data":{"ref":"123","type":"ArticlePage","name":"News","status":"published","url":"/en/news/",
- "properties":{"Heading":{"type":"String","value":"Hello"}}},"meta":{"source":"db","version":"0.35.0"}}
+ "site":"Alloy","properties":{"Heading":{"type":"String","value":"Hello"}}},"meta":{"source":"db","version":"0.40.4"}}
 ```
 
 ## Using opticli with coding agents

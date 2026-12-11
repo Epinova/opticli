@@ -329,7 +329,7 @@ internal static class CommerceCommand
     private static Command Market(GlobalOptions options)
     {
         var command = new Command("market", "Make, change or remove a market.");
-        var id = new Argument<string>("id") { Description = "The market's id: 1 to 8 letters or digits (DEFAULT, US, NORDIC)." };
+        var id = new Argument<string>("id") { Description = "The market's id: 1 to 8 letters, digits, '-' or '_' (DEFAULT, US, NORDIC)." };
         var name = new Option<string?>("--name") { Description = "Its name (a new one's default: the id).", HelpName = "name" };
         var enabled = new Option<bool?>("--enabled") { Description = "Whether it is enabled (a new one is).", HelpName = "true|false" };
         var currencies = new Option<string?>("--currencies") { Description = "All its currencies, comma-separated ISO 4217 codes (replaces its list); a new market needs them.", HelpName = "USD,EUR" };

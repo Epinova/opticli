@@ -21,6 +21,7 @@
 | `resolve <url>`, `url <ref>` | URL to content, and content to URL per language (on a Commerce site, `resolve` also takes a catalog URL: [Optimizely Commerce](commerce.md#reads)). When siblings share a URL segment (imported content can), `resolve` and every command given that URL as a ref pick the item the site shows, as the CMS picks it (of those in the URL's language, the highest id), and `meta.warnings` names the others, which the URL can't reach |
 | `versions <ref>`, `drafts [--since] [--by] [--kind] [--type]` | version history; unpublished changes |
 | `history <ref> [--since] [--by]` | the CMS's change log for one item: creates, publishes, moves (from, to), deletes and restores, with who and when; the only record of moves and deletes (drafts saved aren't in it) |
+| `users roles` | the site's roles with how many users each has, and what the CMS's virtual roles map to (needs `serve`; see [Local users](database-maintenance.md#local-users-after-a-database-restore)) |
 | `categories`, `visitor-groups` | the category tree (names `set` takes, selectable, how many items use each); visitor groups (ids ContentAreas store, names, how criteria combine), without their criteria or notes |
 | `projects [<id\|name>]` | projects, with how many items each has and how many are marked Ready to publish (`ready`); with a project, its items and each version's status (see [CMS projects](cms-projects.md#cms-projects)) |
 | `trash [--since] [--by] [--type]` | what is in the recycle bin: who deleted it and when, what came along (`descendants`), and `originalParent`, where `restore` puts it back (asked of the site while `serve` runs, `meta.source: agent`; otherwise read from the database, with a warning saying why) |
@@ -38,8 +39,12 @@ A `<ref>` is a content id (`123`), a version (`123_456`), a content GUID, or a U
 `https://host/en/about/`). Content from a content provider, such as images from a DAM, shows up as `63__provider`. You
 can pass that form back in property values, ContentArea items and links. The id before `__` is local to one database;
 the GUID is the same in every environment. `--lang <code>` picks the language branch. The default is the master
-language, or the language the URL selects. On CMS 13, Visual Builder blueprints are left out of `tree`, `children`,
-`find`, `search` and `drafts` unless `--blueprints`.
+language, or the language the URL selects. `--site <name|host>` picks the site a path ref (`/en/about/`) belongs to;
+the default is the only site, or the one with the `*` host. On CMS 13, Visual Builder blueprints are left out of `tree`,
+`children`, `find`, `search` and `drafts` unless `--blueprints`.
+
+`--since` takes a UTC date (`yyyy-MM-dd` or `yyyy-MM-ddTHH:mm:ss`; a `Z` or `+01:00` suffix is honoured) or, except on
+`drafts`, an age (`30m`, `12h`, `7d`, `2w`). A date or age before 1753, where the CMS tables start, means everything.
 
 ### Who may create a type
 

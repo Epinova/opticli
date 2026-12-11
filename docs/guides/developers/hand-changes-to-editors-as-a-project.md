@@ -3,7 +3,7 @@ title: Hand a batch of changes to editors as a project
 summary: Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.
 audience: developers
 order: 6
-written-for: 0.38.0
+written-for: 0.40.4
 ---
 
 A feature often comes with content: a new section, a campaign across the start page and a few product pages, a
@@ -174,5 +174,5 @@ production.
 
 - [Collect changes in a project and publish them together](../editors/collect-changes-in-a-project.md), for editors
 - [Build a test database from scratch](build-a-test-database.md)
-- README: [CMS projects](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/cms-projects.md#cms-projects),
+- Reference: [CMS projects](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/cms-projects.md#cms-projects),
   [Writing](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#writing-needs-opticli-serve)

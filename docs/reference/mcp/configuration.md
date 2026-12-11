@@ -20,7 +20,7 @@ which wins. In configuration, an `AllowedRoles` or `AllowedRedirectHosts` list r
 | `AllowPreviewLinks` | `true` | give the assistant a short-lived link of its own to a draft's preview, which it can open without a sign-in (`assistantPreviewUrl`, see [Security model](security.md#security-model)); `false` turns it off |
 | `PreviewLinkLifetime` | 10 minutes | how long such a link works (1 minute to 1 hour) |
 | `MaxUploadBytes` | 10 MB | the largest media file an assistant may upload (at most 50 MB); the CMS UI's own upload limit applies too, if it is lower (see [Security model](security.md#security-model) and [Uploads on IIS](install.md#uploads-on-iis)) |
-| `MaxPlanSteps` | 100 | the most steps a [custom write tool](tools.md#custom-tools)'s plan may have (1 to 1000) |
+| `MaxPlanSteps` | 100 | the most steps a [custom write tool](tools.md#custom-tools)'s plan may have, and the most targets one call of an [action tool](tools.md#action-tools) may change (1 to 1000) |
 | `RateLimits` | see below | requests a minute the OAuth endpoints take |
 
 ```json
@@ -58,9 +58,17 @@ added again. The Claude Desktop extension itself drops a registration over an ho
 {"OptiCli": {"Mcp": {"RateLimits": {"TokenPerAddressPerMinute": 1200}}}}
 ```
 
-The options are checked at startup, and a site with a bad value doesn't start (`OptiCli:Mcp: …`): lifetimes positive,
-`AccessTokenLifetime` at most `RefreshTokenLifetime` and at most `ConnectionLifetime`, `RefreshTokenReuseGrace` from 0
-(every reuse revokes) to `AccessTokenLifetime`, rate limits positive.
+The options are checked at startup, and a site with a bad value doesn't start (`OptiCli:Mcp: …`): every range in the
+table above (`PreviewLinkLifetime`, `MaxUploadBytes`, `MaxPlanSteps`), and besides:
+
+- `BasePath` starts with `/`, doesn't end with one, and is a plain path (no `//`, `?`, `#`, `{`, `}`, `*` or white
+  space); `""` needs `RequireHost`;
+- `AllowedRoles` names at least one role, and no empty ones;
+- `AllowedRedirectHosts` lists host names (`claude.ai`) without a scheme, port, path or wildcard, and no empty ones;
+  or is `["*"]`;
+- lifetimes positive, `AccessTokenLifetime` at most `RefreshTokenLifetime` and at most `ConnectionLifetime`,
+  `RefreshTokenReuseGrace` from 0 (every reuse revokes) to `AccessTokenLifetime`;
+- rate limits positive.
 
 At startup the module also logs a warning when `BasePath` isn't under the CMS's protected path
 (`ProtectedModuleOptions.RootPath`: `/EPiServer` on CMS 12, `/Optimizely` on CMS 13). A login that picks its scheme by

@@ -3,7 +3,7 @@ title: Find content and the code behind it
 summary: Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.
 audience: developers
 order: 2
-written-for: 0.39.0
+written-for: 0.40.4
 ---
 
 You are looking at a block on a page and want to know what it is, which C# class and Razor view render it, and what
@@ -13,7 +13,7 @@ class and views, and every page that uses it, and you can hand the whole questio
 
 ## Before you start
 
-- opticli 0.30.0 or newer, run from anywhere inside the site's repository.
+- opticli 0.40.2 or newer, run from anywhere inside the site's repository.
 - A database opticli can read: `opticli doctor` shows which one. Nothing needs to be running; all of this is reads.
 - For the agent part: `opticli skill install` (or `opticli skill install --repo` to share it through git).
 
@@ -138,6 +138,7 @@ reads for questions like these; it changes content only when you ask it to.
 | What you see | What to do |
 |---|---|
 | `not_found` (exit 2) on `resolve` | The host or path isn't in the database. Check `opticli sites` for the hosts; after a restore, see [Work on a restored production database](restored-production-database.md). |
+| `resolve` warns that the URL "is ambiguous" | Several sibling pages have the same URL segment, usually after an import. opticli gives the page the site shows, as the CMS picks it; the warning names the others by ref, which the URL can't reach. Read those by ref, and give each its own segment (`PageURLSegment`). |
 | `not_found` (exit 2) on `type` or `find --type` | The type name is wrong. The hint suggests the closest names; `opticli types --kind block` lists them all. |
 | `needs_selection` (exit 6) | opticli doesn't know the development database yet. Run `opticli db list` and `opticli db use <id>`. |
 | `classes` or `views` empty | opticli scans the C# and Razor files in the solution folder. A type or view that comes from a NuGet package isn't there to find. |

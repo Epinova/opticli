@@ -3,7 +3,7 @@ title: When someone else has changes on the page
 summary: Understand why your assistant stops before publishing a colleague's unpublished changes, decide what goes live, and send pages for review where an approval sequence applies.
 audience: editors
 order: 4
-written-for: 0.35.0
+written-for: 0.40.4
 ---
 
 Publishing in the CMS puts a whole version of a page live, not just the fields you changed. So if a colleague has saved
@@ -53,7 +53,9 @@ If you go ahead and they would go live with yours, the publish is refused, and t
 - **which fields differ from the published page**, with the published value and the new one.
 
 Nothing has gone live at this point. The same happens when you ask for an earlier version by name ("publish the
-version from Tuesday"): if it holds a colleague's changes, the assistant asks you first.
+version from Tuesday"): if it holds a colleague's changes, the assistant asks you first. It also asks when a colleague
+has published a newer version since: publishing the earlier one would replace their published changes, and the assistant
+tells you who published them and when.
 
 ### 4. Decide what to do
 
@@ -127,6 +129,8 @@ Publish** is what says "this can go live":
   again. The assistant still tells you whose changes they are before you confirm the publish.
 - **Someone else's changes that nobody marked ready** (an older draft the ready version carries) stop the publish
   until you have said they may go live, as in step 4.
+- **A colleague published a newer version of a ready page after it was marked ready.** Publishing the project would
+  replace their published changes with the older ready version, so the assistant asks you first.
 - **You ask the assistant to mark a colleague's draft ready.** It asks you first: after that, the CMS records you as the
   one who saved it, and the publish could no longer tell whose changes they are.
 
@@ -138,6 +142,9 @@ Publish** is what says "this can go live":
 - **"The write would save a new version of the block … over changes saved by …".** See step 5.
 - **"… is a draft … saved, so it stays a draft".** A colleague's draft of one of the page's blocks didn't go live with
   the page. See step 5 to name it.
+- **"Publishing version … would replace the published version …, which is newer".** A colleague published the page
+  after the version you asked for was saved. Talk to them, then either confirm that their changes may be replaced, or
+  have the assistant make your change again on top of the published version. See steps 3 and 7.
 - **"… is not the latest version".** Someone saved in the meantime. Ask the assistant to read the page again and redo
   the change.
 - **"This site doesn't let assistants delete content, or discard what someone else saved".** Discard the draft in the
@@ -152,5 +159,5 @@ Publish** is what says "this can go live":
 - [Translate a page with your assistant](translate-a-page.md)
 - [Collect changes in a project and publish them together](collect-changes-in-a-project.md)
 - [Opticli for editors](https://epinova.github.io/opticli/editors/)
-- README: [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model), on approval sequences and confirming
+- Reference: [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model), on approval sequences and confirming
   other people's changes

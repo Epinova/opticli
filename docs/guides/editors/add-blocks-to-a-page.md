@@ -3,7 +3,7 @@ title: Add blocks to a page with your assistant
 summary: Have your assistant put new blocks in a page's content area, know where the CMS keeps them, review them, and publish the page and its blocks together.
 audience: editors
 order: 6
-written-for: 0.35.0
+written-for: 0.40.4
 ---
 
 A page's content area holds blocks: a text, a teaser, a call to action. Your assistant can add new ones, change them
@@ -153,8 +153,12 @@ already doesn't stop it: the page then shows that block as it is live). It tells
 - **"… is a draft … saved, so it stays a draft".** A colleague saved that block's draft, so the page went live
   without it. If their change should go live, ask the assistant to publish the page with that block by name, or to
   publish the block on its own.
-- **"… wasn't published along".** The page went live without that block's draft: it needs a reviewer, or it has an
-  error. The assistant says which; publish or send it for review on its own once it is ready.
+- **"… wasn't published along".** The page went live without that block's draft. The message says why:
+  - the block needs a reviewer: send it for review on its own;
+  - it has an error: fix it, then publish it on its own;
+  - you may not publish that block: ask someone who may;
+  - its reviewers rejected it: save a new draft of the block, then publish it on its own or with the page;
+  - it is scheduled to be published on its own: the page shows its published version until then.
 - **The published page shows a block's old text, or not the new block.** That block is still a draft, for instance
   because the page was published in the CMS. Ask the assistant to publish that block, or publish it in the CMS.
 
@@ -164,5 +168,5 @@ already doesn't stop it: the page then shows that block as it is live). It tells
 - [When someone else has changes on the page](someone-elses-draft.md)
 - [Collect changes in a project and publish them together](collect-changes-in-a-project.md)
 - [Opticli for editors](https://epinova.github.io/opticli/editors/)
-- README: [New blocks in a ContentArea](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/content-areas.md#new-blocks-in-a-contentarea) and
+- Reference: [New blocks in a ContentArea](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/content-areas.md#new-blocks-in-a-contentarea) and
   [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model)

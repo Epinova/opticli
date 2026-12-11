@@ -3,7 +3,7 @@ title: Build a test database from scratch
 summary: Start from an empty database, and let one seed plan add the languages, the content and the sites, so end-to-end tests run on a database that code builds the same way every time.
 audience: developers
 order: 5
-written-for: 0.35.2
+written-for: 0.40.4
 ---
 
 A copy of a shared database drifts, holds data you may not want in tests, and is slow to restore. A database built
@@ -141,7 +141,7 @@ machine.
 
 ## Related
 
-- [A database built from scratch](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/database-maintenance.md#a-database-built-from-scratch) in the README
+- [A database built from scratch](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/database-maintenance.md#a-database-built-from-scratch) in the reference
 - [serve and env](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/serve.md#serve-and-env)
 - [Plan format](https://github.com/Epinova/opticli/blob/main/skill/reference.md#plans-apply)
 - [Seed CMS content for Playwright tests](playwright-seed-content.md)

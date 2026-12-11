@@ -23,7 +23,7 @@ items marked ready or taken out, and publish; a published project is a `conflict
 
 | Command | Does |
 |---|---|
-| `projects [<project>]` | lists projects (`id`, `name`, `status`, `created`, `createdBy`, `publishAt`, `items`, `ready`: the items a publish puts live); with a project, its items (`ref`, `version`, `type`, `name`, `language`, `status`: `checkedIn` is ready, `checkedOut` a draft, `awaitingApproval` in review) |
+| `projects [<project>]` | lists projects (`id`, `name`, `status`, `created`, `createdBy`, `publishAt`, `items`, `ready`: the items a publish puts live); with a project, its items (`ref`, `version`, `type`, `name`, `language`, `status`: `checkedIn` is ready, `checkedOut` a draft, `awaitingApproval` in review; `category`, the item's category in the CMS, when it has one) |
 | `projects create <name>` | an active, empty project. A name a project that isn't published has already is a `conflict`; at most 255 characters |
 | `<write> --in-project <project> [--ready]` | `set`, `create`, `area`, `composition`, `block create`, `upload` and `translate` (with `--with-blocks`, the translated blocks too) put the draft they save in the project; `--ready` marks it Ready to publish |
 | `projects ready <project> <ref>... \| --all [--lang] [--request-approval [--comment <text>]] [--include-draft]` | marks items Ready to publish, as the edit UI's Ready to Publish does. Refs are content (every item of it, in `--lang` if given) or versions; `--all` takes every item that is a draft |
