@@ -2,7 +2,8 @@
 title: Tidy up what editors are offered
 summary: Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.
 audience: developers
-order: 9
+group: Maintenance
+order: 50
 written-for: 0.40.4
 ---
 
@@ -141,3 +142,5 @@ in the code. Changes in admin mode stay yours: opticli doesn't change a type's a
 - [Orphaned content types and properties](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/database-maintenance.md#orphaned-content-types-and-properties)
 - [Find content and the code behind it](find-content-and-code.md)
 - [Work on a restored production database](restored-production-database.md)
+- [Shared databases and drift](../how-it-works/shared-databases-and-drift.md)
+- [Find out what was deleted and bring it back](bring-back-deleted-content.md)

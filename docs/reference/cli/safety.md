@@ -1,5 +1,8 @@
 # Safety model
 
+Why these rules exist, without the detail: [Databases, environments and roles](https://epinova.github.io/opticli/guides/how-it-works/databases-and-roles/) and
+[Shared databases and drift](https://epinova.github.io/opticli/guides/how-it-works/shared-databases-and-drift/).
+
 | Rule | Enforced by |
 |---|---|
 | A remote database is used only when the user chose it as the development database, or for one run with `--db`, `--connection` (`OPTICLI_DB`), `--profile` or `sync pull --from`, with a warning on every response; `sync push --to` and `apply --seal-for` read production with its saved login to check a plan, and write nothing there. Only literal loopback names (`localhost`, `127.0.0.1`, `::1`, `[::1]`, `.`, `(local)`) and LocalDB count as local. A host name that resolves to 127.0.0.1 counts as remote. | CLI, before connecting |

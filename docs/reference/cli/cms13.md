@@ -125,6 +125,9 @@ work), and `composition <ref> add section --blueprint <name>` adds a section fro
 `tree`, `children`, `find`, `search` and `drafts` leave blueprints out unless `--blueprints`
 ([Reading](commands.md#reading)). opticli doesn't make or change blueprints or display templates.
 
+The guide [Build a Visual Builder page on CMS 13](https://epinova.github.io/opticli/guides/developers/build-a-visual-builder-page/)
+walks through reading, building and publishing an experience.
+
 ## Also different on CMS 13
 
 - A fresh CMS 13 database gives administrators no access rights on content. opticli writes all the same, but the edit

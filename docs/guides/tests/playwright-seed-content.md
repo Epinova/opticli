@@ -1,9 +1,10 @@
 ---
 title: Seed CMS content for Playwright tests
 summary: Use the @epinova/opticli npm package to start the site, seed the content your Playwright tests read, and give each test pages of its own that are cleaned up afterwards.
-audience: developers
-order: 3
-written-for: 0.36.0
+audience: tests
+order: 1
+written-for: 0.40.4
+moved-from: developers/playwright-seed-content
 ---
 
 End-to-end tests on an Optimizely site usually depend on content someone made by hand, and break when an editor
@@ -224,5 +225,6 @@ running for the next run. Each call to opticli takes about a second, most of it 
 - [Build a test database from scratch](build-a-test-database.md)
 - [Read the site from Node.js scripts and playwright.config](node-scripts-and-playwright-config.md): a Playwright
   project per enabled language, and every command as a typed method
-- [Find content and the code behind it](find-content-and-code.md)
-- [Work on a restored production database](restored-production-database.md)
+- [Find content and the code behind it](../developers/find-content-and-code.md)
+- [Work on a restored production database](../developers/restored-production-database.md)
+- [Plans and dry runs](../how-it-works/plans-and-dry-runs.md): why a seed plan can run again and again.

@@ -2,7 +2,8 @@
 title: Collect changes in a project and publish them together
 summary: Have your assistant put the drafts of a campaign or a new section in a CMS project, review them together in the CMS, and publish them in one go, now or at a set time.
 audience: editors
-order: 5
+group: Publish with others
+order: 21
 written-for: 0.40.4
 ---
 
@@ -168,5 +169,6 @@ you publish from the gadget, check that every page in the project should go live
 - [When someone else has changes on the page](someone-elses-draft.md)
 - [Connect your assistant to the CMS](connect-your-assistant.md)
 - [Opticli for editors](https://epinova.github.io/opticli/editors/)
+- [Build a new page with your assistant](build-a-new-page.md)
 - Reference: [Projects for editors' assistants](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/tools.md#projects-for-editors-assistants) and
   [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model)

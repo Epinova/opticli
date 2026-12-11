@@ -2,6 +2,7 @@
 title: Connect your assistant to the CMS
 summary: Connect Claude or another assistant to your Optimizely site, sign in with your own CMS account, and check that it works.
 audience: editors
+group: Start here
 order: 1
 written-for: 0.40.4
 ---
@@ -131,6 +132,9 @@ in again the same way.
 - [Fix image alt texts with your assistant](image-alt-texts.md)
 - [When someone else has changes on the page](someone-elses-draft.md)
 - [Opticli for editors](https://epinova.github.io/opticli/editors/)
+- [Build a new page with your assistant](build-a-new-page.md)
+- [Move, unpublish and remove pages with your assistant](move-and-remove-pages.md)
 - Reference: [Connecting an assistant](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/connecting.md#connecting-an-assistant),
   [Connecting Claude](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/connecting.md#connecting-claude) and
   [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model)
+- [How the MCP module works](../how-it-works/the-mcp-module.md): why your assistant can do what you can, and no more.

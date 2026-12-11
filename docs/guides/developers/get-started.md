@@ -2,6 +2,7 @@
 title: Get started with opticli on your site
 summary: Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.
 audience: developers
+group: Start here
 order: 0
 written-for: 0.40.4
 ---
@@ -16,7 +17,7 @@ The examples use Optimizely's Alloy sample site. On your own site, use one of yo
 > **Note:** This guide is for developers using the CLI. Editors who want to use their AI assistant on the CMS start
 > with [Connect your assistant to the CMS](../editors/connect-your-assistant.md); to add that to a site, see
 > [Install the MCP module in your site](../mcp/install-the-module.md). For Playwright tests, see
-> [Seed CMS content for Playwright tests](playwright-seed-content.md).
+> [Seed CMS content for Playwright tests](../tests/playwright-seed-content.md).
 
 ## Before you start
 
@@ -296,10 +297,14 @@ editor to review and publish in the CMS.
   scheduled jobs kept quiet.
 - [Pull content from staging into your local database](pull-from-staging.md): keep your local database current without
   another restore.
+- [Take content changes to production](take-changes-to-production.md): your agent prepares and seals the change, and
+  you run it in your own terminal.
 - [Hand a batch of changes to editors as a project](hand-changes-to-editors-as-a-project.md): let an editor review
   your agent's drafts together and publish them in one go.
-- [Seed CMS content for Playwright tests](playwright-seed-content.md) and
-  [Build a test database from scratch](build-a-test-database.md): content for end-to-end tests, made by code.
+- [Seed CMS content for Playwright tests](../tests/playwright-seed-content.md) and
+  [Build a test database from scratch](../tests/build-a-test-database.md): content for end-to-end tests, made by code.
+- [Reads, writes and the site agent](../how-it-works/reads-and-writes.md): why reads need nothing running and writes
+  need `serve`.
 
 ## If something goes wrong
 

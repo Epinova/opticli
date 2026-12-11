@@ -1,9 +1,10 @@
 ---
 title: Read the site from Node.js scripts and playwright.config
 summary: Call opticli's commands as typed methods from a Node.js script, and build Playwright projects from the site's own data, such as one project per enabled language.
-audience: developers
-order: 7
-written-for: 0.37.1
+audience: tests
+order: 4
+written-for: 0.40.4
+moved-from: developers/node-scripts-and-playwright-config
 ---
 
 A test suite or a build script often needs to know something about the site before it starts: which languages are
@@ -137,5 +138,5 @@ keeps running.
 
 - [The npm package's README](https://github.com/Epinova/opticli/blob/main/npm/README.md#nodejs)
 - [Seed CMS content for Playwright tests](playwright-seed-content.md)
-- [Find content and the code behind it](find-content-and-code.md)
+- [Find content and the code behind it](../developers/find-content-and-code.md)
 - [Tests with Playwright and Node.js](https://github.com/Epinova/opticli#tests-with-playwright-and-nodejs)

@@ -2,7 +2,8 @@
 title: Translate a page with your assistant
 summary: Have your assistant translate a page into another language, review the translation as a draft, and publish it only when you say so.
 audience: editors
-order: 2
+group: Work on content
+order: 12
 written-for: 0.40.4
 ---
 
@@ -110,5 +111,6 @@ happens then depends on the site:
 - [Connect your assistant to the CMS](connect-your-assistant.md)
 - [When someone else has changes on the page](someone-elses-draft.md)
 - [Opticli for editors](https://epinova.github.io/opticli/editors/)
+- [Move, unpublish and remove pages with your assistant](move-and-remove-pages.md): taking one language offline
 - Reference: [MCP server for editors](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#mcp-server-for-editors) and
   [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model)

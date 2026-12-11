@@ -11,6 +11,28 @@ again to update the skill.
   System.Text.Json 10.0.0 to 10.0.15 (it had 10.0.10).
 - **`commerce market set`'s help says what an id may hold.** It said letters or digits; `-` and `_` were always
   accepted too. Also in the npm package's `commerceMarketSet`.
+- **`apply --seal-for`'s help says what a sealed plan may hold.** It said no media and left out restores, which a
+  sealed plan runs (media where the build has the CMS's Azure blob provider). Also in the npm package's `apply`
+  options.
+
+### Documentation
+
+- **The guides are organised after [Diátaxis](https://diataxis.fr/).** Each audience starts with a Start here guide,
+  and the rest are grouped by task. The test guides have their own section ([For tests](https://epinova.github.io/opticli/guides/#tests)); their old
+  addresses on the site send readers on.
+- **New: How it works**, six pages on why opticli works the way it does:
+  [reads, writes and the site agent](https://epinova.github.io/opticli/guides/how-it-works/reads-and-writes/),
+  [databases, environments and roles](https://epinova.github.io/opticli/guides/how-it-works/databases-and-roles/),
+  [shared databases and drift](https://epinova.github.io/opticli/guides/how-it-works/shared-databases-and-drift/),
+  [plans and dry runs](https://epinova.github.io/opticli/guides/how-it-works/plans-and-dry-runs/),
+  [drafts, publishing and other people's changes](https://epinova.github.io/opticli/guides/how-it-works/drafts-and-publishing/) and
+  [the MCP module](https://epinova.github.io/opticli/guides/how-it-works/the-mcp-module/).
+- **New guides:** [Take content changes to production](https://epinova.github.io/opticli/guides/developers/take-changes-to-production/),
+  [Build a Visual Builder page on CMS 13](https://epinova.github.io/opticli/guides/developers/build-a-visual-builder-page/),
+  [Find out what was deleted and bring it back](https://epinova.github.io/opticli/guides/developers/bring-back-deleted-content/),
+  [Check and run scheduled jobs](https://epinova.github.io/opticli/guides/developers/check-scheduled-jobs/), and for editors
+  [Build a new page with your assistant](https://epinova.github.io/opticli/guides/editors/build-a-new-page/) and
+  [Move, unpublish and remove pages with your assistant](https://epinova.github.io/opticli/guides/editors/move-and-remove-pages/).
 
 ## 0.40.4 (7 December 2026)
 
@@ -278,14 +300,14 @@ again to update the skill.
   `usage` error now, which says to translate `DisplayName`.
 - **`catalogLanguages`** on `commerce children` items: the languages of the item's catalog.
 - **Docs:** `CatalogLanguages` (a catalog's languages, and how to add one) in the reference, and a catalog in two
-  languages in the guide [Seed a Commerce catalog for Playwright tests](https://github.com/Epinova/opticli/blob/main/docs/guides/developers/seed-a-commerce-catalog.md).
+  languages in the guide [Seed a Commerce catalog for Playwright tests](https://github.com/Epinova/opticli/blob/main/docs/guides/tests/seed-a-commerce-catalog.md).
 
 ## 0.36.0 (24 November 2026)
 
 opticli writes and reads Optimizely Commerce 14 (CMS 12) and 15 (CMS 13) sites, through the running site, so an E2E
 suite can seed a Commerce site's catalog from code. See
 [Optimizely Commerce](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commerce.md) and the guide
-[Seed a Commerce catalog for Playwright tests](https://github.com/Epinova/opticli/blob/main/docs/guides/developers/seed-a-commerce-catalog.md).
+[Seed a Commerce catalog for Playwright tests](https://github.com/Epinova/opticli/blob/main/docs/guides/tests/seed-a-commerce-catalog.md).
 
 ### Optimizely Commerce
 

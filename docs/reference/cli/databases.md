@@ -1,5 +1,7 @@
 # Databases and environments
 
+The ideas behind this page, without the detail: [Databases, environments and roles](https://epinova.github.io/opticli/guides/how-it-works/databases-and-roles/).
+
 ## Which database
 
 opticli works with the project's **development database**: the one the site uses when you run it locally in
@@ -247,7 +249,8 @@ warmers) writes slower.
 ### Writing to production
 
 Content gets to production in one command that the user runs in their own terminal. A coding agent prepares it and
-checks it, and *seals* it; it can't run it, and opticli doesn't let it:
+checks it, and *seals* it; it can't run it, and opticli doesn't let it. The guide
+[Take content changes to production](https://epinova.github.io/opticli/guides/developers/take-changes-to-production/) walks through it.
 
 ```sh
 opticli sync pull --from prod --all                                 # first: the local database is a recent pull of production

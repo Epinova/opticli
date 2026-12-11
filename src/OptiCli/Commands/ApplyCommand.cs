@@ -25,7 +25,7 @@ internal static class ApplyCommand
         };
         var sealFor = new Option<string?>("--seal-for")
         {
-            Description = "With --dry-run: check the plan against the local site and against production (read only: its content model and the versions of everything the plan touches), and seal it for that production database (name or id, role prod). Writes nothing but the seal, and prints the command the user runs in their own terminal (data.userCommand). Only create, change, move, translate and publish steps by GUID; no media.",
+            Description = "With --dry-run: check the plan against the local site and against production (read only: its content model and the versions of everything the plan touches), and seal it for that production database (name or id, role prod). Writes nothing but the seal, and prints the command the user runs in their own terminal (data.userCommand). Only create, change, move, translate, publish and restore steps, by GUID, and uploads where the build has the CMS's Azure blob provider.",
             HelpName = "name",
         };
         var seal = new Option<string?>("--seal")

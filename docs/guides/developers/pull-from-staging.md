@@ -2,7 +2,8 @@
 title: Pull content from staging into your local database
 summary: Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.
 audience: developers
-order: 4
+group: Databases and environments
+order: 42
 written-for: 0.40.4
 ---
 
@@ -142,7 +143,7 @@ before you apply. Running the same plan again updates what changed.
 `--from prod` works the same way: a pull only reads its source, over a read-only connection. Everything else about
 production is read-only too: `serve`, every write and every dry run against it are refused (exit 3,
 `details.reason: "prodDatabase"`). The one way to get content there is a sealed apply that you run yourself at your
-terminal; see [Writing to production](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#writing-to-production).
+terminal: [Take content changes to production](take-changes-to-production.md) walks through it.
 
 ## If something goes wrong
 
@@ -162,4 +163,6 @@ terminal; see [Writing to production](https://github.com/Epinova/opticli/blob/ma
 - [Exporting content](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#exporting-content)
 - [Writing to production](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#writing-to-production)
 - [Work on a restored production database](restored-production-database.md)
-- [Seed content for Playwright tests](playwright-seed-content.md)
+- [Take content changes to production](take-changes-to-production.md)
+- [Databases, environments and roles](../how-it-works/databases-and-roles.md)
+- [Seed content for Playwright tests](../tests/playwright-seed-content.md)

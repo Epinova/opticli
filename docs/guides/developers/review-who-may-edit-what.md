@@ -2,8 +2,9 @@
 title: Review who may edit what
 summary: See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.
 audience: developers
-order: 10
-written-for: 0.40.0
+group: Understand a site
+order: 12
+written-for: 0.40.4
 ---
 
 An admin sets up area editors: a role that may edit and publish one part of the site and only read the rest. A few

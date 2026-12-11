@@ -33,6 +33,7 @@ writes:  opticli ──HTTP on 127.0.0.1 + per-run token──▶ site agent ins
   `ref` you can pass back to another command.
 
 In this README, "site agent" means that injected assembly. "Coding agent" means an AI assistant that runs opticli.
+Why it is built this way: [Reads, writes and the site agent](https://epinova.github.io/opticli/guides/how-it-works/reads-and-writes/).
 
 ## Requirements
 
@@ -162,7 +163,8 @@ opticli works with the project's **development database**: the one the site uses
 `Development`. It reads the connection string from the site's Development configuration and uses a local database
 without asking. When that points at a remote server, or the sources disagree, it asks once (`opticli db use`).
 Other environments' databases can be added by name and given a role, so production is only ever read.
-See [Databases and environments](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md).
+See [Databases and environments](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md), and
+[Databases, environments and roles](https://epinova.github.io/opticli/guides/how-it-works/databases-and-roles/) for why.
 
 ## Safety model
 
@@ -195,7 +197,14 @@ See [Installing the MCP module](https://github.com/Epinova/opticli/blob/main/doc
 
 ## Documentation
 
-The reference, one page per area:
+- [The guides](https://epinova.github.io/opticli/guides/) walk through one task each, for editors, CLI developers,
+  tests and MCP integrators. Editors, developers and MCP integrators each start with a guide from install to a
+  first result.
+- [How it works](https://epinova.github.io/opticli/guides/#how-it-works) explains why opticli does what it does:
+  [reads and writes](https://epinova.github.io/opticli/guides/how-it-works/reads-and-writes/), [databases and roles](https://epinova.github.io/opticli/guides/how-it-works/databases-and-roles/),
+  [shared databases and drift](https://epinova.github.io/opticli/guides/how-it-works/shared-databases-and-drift/), [plans and dry runs](https://epinova.github.io/opticli/guides/how-it-works/plans-and-dry-runs/),
+  [drafts and publishing](https://epinova.github.io/opticli/guides/how-it-works/drafts-and-publishing/) and [the MCP module](https://epinova.github.io/opticli/guides/how-it-works/the-mcp-module/).
+- The reference, one page per area:
 
 | Page | What it covers |
 |---|---|
@@ -215,8 +224,7 @@ The reference, one page per area:
 | [Connecting an assistant](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/connecting.md) | Claude and other MCP clients |
 | [MCP security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md) | sign-in, tokens, what an editor's assistant can and can't do, headers, cryptography |
 
-[The guides](https://epinova.github.io/opticli/guides/) walk through one task each, for editors, CLI developers and
-MCP integrators. [CHANGELOG.md](https://github.com/Epinova/opticli/blob/main/CHANGELOG.md) lists what changed in each release.
+[CHANGELOG.md](https://github.com/Epinova/opticli/blob/main/CHANGELOG.md) lists what changed in each release.
 
 ## Supported versions
 

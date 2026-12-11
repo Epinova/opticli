@@ -2,7 +2,8 @@
 title: Let assistants change things outside the CMS
 summary: Write action tools so editors' assistants can save and publish events in a calendar service the site keeps outside the CMS, with the same dry run, confirmation and audit as content changes.
 audience: mcp
-order: 3
+group: Extend it
+order: 11
 written-for: 0.40.4
 ---
 

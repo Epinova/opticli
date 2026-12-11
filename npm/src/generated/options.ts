@@ -735,7 +735,7 @@ export interface ApplyOptions extends CommonOptions {
   allowOutside?: boolean;
   /** Run a plan again: content that already has a step's GUID is updated (and moved back out of the recycle bin), and steps that are already done change nothing. */
   updateExisting?: boolean;
-  /** With --dry-run: check the plan against the local site and against production (read only: its content model and the versions of everything the plan touches), and seal it for that production database (name or id, role prod). Writes nothing but the seal, and prints the command the user runs in their own terminal (data.userCommand). Only create, change, move, translate and publish steps by GUID; no media. */
+  /** With --dry-run: check the plan against the local site and against production (read only: its content model and the versions of everything the plan touches), and seal it for that production database (name or id, role prod). Writes nothing but the seal, and prints the command the user runs in their own terminal (data.userCommand). Only create, change, move, translate, publish and restore steps, by GUID, and uploads where the build has the CMS's Azure blob provider. */
   sealFor?: string;
   /** Save each set, area and composition operation as a version of its own, as the single commands do, instead of into the draft the run already saved for that content and language. */
   versionPerStep?: boolean;

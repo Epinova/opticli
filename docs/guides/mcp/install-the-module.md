@@ -2,6 +2,7 @@
 title: Install the MCP module in your site
 summary: Add the opticli MCP module to a CMS 12 or CMS 13 site, decide what assistants may do, and connect a first assistant to check that it works.
 audience: mcp
+group: Start here
 order: 1
 written-for: 0.40.4
 ---
@@ -248,3 +249,4 @@ and can revoke it there.
 - Reference: [MCP server for editors](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#mcp-server-for-editors),
   [Install](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#install), [On CMS 13](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/install.md#on-cms-13),
   [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model)
+- [How the MCP module works](../how-it-works/the-mcp-module.md)

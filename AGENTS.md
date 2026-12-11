@@ -19,10 +19,13 @@ change touches:
 - **[skill/SKILL.md](skill/SKILL.md)**: what a coding agent is taught about the CLI. Update it when a command, flag or
   output an agent relies on changes.
 - **[CHANGELOG.md](CHANGELOG.md)**: one entry per release, under the version being prepared.
-- **[docs/guides/](docs/guides/)**: the how-to guides on the landing page, for editors (`editors/`), CLI developers
-  (`developers/`) and MCP integrators (`mcp/`). When a change alters a step, command, option, tool, prompt or result
-  that a guide shows, update that guide, and set its `written-for` to the version being prepared. When a new feature is
-  a task someone will want to do from start to finish, consider a new guide, and say so if you don't write one.
+- **[docs/guides/](docs/guides/)**: the guides on the landing page, for editors (`editors/`), CLI developers
+  (`developers/`), tests (`tests/`) and MCP integrators (`mcp/`), and the explanation pages (`how-it-works/`). When a
+  change alters a step, command, option, tool, prompt or result that a guide shows, update that guide, and set its
+  `written-for` to the version being prepared. When it changes why or how something works (a safety rule, what a role
+  allows, how publishing treats other people's drafts), update the explanation page about it. When a new feature is a
+  task someone will want to do from start to finish, consider a new guide, and say so if you don't write one. A guide
+  that moves or is renamed keeps its old address working with `moved-from`.
 
 To find the guides a change touches, search them for the command, option, tool or field you changed:
 
@@ -32,7 +35,7 @@ grep -rn -e 'sync pull' -e 'AllowedRedirectHosts' docs/guides/
 
 Guides link to the reference for full flag and option tables instead of repeating them, so a flag rename usually only
 needs the reference; a changed workflow needs the guide too. [docs/guides/README.md](docs/guides/README.md) describes
-the guide format.
+how the docs are organised (tutorials, how-to guides, explanation and reference, after Diátaxis) and the guide format.
 
 ## Keep it generic
 

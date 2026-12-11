@@ -183,7 +183,8 @@ with [IDE mode](serve.md#running-the-site-from-your-ide-ide-mode) on.
 - `publish`, `unpublish` (takes a published branch offline, as the edit UI's expiry does), `discard` (deletes one
   unpublished version; it can't be undone), `move` and `delete` (to the recycle bin). `delete` stops when other content
   references what it deletes, unless `--ignore-references`.
-- `restore <ref>` brings deleted content back out of the recycle bin, as the edit UI's Restore does: below the parent
+- `restore <ref>` (the guide: [Find out what was deleted and bring it back](https://epinova.github.io/opticli/guides/developers/bring-back-deleted-content/))
+  brings deleted content back out of the recycle bin, as the edit UI's Restore does: below the parent
   it had before it was deleted, which the CMS stores for every move (`trash` shows it as `originalParent`), or below
   `--to <parent>`. It keeps its versions, so what was published is live again. Name it by id or GUID: content in the
   recycle bin has no URL. Something below deleted content can't be
@@ -281,6 +282,9 @@ Against a shared database that differs from the build, writes stop with `drift` 
 [skill/reference.md](../../../skill/reference.md) documents value syntax and the plan format.
 
 ## Scheduled jobs
+
+The guide [Check and run scheduled jobs](https://epinova.github.io/opticli/guides/developers/check-scheduled-jobs/) walks through finding out whether a job ran
+and running one.
 
 A restored copy of a production database has its jobs enabled, with next runs in the past. A site started against it
 would start every overdue job at once: imports and syncs reach external systems, emails go out, and the built-in

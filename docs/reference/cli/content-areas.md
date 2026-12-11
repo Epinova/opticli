@@ -1,5 +1,7 @@
 # New blocks in a ContentArea
 
+Why a publish leaves other people's block drafts alone: [Drafts, publishing and other people's changes](https://epinova.github.io/opticli/guides/how-it-works/drafts-and-publishing/).
+
 opticli makes only what an editor could make in the same site's edit UI. There, "Create a new block" in a ContentArea
 makes an inline block, stored in the area, where the CMS UI's `UIOptions.InlineBlocksInContentAreaEnabled` is on, and a
 shared block in the page's "For this page" folder where it is off. Optimizely's default is off on CMS 12 and on on CMS

@@ -1,5 +1,7 @@
 # serve and env
 
+Why writes go through the running site: [Reads, writes and the site agent](https://epinova.github.io/opticli/guides/how-it-works/reads-and-writes/).
+
 `opticli serve` runs the site's existing build output in `Development` on `http://127.0.0.1:<port>`, with the site
 agent injected, and returns once the site agent answers.
 

@@ -1,5 +1,7 @@
 # Security model
 
+The ideas behind this page, without the detail: [How the MCP module works](https://epinova.github.io/opticli/guides/how-it-works/the-mcp-module/).
+
 - **The assistant is the editor.** Every read is checked against the editor's Read access; content they can't read gives
   exactly the same `not_found` as content that doesn't exist, and lists leave it out. Every save, publish, move and
   delete goes through the CMS's own access checks for the editor. The CMS records the editor as the one who saved.

@@ -2,7 +2,8 @@
 title: Take the MCP module to production
 summary: Configure the MCP module for a shared or production environment, from which assistants may connect and how the site is reached to error pages, uploads, the audit log and preview links.
 audience: mcp
-order: 4
+group: Go live
+order: 20
 written-for: 0.40.4
 ---
 
@@ -230,3 +231,4 @@ runs in the editor's name. If that is more than you want to give away, turn it o
   [Connecting an assistant](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/connecting.md#connecting-an-assistant),
   [Error pages and security headers](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#error-pages-and-security-headers),
   [Connections and audit log](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#connections-and-audit-log)
+- [How the MCP module works](../how-it-works/the-mcp-module.md)

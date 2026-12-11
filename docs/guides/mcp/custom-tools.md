@@ -2,7 +2,8 @@
 title: Write your first site-specific tool
 summary: Add a read tool and a write tool of your own to the MCP module, so editors' assistants can find Alloy product pages without a teaser and fill them in as drafts.
 audience: mcp
-order: 2
+group: Extend it
+order: 10
 written-for: 0.40.4
 ---
 
@@ -263,3 +264,4 @@ the assistant to ask before putting changes in one. The editor then reviews and 
   create in a "For this page" folder, move, trash) and the rules a tool must follow
 - Reference: [Beside another MCP server](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#beside-another-mcp-server), if the site runs
   one of its own
+- [Plans and dry runs](../how-it-works/plans-and-dry-runs.md)

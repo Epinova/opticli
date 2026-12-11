@@ -2,8 +2,9 @@
 title: Work on a restored production database
 summary: Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.
 audience: developers
-order: 1
-written-for: 0.30.0
+group: Databases and environments
+order: 40
+written-for: 0.40.4
 ---
 
 A restored copy of a production database is the closest you get to the real thing on your own machine, but it
@@ -162,4 +163,6 @@ you want to remove them. Stop the site when you are done, or leave it running fo
 - [Scheduled jobs](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#scheduled-jobs)
 - [serve and env](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/serve.md#serve-and-env)
 - [Pull content from staging](pull-from-staging.md), to keep the copy current without another restore
+- [Take content changes to production](take-changes-to-production.md), when the copy's changes should go live
 - [Find content and the code behind it](find-content-and-code.md)
+- [Check and run scheduled jobs](check-scheduled-jobs.md): what ran, how it ended, and running one on purpose

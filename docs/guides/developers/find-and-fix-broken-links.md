@@ -2,8 +2,9 @@
 title: Find and fix broken links
 summary: List the broken links on the site, where each one is and why it is broken, from the CMS's own link check and the database, and fix them.
 audience: developers
-order: 11
-written-for: 0.40.0
+group: Maintenance
+order: 51
+written-for: 0.40.4
 ---
 
 Editors move pages to the recycle bin, let campaigns expire and delete images, and the links to them stay behind in
@@ -159,3 +160,5 @@ opticli links --broken
 - [Scheduled jobs](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#scheduled-jobs):
   running the Link Validation job and reading its log.
 - [Find content and the code behind it](find-content-and-code.md): `where-used` for one item.
+- [Find out what was deleted and bring it back](bring-back-deleted-content.md): when a link is broken because its
+  target is in the recycle bin.

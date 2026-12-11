@@ -2,7 +2,8 @@
 title: Find content and the code behind it
 summary: Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.
 audience: developers
-order: 2
+group: Understand a site
+order: 10
 written-for: 0.40.4
 ---
 
@@ -150,4 +151,4 @@ reads for questions like these; it changes content only when you ask it to.
 - [Using opticli with coding agents](https://github.com/Epinova/opticli#using-opticli-with-coding-agents)
 - [Output and exit codes](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/output.md#output-and-exit-codes)
 - [Work on a restored production database](restored-production-database.md)
-- [Seed content for Playwright tests](playwright-seed-content.md)
+- [Seed content for Playwright tests](../tests/playwright-seed-content.md)

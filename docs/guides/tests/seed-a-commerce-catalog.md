@@ -1,9 +1,10 @@
 ---
 title: Seed a Commerce catalog for Playwright tests
 summary: Build an Optimizely Commerce site's catalog, prices, stock and markets from a plan, so end-to-end tests start from the same products on every machine and in CI.
-audience: developers
-order: 8
-written-for: 0.37.0
+audience: tests
+order: 3
+written-for: 0.40.4
+moved-from: developers/seed-a-commerce-catalog
 ---
 
 End-to-end tests of a Commerce site need products to show, prices to check and stock to buy. Made by hand in the
@@ -205,23 +206,23 @@ site renders is reached by its URL, as your site's routing gives it: `(await opt
 - `opticli commerce get code:P-1001 --lang sv` shows `"language": "sv"`, `"status": "published"` and the Swedish
   `DisplayName`.
 
-## Troubleshooting
+## If something goes wrong
 
-- **"'code:P-1001' is a catalog ref, which needs the site's Commerce agent"**: the site isn't running, has no Commerce,
-  or the agent didn't load: see `commerce` in `opticli serve --status`, and restart the site after a build.
-- **"has 2 DEFAULT USD prices ... without an end"**: two base prices with the same key exist (made in the UI, say).
-  Give the step a `validFrom` to name one, or remove the other with `opticli commerce price remove ... --valid-from`.
-- **A product is refused a price**: Commerce keeps prices and stock on variants and packages. Price the variants.
-- **"'...' is not a price type of this site"**: a type of the site's own is named by its key in lower case (`MEMBER`
-  is `member`), or by its number. `opticli commerce` lists the site's `priceTypes`.
-- **An upload `for` a product is refused ("... is catalog content")**: catalog content has no "For this page" folder.
-  Upload the image to a media folder and attach it with `CommerceMediaCollection`, as the dress's image above.
-- **"... is in a catalog whose languages are en"**: the step writes a language the catalog doesn't have. Add it to the
-  catalog's `CatalogLanguages` (the error shows the `set` that does), or add it to the plan's `create` step of the
-  catalog.
-- **"... whose name Commerce keeps once for every language"**: a translation gave a `name`. Give `DisplayName` instead.
-- **`publish` or `delete` refuses catalog content**: opticli only creates, sets and translates it (`set <ref>
-  --publish` publishes a draft). To start over, start from empty databases again.
+| What you see | What to do |
+|---|---|
+| "'code:P-1001' is a catalog ref, which needs the site's Commerce agent" | The site isn't running, has no Commerce, or the agent didn't load: see `commerce` in `opticli serve --status`, and restart the site after a build. |
+| "has 2 DEFAULT USD prices ... without an end" | Two base prices with the same key exist (made in the UI, say). Give the step a `validFrom` to name one, or remove the other with `opticli commerce price remove ... --valid-from`. |
+| A product is refused a price | Commerce keeps prices and stock on variants and packages. Price the variants. |
+| "'...' is not a price type of this site" | A type of the site's own is named by its key in lower case (`MEMBER` is `member`), or by its number. `opticli commerce` lists the site's `priceTypes`. |
+| An upload `for` a product is refused ("... is catalog content") | Catalog content has no "For this page" folder. Upload the image to a media folder and attach it with `CommerceMediaCollection`, as the dress's image above. |
+| "... is in a catalog whose languages are en" | The step writes a language the catalog doesn't have. Add it to the catalog's `CatalogLanguages` (the error shows the `set` that does), or add it to the plan's `create` step of the catalog. |
+| "... whose name Commerce keeps once for every language" | A translation gave a `name`. Give `DisplayName` instead. |
+| `publish` or `delete` refuses catalog content | opticli only creates, sets and translates it (`set <ref> --publish` publishes a draft). To start over, start from empty databases again. |
 
-Every command and option is in the
-[Optimizely Commerce reference](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commerce.md#optimizely-commerce).
+## Related
+
+- [Seed CMS content for Playwright tests](playwright-seed-content.md): the fixtures, the seed plan and content of
+  each test's own.
+- [Build a test database from scratch](build-a-test-database.md): languages, sites and content from one plan.
+- Reference: [Optimizely Commerce](https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commerce.md#optimizely-commerce),
+  every command and option.

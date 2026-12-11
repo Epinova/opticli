@@ -316,7 +316,7 @@ market that an earlier step removes (`"remove": true`) is a `usage` error in the
 doesn't run half: a plan that removes a market and then prices in it is a mistake. A `market` step between them that
 makes the market again, with its currencies and languages (a new market needs them, a `usage` error otherwise), is
 `deferred`, and the price is checked against the currencies it gives. Warehouses can't be removed. See
-[the guide](../../guides/developers/seed-a-commerce-catalog.md).
+[the guide](../../guides/tests/seed-a-commerce-catalog.md).
 
 ```json
 {

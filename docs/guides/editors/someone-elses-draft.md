@@ -2,7 +2,8 @@
 title: When someone else has changes on the page
 summary: Understand why your assistant stops before publishing a colleague's unpublished changes, decide what goes live, and send pages for review where an approval sequence applies.
 audience: editors
-order: 4
+group: Publish with others
+order: 20
 written-for: 0.40.4
 ---
 
@@ -72,7 +73,8 @@ You have three choices:
   changes are ready.
 - **Throw their draft away.** Only after agreeing with your colleague. A discarded draft is deleted for good. The
   assistant can only do this if the site lets assistants delete content; otherwise you discard it in the CMS. Your own
-  drafts you can always discard.
+  drafts don't need that setting, only Delete access on the page, as in the CMS. See
+  [Move, unpublish and remove pages](move-and-remove-pages.md#5-throw-away-a-draft).
 
 Your assistant can't publish only your change and leave a colleague's out of a version that holds both.
 
@@ -161,3 +163,4 @@ Publish** is what says "this can go live":
 - [Opticli for editors](https://epinova.github.io/opticli/editors/)
 - Reference: [Security model](https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model), on approval sequences and confirming
   other people's changes
+- [Drafts, publishing and other people's changes](../how-it-works/drafts-and-publishing.md): why a publish stops.
