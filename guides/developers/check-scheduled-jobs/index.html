@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check and run scheduled jobs · opticli guides</title>
+<meta name="description" content="See whether a scheduled job ran and how it ended, read its log, and run, stop or reschedule it on your local site without setting off every other job.">
+<meta property="og:title" content="Check and run scheduled jobs · opticli guides">
+<meta property="og:description" content="See whether a scheduled job ran and how it ended, read its log, and run, stop or reschedule it on your local site without setting off every other job.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/check-scheduled-jobs/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Check and run scheduled jobs</h1>
+    <p class="lead">See whether a scheduled job ran and how it ended, read its log, and run, stop or reschedule it on your local site without setting off every other job.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/check-scheduled-jobs.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#on-a-shared-database">On a shared database</a></li><li><a href="#on-cms-13">On CMS 13</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>&quot;Did the nightly import run last night, and how did it end?&quot; The answer is in the CMS's job tables, and the admin UI
+shows a job's history one job at a time. opticli reads every job's schedule, last run and log from the database, so you can answer
+without starting the site, also on a restored copy of production. When you want to run a job yourself, it runs it
+through your local site, waits for it and ends with how it went, while the site's scheduler stays off so no other job
+starts behind your back. By the end of this guide you know how the job ended, and how to run it again.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>opticli 0.15.0 or newer, run from anywhere inside the site's repository.</li>
+<li>A database opticli can read: <code>opticli doctor</code> shows which one. Reading jobs and their logs needs nothing running. A
+restored copy of production has production's job log up to the backup; reading production by name (<code>--db prod</code>, see
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#environments">Environments</a>) works
+too, as these are reads.</li>
+<li>To run, stop or reschedule a job: <code>opticli serve</code>, on your local database.</li>
+</ul>
+<p>The CMS job examples come from opticli's own Alloy test site. The examples for &quot;Product import&quot;, a site's own nightly
+import job, are made up to show what such a job looks like; Alloy has none.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-list-the-jobs">1. List the jobs</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">opticli<span class="t-w"> </span><span class="t-nb">jobs</span></code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-2"><span class="t-p">{</span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;a42f6137-0bcf-4a88-bbd3-0ef219b7eafa&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Automatic Emptying of Trash&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;enabled&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;schedule&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;every 1 week&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;nextRun&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-09-30T00:30:00Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;overdue&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;running&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">,</span><span class="t-nt">&quot;stoppable&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;class&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;EPiServer.Util.EmptyWastebasketJob&quot;</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;6bce1827-f306-476a-b766-2b35838f6ea0&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Link Validation&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;enabled&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;schedule&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;manual&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;running&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">,</span><span class="t-nt">&quot;stoppable&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;class&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;EPiServer.LinkAnalyzer.LinkValidationJob&quot;</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;17f4a400-75e5-4449-a0ae-c44bfa50a213&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Publish Delayed Content Versions&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;enabled&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;schedule&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;every 1 hour&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;nextRun&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T10:00:00Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;overdue&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;lastRun&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:17:52.103Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastStatus&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;succeeded&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastMessage&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Nothing was published.&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;running&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">,</span><span class="t-nt">&quot;stoppable&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;class&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;EPiServer.Util.DelayedPublishJob&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) Each job has:</p>
+<ul>
+<li><code>enabled</code>, <code>schedule</code> (<code>every 1 hour</code>, or <code>manual</code>) and <code>nextRun</code> (UTC). <code>overdue: true</code> means it is enabled and
+its next run has passed: a scheduler starts it as soon as it runs.</li>
+<li><code>lastRun</code>, <code>lastStatus</code> (<code>succeeded</code>, <code>failed</code>, <code>cancelled</code>, <code>unableToStart</code>, <code>aborted</code>) and <code>lastMessage</code>, the
+last run's message on one line. A job that never ran has none of them.</li>
+<li><code>running</code>: <code>true</code>, <code>false</code>, or <code>&quot;stale&quot;</code> when the process that ran it stopped pinging. <code>stoppable</code> says whether
+its class can be stopped.</li>
+<li><code>class</code>, and for a job in the site's own code, <code>source</code>: the file and line of its class.</li>
+</ul>
+<p>Your own import looks like this:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-3"><span class="t-p">{</span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;...&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Product import&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;enabled&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;schedule&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;every 1 day&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;nextRun&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-12-11T02:00:00Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;overdue&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;lastRun&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-12-10T02:04:31.2Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastStatus&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;failed&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;lastMessage&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;The product feed at https://feed.example.com/products.xml answered 503.&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;running&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">,</span><span class="t-nt">&quot;stoppable&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;class&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy.Jobs.ProductImportJob&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;source&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Jobs/ProductImportJob.cs:14&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>Narrow the list:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-4">Copy</button></div><pre><code id="code-4">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>--failed<span class="t-w">      </span><span class="t-c1"># the last run failed, couldn&#39;t start or was aborted</span>
+opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>--enabled<span class="t-w">     </span><span class="t-c1"># or --disabled</span>
+opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>--all<span class="t-w">         </span><span class="t-c1"># also the jobs the CMS hides from the admin UI</span></code></pre></div>
+<p>A job in your code that the database doesn't have yet is listed with <code>registered: false</code>: the site registers jobs when
+it starts. A job of the site's own assemblies whose class is gone has <code>inCode: false</code>; the CMS keeps its row.</p>
+<h3 id="2-read-the-job-s-log">2. Read the job's log</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-5">Copy</button></div><pre><code id="code-5">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>log<span class="t-w"> </span><span class="t-s2">&quot;Publish Delayed Content Versions&quot;</span><span class="t-w"> </span>--limit<span class="t-w"> </span><span class="t-m">3</span></code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-6"><span class="t-p">{</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Publish Delayed Content Versions&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;jobId&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;17f4a400-75e5-4449-a0ae-c44bfa50a213&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;started&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:17:52.061Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;finished&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:17:52.103Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;duration&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;0.0 s&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;durationMs&quot;</span><span class="t-p">:</span><span class="t-mi">42</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;succeeded&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;trigger&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;user&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;server&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;nova&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;message&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Nothing was published.&quot;</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Publish Delayed Content Versions&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;jobId&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;17f4a400-75e5-4449-a0ae-c44bfa50a213&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;started&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:04:07.143Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;finished&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:04:07.217Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;duration&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;0.1 s&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;durationMs&quot;</span><span class="t-p">:</span><span class="t-mi">73</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;succeeded&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;trigger&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;user&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;server&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;nova&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;message&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Nothing was published.&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) Each run, latest first, says when it <code>started</code> and <code>finished</code>, how long it took, its <code>status</code>, what
+started it (<code>trigger</code>: <code>scheduler</code>, <code>user</code> for the admin UI or <code>jobs run</code>, <code>restart</code> after its process died), the
+<code>server</code> that ran it, and the job's <code>message</code> in full (it can be HTML). On a restored copy of production, <code>server</code>
+names production's machine, and the latest run is the last one before the backup.</p>
+<p>For the nightly import, a run that failed reads like this:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-7"><span class="t-p">{</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Product import&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;jobId&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;...&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;started&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-12-10T02:00:03.1Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;finished&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-12-10T02:04:31.2Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;duration&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;4 min 28 s&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;durationMs&quot;</span><span class="t-p">:</span><span class="t-mi">268100</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;failed&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;trigger&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;scheduler&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;server&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;WEB01&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;message&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;The product feed at https://feed.example.com/products.xml answered 503.&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>To see what failed across all jobs since yesterday:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-8">Copy</button></div><pre><code id="code-8">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>log<span class="t-w"> </span>--failed<span class="t-w"> </span>--since<span class="t-w"> </span>1d</code></pre></div>
+<p><code>jobs log</code> shows 20 runs at a time (<code>--limit</code>, and <code>meta.next</code> as <code>--cursor</code> for more); the CMS keeps the latest 1000
+runs of each job. A job is named by its name, its id, its class (<code>ProductImportJob</code> or the full name) or a part of its
+name only it has, so <code>opticli jobs log import</code> works when one job has &quot;import&quot; in its name.</p>
+<p>Or ask your coding agent:</p>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-9">Copy</button></div><pre><code id="code-9">Did the Product import job run last night, and how did it end? If it failed, show me the message and find the code
+in the job that produces it.</code></pre></div>
+<p>The skill tells it to start with <code>jobs log</code> and <code>jobs</code>, and never to run, stop or reschedule a job unless you ask.</p>
+<h3 id="3-know-why-nothing-runs-on-its-own-locally">3. Know why nothing runs on its own locally</h3>
+<p><code>opticli serve</code> turns the site's scheduler off for its run. A restored copy of production has its jobs enabled with
+next runs in the past, and a site started against it would start every overdue job at once: imports and syncs reach
+external systems, emails go out, and Automatic Emptying of Trash deletes the recycle bin for good.</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-10">Copy</button></div><pre><code id="code-10">opticli<span class="t-w"> </span>serve
+opticli<span class="t-w"> </span>serve<span class="t-w"> </span>--status</code></pre></div>
+<p><code>serve --status</code> and <code>doctor</code> say <code>scheduler: off</code>, <code>doctor</code> counts the overdue jobs, and the site's log
+(<code>opticli serve --logs</code>) has <code>[opticli] Scheduler is off for this run</code>. The site still registers its jobs, and
+<code>jobs run</code> still runs one. So locally, a job that didn't run on its schedule is expected: nothing starts it but you.</p>
+<p><code>serve --scheduler</code> leaves the scheduler as the site sets it, and warns about the overdue jobs. Don't use it on a
+restored copy. A site you start yourself (from your IDE, with <code>dotnet run</code>, <code>opticli env</code> or IDE mode) runs the
+scheduler as the site sets it; disable the jobs you don't want first (step 6).</p>
+<h3 id="4-run-the-job">4. Run the job</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-11">Copy</button></div><pre><code id="code-11">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>run<span class="t-w"> </span><span class="t-s2">&quot;Product import&quot;</span><span class="t-w"> </span>--dry-run
+opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>run<span class="t-w"> </span><span class="t-s2">&quot;Product import&quot;</span></code></pre></div>
+<p>The dry run checks that the job exists, isn't running and isn't refused, without starting it. Then <code>jobs run</code> starts
+it through the site, as the admin UI's &quot;Start manually&quot; does, also while the scheduler is off. It runs as the user
+<code>opticli</code>. On a terminal, the job's status messages show as it goes (<code>[Product import] ...</code>), and the command waits
+and ends with the run:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-12">Copy</button></div><pre><code id="code-12">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>run<span class="t-w"> </span><span class="t-s2">&quot;Publish Delayed Content Versions&quot;</span></code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-13"><span class="t-p">{</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Publish Delayed Content Versions&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;17f4a400-75e5-4449-a0ae-c44bfa50a213&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;started&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;succeeded&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;duration&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;0.0 s&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;message&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Nothing was published.&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) The exit code says how it ended, for a script or a CI step:</p>
+<table>
+<thead>
+<tr>
+<th>Exit</th>
+<th>Code</th>
+<th>The run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td></td>
+<td>succeeded</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>job_failed</code></td>
+<td>failed, couldn't start, or was stopped or aborted; <code>error.details</code> has its <code>status</code> and <code>message</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>timeout</code></td>
+<td><code>--timeout &lt;seconds&gt;</code> ran out; the job goes on running</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>conflict</code></td>
+<td>the job is running already</td>
+</tr>
+<tr>
+<td>130</td>
+<td><code>cancelled</code></td>
+<td>you pressed Ctrl+C; the job goes on running</td>
+</tr>
+</tbody>
+</table>
+<p>A failed import ends like this:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-14"><span class="t-p">{</span><span class="t-nt">&quot;ok&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">,</span><span class="t-nt">&quot;error&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;code&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;job_failed&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;message&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;&#39;Product import&#39; failed: The product feed at https://feed.example.com/products.xml answered 503.&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;hint&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;details.message has the job&#39;s message; `opticli jobs log \&quot;Product import\&quot;` shows its earlier runs, and `opticli serve --logs` the site&#39;s log.&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;details&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;job&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Product import&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;failed&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;warnings&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;runs code opticli doesn&#39;t know: it may change content or contact external systems&quot;</span><span class="t-p">]}},</span><span class="t-err">...</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) A job that isn't the CMS's own (the site's, or an add-on's) runs without asking, with that warning: opticli
+doesn't know what it changes or contacts. A successful run has it in <code>meta.warnings</code>. Run your import only against
+the systems you mean it to reach.</p>
+<p><code>--no-wait</code> returns once the job has started. A run of an overdue job moves its next run on, as in the admin UI.</p>
+<h3 id="5-stop-it">5. Stop it</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-15">Copy</button></div><pre><code id="code-15">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>stop<span class="t-w"> </span><span class="t-s2">&quot;Product import&quot;</span></code></pre></div>
+<p><code>jobs stop</code> asks the job to stop, as the admin UI's Stop does, and waits up to 30 seconds for the run to end, normally
+as <code>cancelled</code>. The job's own code decides when it stops: if it hasn't ended within the wait, the output says
+<code>stopped: false</code> with a warning, and <code>opticli jobs log &quot;Product import&quot;</code> shows when it ends. Only a job the site
+<code>serve</code> runs can be stopped this way, and only a job whose class supports it (<code>stoppable: true</code>).</p>
+<h3 id="6-change-its-schedule">6. Change its schedule</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-16">Copy</button></div><pre><code id="code-16">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-s2">&quot;Product import&quot;</span><span class="t-w"> </span>--enabled<span class="t-w"> </span><span class="t-nb">false</span><span class="t-w"> </span>--dry-run</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-17"><span class="t-p">{</span><span class="t-nt">&quot;before&quot;</span><span class="t-p">:{</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Product import&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;enabled&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;schedule&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;every 1 day&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;every&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1d&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;nextRun&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-12-11T02:00:00Z&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">},</span><span class="t-nt">&quot;after&quot;</span><span class="t-p">:{</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;enabled&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">},</span><span class="t-nt">&quot;changes&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;enabled: true → false&quot;</span><span class="t-p">],</span><span class="t-nt">&quot;dryRun&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;saved&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) Run it again without <code>--dry-run</code> to save it. <code>jobs set</code> changes the schedule through the CMS, as the admin
+UI's form does:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-18">Copy</button></div><pre><code id="code-18">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-s2">&quot;Product import&quot;</span><span class="t-w"> </span>--every<span class="t-w"> </span>1h<span class="t-w"> </span>--next<span class="t-w"> </span>now
+opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-s2">&quot;Product import&quot;</span><span class="t-w"> </span>--every<span class="t-w"> </span>manual
+opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-s2">&quot;Product import&quot;</span><span class="t-w"> </span>--next<span class="t-w"> </span><span class="t-m">2026</span>-12-12T02:00Z</code></pre></div>
+<ul>
+<li><code>--every</code> takes <code>30m</code>, <code>1h</code>, <code>1d</code>, <code>1w</code>, <code>1mo</code> (months) or <code>1y</code>, or <code>manual</code>, which clears the next run. <code>M</code> is
+refused as ambiguous, and so is anything under a minute.</li>
+<li><code>--next</code> takes <code>now</code> or a time, UTC unless it has an offset. A time that has passed makes the job overdue.</li>
+<li>A job without a next run needs <code>--next</code> with <code>--every</code>.</li>
+</ul>
+<p>Schedules aren't versioned: the output's <code>before</code> is the only record of what it was, so keep it if you may want it
+back. With the scheduler off, a new next run only takes effect where a scheduler runs; the output warns, and
+<code>jobs run</code> is how to run it now.</p>
+<h3 id="7-jobs-that-delete-for-good">7. Jobs that delete for good</h3>
+<p>Some of the CMS's own jobs delete data for good: Automatic Emptying of Trash, Remove Abandoned BLOBs, Trim Content
+Versions, Remove Unrelated Content Assets, Change Log Auto Truncate, Notification Message Truncate and Monitored Tasks
+Auto Truncate, on CMS 13 also Remove Unused Content Variations, and Commerce's Remove Expired Carts, Permanently Delete
+Archived and Remove Expired Lowest Price. Archive Function moves every expired page to its archive page. <code>jobs run</code>
+refuses each of them (<code>refused</code>, exit 3, saying what the job does) unless you pass <code>--allow-destructive</code>:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-19">Copy</button></div><pre><code id="code-19">opticli<span class="t-w"> </span><span class="t-nb">jobs</span><span class="t-w"> </span>run<span class="t-w"> </span><span class="t-s2">&quot;Automatic Emptying of Trash&quot;</span><span class="t-w"> </span>--allow-destructive</code></pre></div>
+<p><code>jobs set</code> needs it too for a change that lets the scheduler run one of them: enabling it with a next run, an earlier
+next run or a shorter interval. Disabling one or making it manual never does. On a restored copy, the recycle bin,
+old versions and the change log are often the only copy, so think twice; nothing implies the flag.</p>
+<h2 id="on-a-shared-database">On a shared database</h2>
+<p>Against a shared development database, <code>jobs run</code>, <code>jobs stop</code> and <code>jobs set</code> are refused (exit 3), with no override:
+the deployed site's scheduler uses the same jobs, and a job writes to the content everyone shares. <code>serve --scheduler</code>
+is a <code>usage</code> error there, and the scheduler stays off. <code>jobs</code> and <code>jobs log</code> work: run, stop or reschedule the job in
+that environment's own admin UI.</p>
+<h2 id="on-cms-13">On CMS 13</h2>
+<p>The CMS 13 database has only a job's class name. <code>jobs</code> shows the name admin mode shows: for the CMS's own jobs from a
+table built into opticli (the names CMS 12 stored), for the site's own from <code>[ScheduledJob(DisplayName = ...)]</code>, else
+the class name. Either name works wherever you name a job. A site's own job on CMS 13 has <code>source</code> from its
+<code>[ScheduledJob]</code> class, as one with <code>[ScheduledPlugIn]</code> does on CMS 12.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unreachable</code> (exit 4) on <code>jobs run</code>, <code>stop</code> or <code>set</code></td>
+<td>These go through the site. Start it with <code>opticli serve</code>; <code>opticli serve --logs --tail 40</code> shows why it didn't start.</td>
+</tr>
+<tr>
+<td><code>not_found</code> (exit 2): &quot;is in the code ... but not in the database yet&quot;</td>
+<td>The site registers jobs when it starts. Build and run <code>opticli serve</code> once.</td>
+</tr>
+<tr>
+<td><code>not_found</code> (exit 2): &quot;No scheduled job is named ...&quot;</td>
+<td>Check the name with <code>opticli jobs --all</code>.</td>
+</tr>
+<tr>
+<td><code>usage</code> (exit 1): &quot;matches 2 jobs&quot;</td>
+<td>Give the full name in quotes, the class or the id.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3), naming what the job deletes or moves</td>
+<td>It is one of the jobs in step 7. Pass <code>--allow-destructive</code> only if you mean it.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3): &quot;runs against a shared database&quot;</td>
+<td>Run, stop or reschedule the job in that environment's admin UI.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5): &quot;is running already&quot;</td>
+<td>Wait for it (<code>opticli jobs log &quot;&lt;job&gt;&quot;</code>), or stop it with <code>opticli jobs stop &quot;&lt;job&gt;&quot;</code>. If it runs in another process against the same database, stop it there.</td>
+</tr>
+<tr>
+<td><code>job_failed</code> (exit 7)</td>
+<td>Read <code>error.details.message</code>, then <code>opticli serve --logs</code> for the site's log around the run.</td>
+</tr>
+<tr>
+<td><code>timeout</code> (exit 4)</td>
+<td>The job goes on running. Check it later with <code>opticli jobs log &quot;&lt;job&gt;&quot;</code>, or stop it.</td>
+</tr>
+<tr>
+<td><code>running: &quot;stale&quot;</code> in <code>jobs</code></td>
+<td>The process that ran it stopped without finishing. <code>jobs run</code> runs it again, with a warning.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3) on <code>jobs stop</code>: &quot;can't be stopped&quot;</td>
+<td>Its class doesn't support stopping. Wait for it, or stop the site (<code>opticli serve --stop</code>), which aborts it.</td>
+</tr>
+<tr>
+<td>Jobs start on their own under <code>serve</code></td>
+<td><code>serve --status</code> says <code>scheduler: on</code>: the site's own code turns the scheduler on, and that wins. Disable the jobs you don't want with <code>jobs set --enabled false</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#scheduled-jobs">Scheduled jobs</a> in the
+reference: every command, option and rule.</li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/cms13.md#scheduled-jobs-on-cms-13">Scheduled jobs on CMS 13</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/output.md#output-and-exit-codes">Output and exit codes</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/safety.md#shared-databases">Shared databases</a></li>
+<li><a href="../../developers/restored-production-database/">Work on a restored production database</a>, which keeps a restored copy's jobs from
+running.</li>
+<li><a href="../../developers/find-and-fix-broken-links/">Find and fix broken links</a>, which runs the Link Validation job.</li>
+<li><a href="../../developers/bring-back-deleted-content/">Find out what was deleted and bring it back</a>, before Automatic Emptying of Trash
+removes it.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/get-started/"><b>Get started with opticli on your site</b><span>Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/review-who-may-edit-what/"><b>Review who may edit what</b><span>See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/build-a-visual-builder-page/"><b>Build a Visual Builder page on CMS 13</b><span>Read an existing Visual Builder experience, make a new one (from scratch or from a blueprint), fill its sections and elements, check the draft and publish it when someone asks.</span></a></li><li><a href="../../developers/bring-back-deleted-content/"><b>Find out what was deleted and bring it back</b><span>Find a deleted page or block in the recycle bin with who deleted it, when and where it was, see what still points at it, and restore it to where it was.</span></a></li><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/take-changes-to-production/"><b>Take content changes to production</b><span>Make content changes in your local database, have your coding agent seal them as a plan for production, and run that plan yourself, in your own terminal, with a login only you have.</span></a></li><li><a href="../../developers/tidy-content-types/"><b>Tidy up what editors are offered</b><span>Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</span></a></li><li><a href="../../developers/find-and-fix-broken-links/"><b>Find and fix broken links</b><span>List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

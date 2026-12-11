@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take content changes to production · opticli guides</title>
+<meta name="description" content="Make content changes in your local database, have your coding agent seal them as a plan for production, and run that plan yourself, in your own terminal, with a login only you have.">
+<meta property="og:title" content="Take content changes to production · opticli guides">
+<meta property="og:description" content="Make content changes in your local database, have your coding agent seal them as a plan for production, and run that plan yourself, in your own terminal, with a login only you have.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/take-changes-to-production/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Take content changes to production</h1>
+    <p class="lead">Make content changes in your local database, have your coding agent seal them as a plan for production, and run that plan yourself, in your own terminal, with a login only you have.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/take-changes-to-production.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#what-a-sealed-plan-does-and-doesn-t">What a sealed plan does, and doesn't</a></li><li><a href="#content-model-differences">Content model differences</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>You have built a campaign section, restructured a menu or fixed a batch of pages in your local database, usually with a
+coding agent, and now production should have the same. opticli never lets an agent write to production. The agent
+prepares the change: it works out what differs, checks it against your local site and against production (reading
+only), and <em>seals</em> it as a plan. You read the plan and run one command in your own terminal, where you type the
+database's name and a login that can write. The seal makes sure that what runs is what was checked: the same plan, the
+same build, and production as it was when the plan was sealed.</p>
+<p>This guide adds production once, keeps your local database a recent copy of it, seals a push and runs it, and covers
+what a sealed plan won't do and what to do when a run stops.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>opticli 0.24.0 or newer, run from inside the site's repository. If you work with a coding agent, run
+<code>opticli skill install</code> so it knows the rules below.</li>
+<li>A local database (role <code>local</code>) that is a restored copy of production, with the site running on your build
+(<code>opticli serve</code>). See <a href="../../developers/restored-production-database/">Work on a restored production database</a>.</li>
+<li>A read-only login to production's database (<code>db_datareader</code>), which opticli saves, and a login that can write, which
+you only type at the run and which is never saved. A connection that signs in as you (integrated security, Microsoft
+Entra ID) needs no second login: the run writes as you.</li>
+<li>A build whose content model is production's: production runs this code, or you deploy it first. Content that needs a
+new page type, block type or property has to wait for the deploy.</li>
+<li>For media, and to avoid a restart afterwards: a site whose build has the CMS's Azure providers (<code>EPiServer.Azure</code> on
+CMS 12; <code>EPiServer.Blobs.Azure</code> and <code>EPiServer.Events.Azure</code> on CMS 13), and the connection strings of production's
+blob storage and Service Bus at hand when you run the plan.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-add-production-once-read-only">1. Add production once, read-only</h3>
+<p>Run this at your own terminal, not through the agent:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">opticli<span class="t-w"> </span>db<span class="t-w"> </span>add<span class="t-w"> </span>prod<span class="t-w"> </span>--role<span class="t-w"> </span>prod
+opticli<span class="t-w"> </span>doctor
+opticli<span class="t-w"> </span>get<span class="t-w"> </span>/en/<span class="t-w"> </span>--db<span class="t-w"> </span>prod<span class="t-w"> </span>--fields<span class="t-w"> </span>name</code></pre></div>
+<p><code>db add</code> asks for the connection string (leave the password out) and then for the password, without showing it. Give
+it the read-only login. <code>doctor</code> warns when a production entry's login can write. The <code>get</code> checks that reads work;
+every response against production warns that it is production.</p>
+<p>With the role <code>prod</code>, the database is only ever read: <code>serve</code>, every write and every dry run against it are refused
+(exit 3, <code>details.reason: &quot;prodDatabase&quot;</code>), and it can't become the development database. A role belongs to the server
+and database, so it holds in every project, and lowering it needs you at a terminal typing the database's name. The
+full rules are in <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#environments">Environments</a>.</p>
+<h3 id="2-pull-from-production-before-you-change-anything">2. Pull from production before you change anything</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-2">Copy</button></div><pre><code id="code-2">opticli<span class="t-w"> </span>serve
+opticli<span class="t-w"> </span>sync<span class="t-w"> </span>pull<span class="t-w"> </span>--from<span class="t-w"> </span>prod<span class="t-w"> </span>--all<span class="t-w"> </span>--dry-run
+opticli<span class="t-w"> </span>sync<span class="t-w"> </span>pull<span class="t-w"> </span>--from<span class="t-w"> </span>prod<span class="t-w"> </span>--all</code></pre></div>
+<p>The pull brings production's changes into your local database and records what production had. A push uses that
+record to tell your changes from production's: content production changed since the last pull, or that was never
+pulled from it, is left out. So pull first, and again before each push if editors are busy.</p>
+<p>The first pull from a source takes a baseline and writes production's content over published local changes, so pull
+before you start changing things, not after. <a href="../../developers/pull-from-staging/">Pull content from staging into your local database</a>
+covers pulling in detail; production works the same way.</p>
+<h3 id="3-make-the-changes-locally">3. Make the changes locally</h3>
+<p>Make the changes in your local database: the agent with opticli's write commands, or you in the local edit UI. Check
+them on the local site.</p>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre><code id="code-3">Add a &quot;Spring campaign&quot; article page under /en/about-us/, with a teaser block in its main content area, and publish
+it locally. Don&#x27;t touch production yet.</code></pre></div>
+<p>Publish what should be live. A push writes the published version: a newer local draft is left out and listed in
+<code>drafts</code>, and content you never published goes to production as a draft.</p>
+<h3 id="4-let-the-agent-seal-a-push">4. Let the agent seal a push</h3>
+<p>When you are happy with the local result, ask the agent to prepare it:</p>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-4">Copy</button></div><pre><code id="code-4">Prepare the spring campaign for production with opticli sync push, and give me the command to run.</code></pre></div>
+<p>It runs <code>sync push</code> with the content to push: one or more refs, each with everything below it, or <code>--site &lt;name&gt;</code> or
+<code>--all</code>:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-5">Copy</button></div><pre><code id="code-5">opticli<span class="t-w"> </span>sync<span class="t-w"> </span>push<span class="t-w"> </span>--to<span class="t-w"> </span>prod<span class="t-w"> </span>/en/about-us/spring-campaign/</code></pre></div>
+<p>The push compares your local content with production by GUID and builds a plan of what differs: content production
+lacks is created (or restored from its recycle bin), content that differs is updated, content you moved is moved. Then
+it checks the plan against your local site and seals it. It writes nothing to production:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-6"><span class="t-p">{</span><span class="t-nt">&quot;push&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;folder&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/home/you/alloy/push-AlloyProd-20261211-101500&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;steps&quot;</span><span class="t-p">:</span><span class="t-mi">4</span><span class="t-p">,</span><span class="t-nt">&quot;created&quot;</span><span class="t-p">:[</span><span class="t-err">...</span><span class="t-p">],</span><span class="t-nt">&quot;updated&quot;</span><span class="t-p">:[</span><span class="t-err">...</span><span class="t-p">],</span>
+<span class="t-w"> </span><span class="t-nt">&quot;moved&quot;</span><span class="t-p">:[],</span><span class="t-nt">&quot;restored&quot;</span><span class="t-p">:[],</span><span class="t-nt">&quot;unchanged&quot;</span><span class="t-p">:</span><span class="t-mi">38</span><span class="t-p">,</span><span class="t-nt">&quot;conflicts&quot;</span><span class="t-p">:[],</span><span class="t-nt">&quot;skipped&quot;</span><span class="t-p">:[],</span><span class="t-nt">&quot;media&quot;</span><span class="t-p">:[</span><span class="t-err">...</span><span class="t-p">],</span><span class="t-nt">&quot;dropped&quot;</span><span class="t-p">:[],</span><span class="t-nt">&quot;drafts&quot;</span><span class="t-p">:[]},</span>
+<span class="t-w"> </span><span class="t-nt">&quot;seal&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;seal&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;7f3a9c1e0b7d4e55&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;summary&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;steps&quot;</span><span class="t-p">:</span><span class="t-mi">4</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;expiring&quot;</span><span class="t-p">:</span><span class="t-mi">0</span><span class="t-p">},</span><span class="t-nt">&quot;leftovers&quot;</span><span class="t-p">:[],</span><span class="t-nt">&quot;notChecked&quot;</span><span class="t-p">:[</span><span class="t-err">...</span><span class="t-p">],</span><span class="t-err">...</span><span class="t-p">},</span>
+<span class="t-w"> </span><span class="t-nt">&quot;userCommand&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;opticli apply /home/you/alloy/push-AlloyProd-20261211-101500/plan.json --db prod --seal 7f3a9c1e0b7d4e55&quot;</span><span class="t-p">}</span></code></pre></div>
+<p>Before you go on, read what was left out:</p>
+<ul>
+<li><code>conflicts</code>: production changed it since your last pull, or it was never pulled. Pull, then push again.</li>
+<li><code>skipped</code>, with reasons: among them content with someone's unpublished changes in production (publish or discard
+them there first), and content whose parent production doesn't have.</li>
+<li><code>media</code>: media is left out unless production already has it as it is. <code>--media</code> pushes it, with its files from the
+local site's blob folder, and the run then asks for production's blob storage. Or upload it in production's edit UI.</li>
+<li><code>dropped</code>: values that refer to something production doesn't have.</li>
+<li><code>seal.summary.expiring</code>: steps that set an expiry (<code>StopPublish</code>) that has passed. Published, that content goes
+offline.</li>
+</ul>
+<p>The plan folder (<code>--out</code>, default <code>push-&lt;database&gt;-&lt;time&gt;</code>) must stay where it is until you have run the command.
+<code>--languages en,sv</code> limits the push to those language branches.</p>
+<h3 id="5-or-seal-a-plan-of-your-own">5. Or seal a plan of your own</h3>
+<p>For a hand-written plan, or one <code>opticli export</code> wrote, the agent seals it with <code>apply</code>:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-7">Copy</button></div><pre><code id="code-7">opticli<span class="t-w"> </span>apply<span class="t-w"> </span>spring.plan.json<span class="t-w"> </span>--dry-run<span class="t-w"> </span>--seal-for<span class="t-w"> </span>prod<span class="t-w"> </span>--update-existing</code></pre></div>
+<p>A sealed plan names content by GUID (or the <code>$id</code> of what it creates), never by id or URL, which name other content in
+production, and gives what it creates a fixed GUID, here through <code>guidNamespace</code>. <code>opticli get &lt;ref&gt;</code> shows an item's
+<code>guid</code>:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-8"><span class="t-p">{</span>
+<span class="t-w">  </span><span class="t-nt">&quot;guidNamespace&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;3c9e4f12-7a5b-4d08-9b6e-1f2a3c4d5e6f&quot;</span><span class="t-p">,</span>
+<span class="t-w">  </span><span class="t-nt">&quot;operations&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">[</span>
+<span class="t-w">    </span><span class="t-p">{</span><span class="t-nt">&quot;op&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;create&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;spring&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;parent&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;a1b2c3d4-0000-4000-8000-000000000001&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;ArticlePage&quot;</span><span class="t-p">,</span>
+<span class="t-w">     </span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Spring campaign&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;properties&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;TeaserText&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Alloy Plan, Track and Meet get a spring update.&quot;</span><span class="t-p">},</span>
+<span class="t-w">     </span><span class="t-nt">&quot;publish&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-kc">true</span><span class="t-p">},</span>
+<span class="t-w">    </span><span class="t-p">{</span><span class="t-nt">&quot;op&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;set&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;a1b2c3d4-0000-4000-8000-000000000002&quot;</span><span class="t-p">,</span>
+<span class="t-w">     </span><span class="t-nt">&quot;properties&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;TeaserText&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;New this spring: plan in half the time.&quot;</span><span class="t-p">},</span><span class="t-w"> </span><span class="t-nt">&quot;publish&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-kc">true</span><span class="t-p">}</span>
+<span class="t-w">  </span><span class="t-p">]</span>
+<span class="t-p">}</span></code></pre></div>
+<p>Unlike <code>sync push</code>, such a plan isn't compared with your last pull: with <code>--update-existing</code> it writes its values over
+what production has now. The output and <code>data.userCommand</code> are the same as a push's <code>seal</code>.</p>
+<h3 id="6-review-before-you-run">6. Review before you run</h3>
+<p>The command shows counts, not values. Before you run it, read the plan (<code>plan.json</code> and the files beside it) and
+review what the agent changed in the code: the run starts your build against production with the write login, so its
+startup code, event handlers and configuration run there too (<code>notChecked</code> lists what the seal can't vouch for).
+Don't change code or rebuild between the seal and the run: the run refuses a changed build.</p>
+<h3 id="7-run-it-in-your-own-terminal">7. Run it in your own terminal</h3>
+<p>Copy <code>userCommand</code> and run it yourself:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-9">Copy</button></div><pre><code id="code-9">opticli<span class="t-w"> </span>apply<span class="t-w"> </span>/home/you/alloy/push-AlloyProd-20261211-101500/plan.json<span class="t-w"> </span>--db<span class="t-w"> </span>prod<span class="t-w"> </span>--seal<span class="t-w"> </span>7f3a9c1e0b7d4e55</code></pre></div>
+<p>It checks the seal (the same plan bytes, the same build, this project, this database, under 24 hours old, not used),
+shows what the plan does and asks for the database's name. Then it reads production again with the saved login and
+asks for the write login:</p>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-10">Sealed apply 7f3a9c1e0b7d4e55 to &#x27;prod&#x27;, a PRODUCTION database (role prod): &#x27;AlloyProd&#x27; on &#x27;sql.alloy.example.com&#x27;
+  plan:    /home/you/alloy/push-AlloyProd-20261211-101500/plan.json (0 file(s)), unchanged since the seal
+  ...
+  never:   deletes, unpublish steps, access rights, Commerce data
+
+Type the database&#x27;s name, &#x27;AlloyProd&#x27;, to write this plan to it (Enter cancels): AlloyProd
+The content model of &#x27;prod&#x27; and the content the plan touches are as sealed.
+The login to write with (used for this run only, never saved; the saved login only reads):
+  User: alloy_writer
+  Password (not shown):
+...
+Applied sealed plan 7f3a9c1e0b7d4e55 to &#x27;prod&#x27; (&#x27;AlloyProd&#x27; on &#x27;sql.alloy.example.com&#x27;): 4 step(s), 4 saved, 0 unchanged.
+Restart needed: the servers of &#x27;prod&#x27; weren&#x27;t told (see the warning).</code></pre></div>
+<p>When the build has the CMS's Azure providers, the run also asks for production's event bus (a Service Bus connection
+string, and the topic; Enter for none) and, when the plan uploads, for production's blob storage (a connection string
+and the container; Enter cancels with the seal unused). Like the write login, they are typed at the run only and never
+saved.</p>
+<p>The run then starts your site against production for this run only, on <code>127.0.0.1</code>, serving only opticli's agent,
+checks the plan against production once more and applies it. Typing the wrong name, or a write login the server
+refuses, stops the run before anything is written, with the seal still unused. The run refuses without a terminal
+(<code>details.reason: &quot;sealNeedsTerminal&quot;</code>), so an agent can't run it for you.</p>
+<h3 id="8-after-the-run">8. After the run</h3>
+<ul>
+<li><strong>Restart production's site</strong> when the result says <code>restartNeeded</code> (every instance; on DXP the environment's web
+app). Without the event bus, production's servers keep showing what they had cached: changed and moved content stays
+as it was, and new content is missing from menus and listings.</li>
+<li><strong>Check the media</strong>: with <code>--media</code>, the result lists every uploaded file as found in production's blob storage
+(<code>media</code>).</li>
+<li><strong>Pull again</strong> before the next push. The run doesn't update the pull's record, so content it wrote looks changed in
+production until you pull; the pull finds it the same on both sides.</li>
+</ul>
+<h2 id="what-a-sealed-plan-does-and-doesn-t">What a sealed plan does, and doesn't</h2>
+<table>
+<thead>
+<tr>
+<th>Does</th>
+<th>Doesn't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create, change, move, translate, publish and restore content, by GUID</td>
+<td>Delete, unpublish, discard, change access rights</td>
+</tr>
+<tr>
+<td>Upload media, with production's blob storage given at the run</td>
+<td>Change Commerce data (prices, stock, markets, warehouses, catalog relations)</td>
+</tr>
+<tr>
+<td>Publish where you published locally</td>
+<td>Publish someone else's unpublished changes, or include their drafts of blocks</td>
+</tr>
+<tr>
+<td>Accept content types and properties only production's database has (<code>leftovers</code>), without writing them</td>
+<td>Use CMS projects, site definitions or languages, or remove a language branch</td>
+</tr>
+</tbody>
+</table>
+<p>Do the rest in production's edit UI, or in Commerce's own UI. Sealing refuses a plan with any of it (<code>refused</code>, exit 3,
+<code>details.reason: &quot;sealedPlan&quot;</code>, every problem listed in <code>details.problems</code>), and the run's site refuses it again,
+whatever it is sent. The full rules, the event bus and the blob storage are in
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#writing-to-production">Writing to production</a>.</p>
+<h2 id="content-model-differences">Content model differences</h2>
+<p>Sealing compares production's content types and properties with your build's, both ways, and your local site's code
+with its own database. Any difference is a <code>conflict</code> (exit 5, <code>details.reason: &quot;modelDiffers&quot;</code>, listed in
+<code>details.differences</code> or <code>details.drift</code>): deploy this build to production first, or check out what production runs,
+<code>opticli serve --build</code>, and seal again.</p>
+<p>One kind is accepted: types and properties only production's database has, left by code that was removed or by newer
+code in production. The seal records them by name in <code>leftovers</code>, the run shows them before you type anything, and the
+plan may not write them. If the run's site finds any other difference, it stops before writing (<code>driftNotSealed</code>).</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>refused</code> (exit 3), <code>prodDatabase</code></td>
+<td>A write, dry run or <code>serve</code> named production. Writes go through a seal: <code>sync push --to prod</code> or <code>apply --dry-run --seal-for prod</code>.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3), <code>sealValidation</code></td>
+<td>The development database isn't <code>local</code>. Seal from your local copy of production; <code>opticli db list</code> shows the roles.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3), <code>sealTarget</code></td>
+<td><code>--to</code>, <code>--seal-for</code> or the run's <code>--db</code> names a database that isn't <code>prod</code>, or another one than the seal's. Use the name the seal was made for.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3), <code>sealedPlan</code></td>
+<td>The plan has a step a sealed apply doesn't run, a ref by id or URL, or a create without a fixed GUID. Fix the plan; do the rest in production's edit UI.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5), <code>modelDiffers</code></td>
+<td>Your build and production differ. See <a href="#content-model-differences">Content model differences</a>.</td>
+</tr>
+<tr>
+<td>A refusal that names <code>opticli ide on</code></td>
+<td>The build is from IDE mode. <code>opticli ide off</code>, rebuild, seal again.</td>
+</tr>
+<tr>
+<td>Items in <code>conflicts</code></td>
+<td>Production changed them since your last pull. Pull, then push again. If the pull lists them as conflicts too, both sides changed: <code>--overwrite-local</code> takes production's version, then make your change again on top.</td>
+</tr>
+<tr>
+<td>Items in <code>skipped</code> with &quot;unpublished changes&quot;</td>
+<td>Someone has a draft in production. Have it published or discarded there, then push again.</td>
+</tr>
+<tr>
+<td><code>usage</code> (exit 1), &quot;Not confirmed&quot;</td>
+<td>The database's name wasn't typed as shown. Nothing was written; run the command again.</td>
+</tr>
+<tr>
+<td><code>login_failed</code> (exit 4) at the run</td>
+<td>The write login was refused. Nothing was written and the seal is unused; run it again with the right login.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5), <code>sealExpired</code>, <code>planChanged</code>, <code>buildChanged</code></td>
+<td>The seal is older than 24 hours, or the plan or the build changed since. Have the agent seal again.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5), <code>productionChanged</code></td>
+<td>Production changed since the seal (<code>details.changes</code>). Pull, then push again.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5), <code>driftNotSealed</code></td>
+<td>The run's site found a model difference the seal didn't accept: production or the build changed since (a deploy, admin mode). Nothing was written, but the seal is used: seal again.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3), <code>eventBus</code> or <code>blobStorage</code></td>
+<td>The event bus topic or the blob container you typed wasn't found or couldn't be checked, and nothing was written. Check the connection string and the name (or press Enter for no event bus), and run again; if the message doesn't say the seal is still unused, seal again.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5), <code>blobMissing</code></td>
+<td>The run saved, but uploaded files aren't confirmed in production's blob storage. Check them in production's edit UI and upload them again there where they are missing.</td>
+</tr>
+<tr>
+<td><code>refused</code> (exit 3), <code>sealUsed</code></td>
+<td>A seal runs once. If its run didn't finish, pull and have the agent seal again.</td>
+</tr>
+<tr>
+<td>The run stopped part way</td>
+<td>The error lists what was saved. Its undo hints are for a development database, which production refuses: undo in production's edit UI, or pull and push again. Check <code>restartNeeded</code> in the error's details.</td>
+</tr>
+<tr>
+<td>Changes don't show on the live site</td>
+<td>The run had no event bus: restart production's site, every instance.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../developers/pull-from-staging/">Pull content from staging into your local database</a></li>
+<li><a href="../../developers/restored-production-database/">Work on a restored production database</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#writing-to-production">Writing to production</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#environments">Environments</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#pulling-content-from-another-environment">Pulling content from another environment</a></li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/safety.md#safety-model">Safety model</a></li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/get-started/"><b>Get started with opticli on your site</b><span>Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/review-who-may-edit-what/"><b>Review who may edit what</b><span>See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/build-a-visual-builder-page/"><b>Build a Visual Builder page on CMS 13</b><span>Read an existing Visual Builder experience, make a new one (from scratch or from a blueprint), fill its sections and elements, check the draft and publish it when someone asks.</span></a></li><li><a href="../../developers/bring-back-deleted-content/"><b>Find out what was deleted and bring it back</b><span>Find a deleted page or block in the recycle bin with who deleted it, when and where it was, see what still points at it, and restore it to where it was.</span></a></li><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/tidy-content-types/"><b>Tidy up what editors are offered</b><span>Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</span></a></li><li><a href="../../developers/find-and-fix-broken-links/"><b>Find and fix broken links</b><span>List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.</span></a></li><li><a href="../../developers/check-scheduled-jobs/"><b>Check and run scheduled jobs</b><span>See whether a scheduled job ran and how it ended, read its log, and run, stop or reschedule it on your local site without setting off every other job.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

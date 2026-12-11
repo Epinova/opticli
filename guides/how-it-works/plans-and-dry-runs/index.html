@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plans and dry runs · opticli guides</title>
+<meta name="description" content="Why every change can be checked before it happens, and why a batch of changes is a plan file.">
+<meta property="og:title" content="Plans and dry runs · opticli guides">
+<meta property="og:description" content="Why every change can be checked before it happens, and why a batch of changes is a plan file.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/how-it-works/plans-and-dry-runs/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#how-it-works">How it works</a></p>
+  <div class="guide-head">
+    <h1>Plans and dry runs</h1>
+    <p class="lead">Why every change can be checked before it happens, and why a batch of changes is a plan file.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/how-it-works/plans-and-dry-runs.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#dry-runs">Dry runs</a></li><li><a href="#plans">Plans</a></li><li><a href="#seals-a-plan-for-production">Seals: a plan for production</a></li><li><a href="#the-mcp-module-works-the-same-way">The MCP module works the same way</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>A coding agent that changes content needs two things a person in the edit UI gets for free: a way to see what will
+happen before it happens, and a way to do a batch of changes as one piece of work that can be read, checked and run
+again. In opticli those are the dry run and the plan.</p>
+<h2 id="dry-runs">Dry runs</h2>
+<p>Every write command takes <code>--dry-run</code>. A dry run goes all the way through the site, as the write would: the CMS loads
+the content, applies the change in memory, validates it, checks where it may go and which types are allowed there,
+and then doesn't save. What comes back is the content before and after.</p>
+<p>So a dry run catches almost everything a real write would: a value the property can't take, a block type the
+ContentArea doesn't allow, a parent that doesn't allow the type, a newer version someone saved meanwhile. What it
+can't catch is what the site's own code does when content is saved, since that runs only on a real save. That is why
+a real write reports <code>siteChanges</code>: what the site's event handlers did besides the write itself.</p>
+<p>The habit opticli teaches agents is simple: dry-run first, then write, then read the result back.</p>
+<h2 id="plans">Plans</h2>
+<p>A <strong>plan</strong> is a JSON file of steps (<code>create</code>, <code>set</code>, <code>area</code>, <code>translate</code>, <code>publish</code>, <code>upload</code>, and more) that
+<code>opticli apply</code> runs in order. It is how opticli does anything bigger than one change:</p>
+<ul>
+<li><strong>Steps refer to each other.</strong> A step can name what an earlier step created as <code>$id</code>: create a page, create a block
+in its folder, add the block to the page's ContentArea. Nothing needs the database ids in advance.</li>
+<li><strong>The whole plan is checked first.</strong> <code>apply --dry-run</code> checks every step against the site before anything is saved.</li>
+<li><strong>It is a file.</strong> A plan can be read by a person, reviewed in a pull request, kept in the repository next to the
+site, and run again on another database.</li>
+</ul>
+<h3 id="same-guids-everywhere-safe-to-run-again">Same GUIDs everywhere, safe to run again</h3>
+<p>A plan with a <code>guidNamespace</code> gives what it creates the same GUIDs in every database. With <code>--update-existing</code>,
+running it again updates what is already there instead of making copies, and steps that are already done change
+nothing. That makes a plan a description of the content you want, not a script of what to do once. It is what makes
+plans useful for:</p>
+<ul>
+<li>seeding test content that every run of a test suite puts back the same way;</li>
+<li>building a test database from nothing, languages and sites included;</li>
+<li>bringing content from one database into another: <code>export</code> writes a plan, <code>apply --update-existing</code> reads it.</li>
+</ul>
+<h3 id="one-draft-per-content-as-an-editor-would">One draft per content, as an editor would</h3>
+<p>A plan saves one draft per content item and language, as the edit UI does: a second change to the same page saves into
+the draft the first one made. Discarding that draft undoes all of the plan's changes to it at once.</p>
+<h3 id="when-a-plan-stops-halfway">When a plan stops halfway</h3>
+<p>A plan isn't a database transaction: each step is a save through the CMS. When a step fails, or you press Ctrl+C, the
+plan stops there. The result says what was saved, with an undo hint for each step, and marks itself <code>partial</code>, so you
+can see what to put back or run the rest again.</p>
+<h2 id="seals-a-plan-for-production">Seals: a plan for production</h2>
+<p>The same plan format carries content to production. There, opticli adds a <strong>seal</strong>: a record of the plan, the build
+and production's state when the plan was checked. Only a person runs a sealed plan, in their own terminal, and it runs
+only if nothing it was checked against has changed. See
+<a href="../../how-it-works/databases-and-roles/#how-content-moves-between-environments">Databases, environments and roles</a>.</p>
+<h2 id="the-mcp-module-works-the-same-way">The MCP module works the same way</h2>
+<p>An editor's assistant works with dry runs too: the module's write tools take <code>dryRun</code>, and the assistant is told to
+check a change and show it to the editor before saving it. A site's own write tools return a plan, which the module checks with a dry run and
+runs only with a token from that dry run. See <a href="../../how-it-works/the-mcp-module/">How the MCP module works</a>.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../developers/hand-changes-to-editors-as-a-project/">Hand a batch of changes to editors as a project</a>: a plan
+whose drafts go into a CMS project.</li>
+<li><a href="../../tests/playwright-seed-content/">Seed CMS content for Playwright tests</a> and
+<a href="../../tests/build-a-test-database/">Build a test database from scratch</a>: plans run again and again.</li>
+<li>Reference: <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#writing-needs-opticli-serve">Commands: Writing</a>
+and <a href="https://github.com/Epinova/opticli/blob/main/skill/reference.md#plans-apply">the plan format</a>.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More on how it works</h2><ol class="guide-list"><li><a href="../../how-it-works/reads-and-writes/"><b>Reads, writes and the site agent</b><span>Why opticli reads the database directly but writes through your running site, and what that means for you.</span></a></li><li><a href="../../how-it-works/databases-and-roles/"><b>Databases, environments and roles</b><span>Which database opticli works on, how it tells production from the rest, and how content moves between them.</span></a></li><li><a href="../../how-it-works/shared-databases-and-drift/"><b>Shared databases and drift</b><span>Why writes stop when your build and a shared database disagree, and what the differences tell you.</span></a></li><li><a href="../../how-it-works/drafts-and-publishing/"><b>Drafts, publishing and other people&#x27;s changes</b><span>Why changes are drafts by default, and why a publish stops when it would take a colleague&#x27;s work live.</span></a></li><li><a href="../../how-it-works/the-mcp-module/"><b>How the MCP module works</b><span>Why an editor&#x27;s assistant works inside the site as that editor, and what the module checks that the CMS leaves to the edit UI.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

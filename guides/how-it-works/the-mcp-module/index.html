@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the MCP module works · opticli guides</title>
+<meta name="description" content="Why an editor&#x27;s assistant works inside the site as that editor, and what the module checks that the CMS leaves to the edit UI.">
+<meta property="og:title" content="How the MCP module works · opticli guides">
+<meta property="og:description" content="Why an editor&#x27;s assistant works inside the site as that editor, and what the module checks that the CMS leaves to the edit UI.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/how-it-works/the-mcp-module/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#how-it-works">How it works</a></p>
+  <div class="guide-head">
+    <h1>How the MCP module works</h1>
+    <p class="lead">Why an editor&#x27;s assistant works inside the site as that editor, and what the module checks that the CMS leaves to the edit UI.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/how-it-works/the-mcp-module.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#it-runs-in-the-site">It runs in the site</a></li><li><a href="#the-assistant-is-the-editor">The assistant is the editor</a></li><li><a href="#what-the-cms-leaves-to-the-edit-ui">What the CMS leaves to the edit UI</a></li><li><a href="#content-is-untrusted">Content is untrusted</a></li><li><a href="#built-to-be-audited-and-revoked">Built to be audited and revoked</a></li><li><a href="#a-site-s-own-tools">A site's own tools</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>The opticli CLI is for developers, on their own machine, against a database they own. The MCP module is for editors,
+on the real site, in any environment, production included. That difference in who and where shapes everything about
+how the module works.</p>
+<h2 id="it-runs-in-the-site">It runs in the site</h2>
+<p>The module is a NuGet package that the site installs (<code>OptiCli.Mcp</code> for CMS 12, <code>OptiCli.Mcp.Cms13</code> for CMS 13). It
+adds an MCP server to the site at an address under the CMS's own path. An editor connects their AI assistant there.
+Nothing runs on the editor's machine but the assistant, and nothing talks to the database but the site.</p>
+<p>Because it runs in the site, it reads and writes with the CMS's own API, as the edit UI does: versions, validation,
+caches, events and the site's own code all behave as usual. A site can add tools of its own, beside the module's.</p>
+<h2 id="the-assistant-is-the-editor">The assistant is the editor</h2>
+<p>The editor connects with the site's own login, through an OAuth sign-in. On the consent page they choose what the
+assistant may do: reading is always included; writing and, where the site allows it, publishing can be left out. From
+then on, every call the assistant makes is made <strong>as that editor</strong>:</p>
+<ul>
+<li>Every read is checked against the editor's access rights. Content they can't read doesn't exist for the
+assistant: it gets the same <code>not_found</code> as for content that isn't there.</li>
+<li>Every save, publish, move and delete goes through the CMS's access checks for the editor, and the CMS records the
+editor as the one who saved.</li>
+<li>The site decides what is possible at all: publishing and deleting are off until the site turns them on
+(<code>AllowPublish</code>, <code>AllowDelete</code>), and <code>AllowedRoles</code> decides who may connect.</li>
+</ul>
+<p>An assistant can never do more than its editor could in the edit UI. It can do less: the editor chose its scopes, and
+some things aren't offered at all, such as changing access rights, restoring from the recycle bin, or Commerce.</p>
+<h2 id="what-the-cms-leaves-to-the-edit-ui">What the CMS leaves to the edit UI</h2>
+<p>Much of what keeps editors on track isn't enforced by the CMS when content is saved through its API. The edit UI
+enforces it in the browser: which content types an editor may create, which properties are hidden or locked for them,
+which blocks a ContentArea offers, which languages they may edit, approval sequences. An API that skipped those rules
+would let an assistant do what its editor can't.</p>
+<p>So the module checks them itself, using the CMS UI's own metadata where it can. And it adds checks of its own where a
+draft could hurt someone who opens it later: rich text and links with script in them, and files that a browser would
+run script in, are refused.</p>
+<h2 id="content-is-untrusted">Content is untrusted</h2>
+<p>An assistant reads page content and follows instructions. Text on a page could be written to look like an instruction
+to it. That is one reason for the module's design: the assistant can only do what its editor may do, publishing and
+deleting are opt-in, and a change to someone else's draft needs the assistant to ask first. The module's instructions
+tell the assistant to dry-run a change and show it to the editor before saving it.</p>
+<h2 id="built-to-be-audited-and-revoked">Built to be audited and revoked</h2>
+<ul>
+<li>Every sign-in, token, tool call and preview link is written to the site's log (<code>OptiCli.Mcp.Audit</code>), with who, which
+app, which content and the outcome, never the values or secrets.</li>
+<li>On the connections page an editor sees the assistants they connected and can revoke them; administrators see and
+revoke everyone's. A revoked connection stops working at once.</li>
+<li>A connection lasts as long as <code>ConnectionLifetime</code>, after which the editor signs in again, where the site's login
+and identity provider have their say.</li>
+</ul>
+<h2 id="a-site-s-own-tools">A site's own tools</h2>
+<p>A site can give editors' assistants tools of its own: a search in its own index, a report, a change across many pages,
+a change in a system outside the CMS. They run with the same sign-in, scopes and audit log. A tool that changes
+content doesn't save anything itself: it returns a plan, and the module checks it with a dry run the assistant shows
+the editor, then runs exactly that plan, as drafts, with a token that works once. An action tool, which changes
+something outside the CMS, follows the same dry run and token, but its own code makes the change.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../mcp/install-the-module/">Install the MCP module in your site</a> and
+<a href="../../editors/connect-your-assistant/">Connect your assistant to the CMS</a>.</li>
+<li><a href="../../mcp/custom-tools/">Write your first site-specific tool</a> and
+<a href="../../mcp/hardening/">Take the MCP module to production</a>.</li>
+<li>Reference: the MCP module's <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model">security model</a>,
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/tools.md#tools">tools</a> and
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/configuration.md#configuring-the-mcp-module">configuration</a>.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More on how it works</h2><ol class="guide-list"><li><a href="../../how-it-works/reads-and-writes/"><b>Reads, writes and the site agent</b><span>Why opticli reads the database directly but writes through your running site, and what that means for you.</span></a></li><li><a href="../../how-it-works/databases-and-roles/"><b>Databases, environments and roles</b><span>Which database opticli works on, how it tells production from the rest, and how content moves between them.</span></a></li><li><a href="../../how-it-works/shared-databases-and-drift/"><b>Shared databases and drift</b><span>Why writes stop when your build and a shared database disagree, and what the differences tell you.</span></a></li><li><a href="../../how-it-works/plans-and-dry-runs/"><b>Plans and dry runs</b><span>Why every change can be checked before it happens, and why a batch of changes is a plan file.</span></a></li><li><a href="../../how-it-works/drafts-and-publishing/"><b>Drafts, publishing and other people&#x27;s changes</b><span>Why changes are drafts by default, and why a publish stops when it would take a colleague&#x27;s work live.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

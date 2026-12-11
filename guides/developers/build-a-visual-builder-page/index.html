@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Visual Builder page on CMS 13 · opticli guides</title>
+<meta name="description" content="Read an existing Visual Builder experience, make a new one (from scratch or from a blueprint), fill its sections and elements, check the draft and publish it when someone asks.">
+<meta property="og:title" content="Build a Visual Builder page on CMS 13 · opticli guides">
+<meta property="og:description" content="Read an existing Visual Builder experience, make a new one (from scratch or from a blueprint), fill its sections and elements, check the draft and publish it when someone asks.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/build-a-visual-builder-page/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Build a Visual Builder page on CMS 13</h1>
+    <p class="lead">Read an existing Visual Builder experience, make a new one (from scratch or from a blueprint), fill its sections and elements, check the draft and publish it when someone asks.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/build-a-visual-builder-page.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#build-it-in-one-plan">Build it in one plan</a></li><li><a href="#change-many-nodes-at-once">Change many nodes at once</a></li><li><a href="#content-variations">Content variations</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>On CMS 13, a Visual Builder page is an experience: a page made of sections, where a section holds rows, a row
+columns, and a column elements. Most sections and elements are inline blocks stored in the experience itself, so you
+can't find them in the asset pane or address them by id. opticli reads the whole structure from the database, gives
+every node its key, and writes through the CMS's own composition API. By the end of this guide you have read an
+existing experience, made a new one, added sections and elements with their values and styles, checked the draft and
+published it, with your coding agent or on your own.</p>
+<p>The examples use an Alloy site on CMS 13 with Visual Builder types named <code>LandingExperience</code>, <code>TwoColumnSection</code> and
+<code>TextElement</code>. Your site's types have their own names: step 1 shows how to find them.</p>
+<blockquote>
+<p><strong>Note:</strong> This is for developers with the CLI. Editors' assistants (the MCP module) can read a composition but not
+change it yet.</p>
+</blockquote>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>A CMS 13 site whose code has Visual Builder types: an experience type, and section and element types (blocks with
+the SectionEnabled or ElementEnabled composition behaviour).</li>
+<li>opticli 0.15.0 or newer, run from inside the site's repository. Reads need nothing running.</li>
+<li>For the writes (step 3 on): the site running through opticli, <code>opticli serve</code> (or your IDE with
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/serve.md#running-the-site-from-your-ide-ide-mode">IDE mode</a>).
+<code>opticli serve --stop</code> stops it when you are done.</li>
+<li>For the agent part: <code>opticli skill install</code>. The skill teaches the agent to read a composition before changing it,
+to dry-run first, and to publish nothing unless you ask.</li>
+</ul>
+<h2 id="steps">Steps</h2>
+<h3 id="1-see-which-types-and-styles-the-site-has">1. See which types and styles the site has</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">opticli<span class="t-w"> </span>types<span class="t-w"> </span>--kind<span class="t-w"> </span>experience
+opticli<span class="t-w"> </span>types<span class="t-w"> </span>--kind<span class="t-w"> </span>section
+opticli<span class="t-w"> </span>types<span class="t-w"> </span>--kind<span class="t-w"> </span>element</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-2"><span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;TextElement&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;kind&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;element&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;instances&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">,</span><span class="t-nt">&quot;displayName&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Text element&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;inlineUses&quot;</span><span class="t-p">:</span><span class="t-mi">6</span><span class="t-p">,</span>
+<span class="t-w"> </span><span class="t-nt">&quot;compositionBehaviors&quot;</span><span class="t-p">:[</span><span class="t-s2">&quot;ElementEnabled&quot;</span><span class="t-p">]}</span></code></pre></div>
+<p>For a section or element type, <code>instances</code> counts its shared blocks and <code>inlineUses</code> its inline ones in
+experiences. An experience or section type with blueprints has <code>blueprints</code>, how many. <code>opticli type TextElement</code>
+shows its properties, the C# class and its <code>displayTemplates</code>.</p>
+<p>The styles a node can have are display templates, each with its own settings:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-3">Copy</button></div><pre><code id="code-3">opticli<span class="t-w"> </span>display-templates<span class="t-w"> </span>--type<span class="t-w"> </span>TextElement</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-4"><span class="t-p">[{</span><span class="t-nt">&quot;key&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;textLook&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Text look&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;nodeType&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;component&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;isDefault&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span>
+<span class="t-w">  </span><span class="t-nt">&quot;settings&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;key&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;color&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Color&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;editor&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;select&quot;</span><span class="t-p">,</span>
+<span class="t-w">               </span><span class="t-nt">&quot;choices&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;key&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;plain&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Plain&quot;</span><span class="t-p">},{</span><span class="t-nt">&quot;key&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;accent&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Accent&quot;</span><span class="t-p">}]}]}]</span></code></pre></div>
+<p>You give a template by its <code>key</code> and a setting as <code>key=choice</code>, such as <code>--template textLook --setting color=accent</code>.
+Without <code>--type</code>, <code>display-templates</code> lists them all, also those for sections (<code>nodeType: section</code>) and rows.</p>
+<h3 id="2-read-an-existing-experience">2. Read an existing experience</h3>
+<p>Find the experiences, then read one:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-5">Copy</button></div><pre><code id="code-5">opticli<span class="t-w"> </span>find<span class="t-w"> </span>--type<span class="t-w"> </span>LandingExperience
+opticli<span class="t-w"> </span>get<span class="t-w"> </span><span class="t-m">104</span><span class="t-w"> </span>--text</code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-6">ref:            104
+type:           LandingExperience
+name:           Alloy Meet launch
+kind:           experience
+version:        104_105
+...
+composition: outline, culture en
+  section &quot;Hero&quot; [TwoColumnSection, inline] key f40e71ea-fdbd-4214-b2ea-3fe834b04376  template wide {background=dark}
+    row &quot;Hero row&quot; key d9e83d41-4733-48f1-b484-162150e50347
+      column &quot;Hero column&quot; key 45e77282-d581-4816-9d14-a7d2a2cd49e6
+        element &quot;Intro&quot; [TextElement, inline] key 4cd69ec5-ebe0-4109-b638-451b98ea7bf3  template textLook {color=accent}
+            Body:    &lt;p&gt;Meet your team where they are.&lt;/p&gt;
+            Heading: Welcome
+  section &quot;Body&quot; [TwoColumnSection, inline] key f2a0fe69-3220-4f95-be86-479f151f721a
+    row &quot;Two columns&quot; key a2b57331-ca02-4391-872f-b5e750fb8927
+      column &quot;Left&quot; key d7b6c319-1587-4487-b707-d0b93722b5fb
+        ...
+      column &quot;Right&quot; key f2804643-da1b-4406-a1db-3b6dce1e197f
+        element &quot;Shared&quot; [TextElement, shared 103 &quot;Shared text&quot; published] key e814e78a-7509-4af3-9933-9a4f6482cecf</code></pre></div>
+<p><code>get</code> shows the composition instead of the two properties the CMS stores it in (<code>Layout</code> and <code>UnstructuredData</code>).
+<code>opticli get 104 --fields composition --json</code> gives the same as JSON, with whole values: each node has <code>key</code>, <code>name</code>, <code>type</code>,
+<code>displayTemplate</code> and <code>displaySettings</code>, an inline block has <code>inline: true</code> and its <code>properties</code>, and a shared block
+placed by reference has <code>content</code> with its <code>ref</code>. A shared block's values are its own: <code>opticli get 103</code> reads them.</p>
+<p>Two more fields can turn up:</p>
+<ul>
+<li><code>missing: true</code> (in the text, &quot;missing: its block isn't stored&quot;) is a node whose block isn't stored.</li>
+<li><code>unplaced</code> lists stored blocks that no node shows.</li>
+</ul>
+<p>The CMS ignores both. opticli shows them so nothing stored is hidden from you; they matter when you write the whole
+composition back (see <a href="#if-something-goes-wrong">If something goes wrong</a>).</p>
+<p>To find where text or a shared block is, <code>search</code> and <code>where-used</code> name the section and element:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-7">Copy</button></div><pre><code id="code-7">opticli<span class="t-w"> </span>search<span class="t-w"> </span><span class="t-s2">&quot;Meet your team&quot;</span><span class="t-w"> </span>--in<span class="t-w"> </span>strings
+opticli<span class="t-w"> </span>where-used<span class="t-w"> </span><span class="t-m">103</span></code></pre></div>
+<p>Each match or usage has <code>section</code> and <code>element</code> with their <code>key</code>, <code>name</code> and <code>type</code>. <code>where-used --type TextElement</code>
+adds a row with <code>inline: true</code> for the type's inline uses.</p>
+<p>With the skill installed, ask your agent the same way:</p>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-8">Copy</button></div><pre><code id="code-8">Show me the sections and elements of the Alloy Meet launch experience, with their display templates.
+Which experiences use the shared text block 103, and in which section?</code></pre></div>
+<h3 id="3-make-the-experience">3. Make the experience</h3>
+<p>There are three ways to start, all with <code>create</code>. Dry-run first; each saves a draft.</p>
+<p><strong>Empty</strong>, to fill with <code>composition</code> commands in step 4:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-9">Copy</button></div><pre><code id="code-9">opticli<span class="t-w"> </span>create<span class="t-w"> </span>/en/<span class="t-w"> </span>--type<span class="t-w"> </span>LandingExperience<span class="t-w"> </span>--name<span class="t-w"> </span><span class="t-s2">&quot;Spring campaign&quot;</span><span class="t-w"> </span>--dry-run
+opticli<span class="t-w"> </span>create<span class="t-w"> </span>/en/<span class="t-w"> </span>--type<span class="t-w"> </span>LandingExperience<span class="t-w"> </span>--name<span class="t-w"> </span><span class="t-s2">&quot;Spring campaign&quot;</span></code></pre></div>
+<p><strong>From a blueprint.</strong> Blueprints are templates the editors (or you) made in the CMS. Listings leave them out, so ask
+for them:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-10">Copy</button></div><pre><code id="code-10">opticli<span class="t-w"> </span>find<span class="t-w"> </span>--type<span class="t-w"> </span>LandingExperience<span class="t-w"> </span>--blueprints
+opticli<span class="t-w"> </span>create<span class="t-w"> </span>/en/<span class="t-w"> </span>--blueprint<span class="t-w"> </span><span class="t-s2">&quot;Landing blueprint&quot;</span><span class="t-w"> </span>--name<span class="t-w"> </span><span class="t-s2">&quot;Spring campaign&quot;</span><span class="t-w"> </span>--dry-run</code></pre></div>
+<p>The new page gets the blueprint's type, values and composition, in one language. <code>--blueprint</code> takes the blueprint's
+name, ref or GUID.</p>
+<p><strong>With a whole composition</strong>, in the shape <code>get --fields composition</code> shows, from a file:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-11"><span class="t-p">{</span><span class="t-nt">&quot;sections&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">[</span>
+<span class="t-w">  </span><span class="t-p">{</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;TwoColumnSection&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Hero&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;displayTemplate&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;wide&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;displaySettings&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;background&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;dark&quot;</span><span class="t-p">},</span>
+<span class="t-w">   </span><span class="t-nt">&quot;rows&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">[{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Hero row&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;columns&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">[</span>
+<span class="t-w">     </span><span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Hero left&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;elements&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">[</span>
+<span class="t-w">       </span><span class="t-p">{</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;TextElement&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Spring intro&quot;</span><span class="t-p">,</span>
+<span class="t-w">        </span><span class="t-nt">&quot;properties&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;Heading&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Spring is here&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;Body&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;&lt;p&gt;New plans for the new season.&lt;/p&gt;&quot;</span><span class="t-p">}}]},</span>
+<span class="t-w">     </span><span class="t-p">{</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Hero right&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;elements&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">[{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;103&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Shared text&quot;</span><span class="t-p">}]}]}]}]}</span></code></pre></div>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-12">Copy</button></div><pre><code id="code-12">opticli<span class="t-w"> </span>create<span class="t-w"> </span>/en/<span class="t-w"> </span>--type<span class="t-w"> </span>LandingExperience<span class="t-w"> </span>--name<span class="t-w"> </span><span class="t-s2">&quot;Spring campaign&quot;</span><span class="t-w"> </span><span class="t-nv">composition</span><span class="t-o">=</span>@spring.composition.json<span class="t-w"> </span>--dry-run</code></pre></div>
+<p>Nodes without a <code>key</code> are new; <code>type</code> makes an inline block with its <code>properties</code>, <code>ref</code> places a shared block.</p>
+<p>The result has the new page's <code>ref</code> and <code>url</code> (where it will be once published), and <code>composition</code>, the nodes it
+added: a section with its rows, columns and elements is one entry, with <code>holds</code> saying how many nodes came with it.
+<code>get</code> shows the keys of all of them.</p>
+<h3 id="4-add-sections-rows-columns-and-elements">4. Add sections, rows, columns and elements</h3>
+<p><code>composition &lt;ref&gt; add</code> adds one node at a time. A section goes in the experience, a row in a section, a column in a
+row and an element in a column; <code>--in</code> names the parent and <code>--at</code> the position (zero-based; the end by default):</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-13">Copy</button></div><pre><code id="code-13">opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>add<span class="t-w"> </span>section<span class="t-w"> </span>--type<span class="t-w"> </span>TwoColumnSection<span class="t-w"> </span>--name<span class="t-w"> </span>Offers<span class="t-w"> </span>--template<span class="t-w"> </span>wide<span class="t-w"> </span>--setting<span class="t-w"> </span><span class="t-nv">background</span><span class="t-o">=</span>light
+opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>add<span class="t-w"> </span>row<span class="t-w"> </span>--in<span class="t-w"> </span>Offers<span class="t-w"> </span>--name<span class="t-w"> </span><span class="t-s2">&quot;Offers row&quot;</span>
+opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>add<span class="t-w"> </span>column<span class="t-w"> </span>--in<span class="t-w"> </span><span class="t-s2">&quot;Offers row&quot;</span><span class="t-w"> </span>--name<span class="t-w"> </span><span class="t-s2">&quot;Offers left&quot;</span>
+opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>add<span class="t-w"> </span>element<span class="t-w"> </span>--in<span class="t-w"> </span><span class="t-s2">&quot;Offers left&quot;</span><span class="t-w"> </span>--type<span class="t-w"> </span>TextElement<span class="t-w"> </span>--name<span class="t-w"> </span><span class="t-s2">&quot;Offer text&quot;</span><span class="t-w"> </span><span class="t-nv">Heading</span><span class="t-o">=</span><span class="t-s2">&quot;Try Alloy Plan free&quot;</span><span class="t-w"> </span><span class="t-nv">Body</span><span class="t-o">=</span>@offer.html
+opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>add<span class="t-w"> </span>element<span class="t-w"> </span>--in<span class="t-w"> </span><span class="t-s2">&quot;Offers left&quot;</span><span class="t-w"> </span>--ref<span class="t-w"> </span><span class="t-m">103</span><span class="t-w"> </span>--at<span class="t-w"> </span><span class="t-m">0</span></code></pre></div>
+<p>Add <code>--dry-run</code> to any of them to see the change without saving. Each saves a new draft version and lists what changed:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-14"><span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;215&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;version&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;215_218&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;LandingExperience&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Spring campaign&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;checkedOut&quot;</span><span class="t-p">,</span>
+<span class="t-w"> </span><span class="t-nt">&quot;saved&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;published&quot;</span><span class="t-p">:</span><span class="t-kc">false</span><span class="t-p">,</span>
+<span class="t-w"> </span><span class="t-nt">&quot;composition&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;change&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;added&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;nodeType&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;element&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;key&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;0b6d2c3e-…&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Offer text&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;TextElement&quot;</span><span class="t-p">,</span>
+<span class="t-w">                 </span><span class="t-nt">&quot;in&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;5e1a77c0-…&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;at&quot;</span><span class="t-p">:</span><span class="t-mi">0</span><span class="t-p">}],</span><span class="t-w"> </span><span class="t-err">...</span><span class="t-p">}</span></code></pre></div>
+<p>How nodes are named:</p>
+<ul>
+<li>A node is its key, or its name when only one node in the composition has it. Give rows and columns names that are
+unique in the page, or use the key from <code>get</code> or from the result's <code>composition</code>.</li>
+<li>A new section or element without <code>--name</code> gets its type's display name, so two of the same type share a name.</li>
+<li><code>root</code> is the composition itself.</li>
+</ul>
+<p>A whole section from a section blueprint, with its rows, columns and elements (with new keys):</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-15">Copy</button></div><pre><code id="code-15">opticli<span class="t-w"> </span>find<span class="t-w"> </span>--type<span class="t-w"> </span>TwoColumnSection<span class="t-w"> </span>--blueprints
+opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>add<span class="t-w"> </span>section<span class="t-w"> </span>--blueprint<span class="t-w"> </span><span class="t-s2">&quot;Two-column intro&quot;</span><span class="t-w"> </span>--name<span class="t-w"> </span>Intro<span class="t-w"> </span>--at<span class="t-w"> </span><span class="t-m">0</span></code></pre></div>
+<p><code>move</code> and <code>remove</code> change the structure: <code>composition 215 move &lt;node&gt; --in &lt;node&gt; --at 0</code>, and
+<code>composition 215 remove &lt;node&gt;</code> removes the node with everything in it. <code>--node '&lt;json&gt;'</code> adds a whole node, children
+included, in <code>get</code>'s shape.</p>
+<p>Before anything is saved, opticli checks the CMS's structure rules (an outline holds sections, a section rows, a row
+columns, a column elements), that the type may stand there (a section type in the outline, an element type in a
+column) and the display templates and settings against the site's. A mistake is a <code>usage</code> error that names the node.
+The CMS validates the rest, such as required properties, on save (<code>validation</code>).</p>
+<h3 id="5-set-element-values-and-styles">5. Set element values and styles</h3>
+<p><code>composition &lt;ref&gt; set &lt;node&gt;</code> changes an inline block's values, the node's name and its styles:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-16">Copy</button></div><pre><code id="code-16">opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-s2">&quot;Offer text&quot;</span><span class="t-w"> </span><span class="t-nv">Heading</span><span class="t-o">=</span><span class="t-s2">&quot;Try Alloy Plan free for 30 days&quot;</span><span class="t-w"> </span>--dry-run
+opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-s2">&quot;Offer text&quot;</span><span class="t-w"> </span>--template<span class="t-w"> </span>textLook<span class="t-w"> </span>--setting<span class="t-w"> </span><span class="t-nv">color</span><span class="t-o">=</span>accent
+opticli<span class="t-w"> </span>composition<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span>Offers<span class="t-w"> </span>--setting<span class="t-w"> </span><span class="t-nv">background</span><span class="t-o">=</span>dark</code></pre></div>
+<p>Only the properties you give change. <code>--setting key=</code> removes a setting and <code>--template &quot;&quot;</code> removes the template and
+its settings. Values take the same syntax as <code>opticli set</code>: <code>Prop=value</code>, <code>Prop=@file.html</code> for rich text from a file,
+or <code>--values '&lt;json&gt;'</code>. The result lists each changed field under the node, such as <code>properties.Heading</code> or
+<code>displaySettings</code>.</p>
+<p>A shared block's values are refused here: they belong to the block, and every page that places it shows the change.
+Change them with <code>opticli set 103 Heading=&quot;...&quot;</code>, after <code>where-used 103</code> tells you where else it shows.</p>
+<p>With your agent, describe the page; it reads the types, dry-runs and builds it node by node:</p>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-17">Copy</button></div><pre><code id="code-17">Make a Visual Builder page &quot;Spring campaign&quot; under the start page from the &quot;Landing blueprint&quot; blueprint. Add a
+two-column section &quot;Offers&quot; with a text element in the left column: heading &quot;Try Alloy Plan free&quot;, a short paragraph
+about the 30-day trial, accent colour. Put the shared text block 103 in the right column. Save it as a draft; don&#x27;t
+publish.</code></pre></div>
+<h3 id="6-check-the-draft">6. Check the draft</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-18">Copy</button></div><pre><code id="code-18">opticli<span class="t-w"> </span>get<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>--version<span class="t-w"> </span>latest<span class="t-w"> </span>--text
+opticli<span class="t-w"> </span>versions<span class="t-w"> </span><span class="t-m">215</span></code></pre></div>
+<p><code>get</code> shows the published version by default, or the latest draft when the page was never published; <code>--version latest</code> always shows the newest draft. Compare the tree with what you asked for: every section, row, column and
+element, their names, styles and values. <code>versions</code> lists the drafts the commands saved (each <code>composition</code> command
+saves a new version; a plan saves one, see below).</p>
+<p>Then look at it in the CMS's edit view, where the draft is what an editor sees and can preview. A draft that should
+go to an editor for review can go in a CMS project with <code>--in-project &quot;&lt;name&gt;&quot;</code> on <code>create</code> and <code>composition</code>
+(<a href="../../developers/hand-changes-to-editors-as-a-project/">Hand a batch of changes to editors as a project</a>).</p>
+<h3 id="7-publish-it-when-someone-asks">7. Publish it, when someone asks</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-19">Copy</button></div><pre><code id="code-19">opticli<span class="t-w"> </span>publish<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>--dry-run
+opticli<span class="t-w"> </span>publish<span class="t-w"> </span><span class="t-m">215</span></code></pre></div>
+<p><code>publish</code> checks the version first (the CMS validates required properties) and puts the whole draft live. A
+<code>composition</code> or <code>create</code> command can also publish directly with <code>--publish</code>. A shared block placed in the page is
+content of its own: when it has a draft too, publish it with <code>opticli publish &lt;its ref&gt;</code>.</p>
+<h2 id="build-it-in-one-plan">Build it in one plan</h2>
+<p>For a page you will build again (a test database, a seeded environment), put the steps in a plan. <code>create</code> takes
+<code>&quot;blueprint&quot;</code> instead of <code>&quot;type&quot;</code>, and a <code>composition</code> step takes the command's fields:</p>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-20"><span class="t-p">{</span>
+<span class="t-w">  </span><span class="t-nt">&quot;operations&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">[</span>
+<span class="t-w">    </span><span class="t-p">{</span><span class="t-nt">&quot;op&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;create&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;id&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;spring&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;parent&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;/en/&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;blueprint&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Landing blueprint&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Spring campaign&quot;</span><span class="t-p">},</span>
+<span class="t-w">    </span><span class="t-p">{</span><span class="t-nt">&quot;op&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;composition&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;$spring&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;action&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;add&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;nodeType&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;element&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;in&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Left&quot;</span><span class="t-p">,</span>
+<span class="t-w">     </span><span class="t-nt">&quot;value&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;TextElement&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Offer text&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;properties&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;Heading&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Try Alloy Plan free&quot;</span><span class="t-p">}}},</span>
+<span class="t-w">    </span><span class="t-p">{</span><span class="t-nt">&quot;op&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;composition&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;$spring&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;action&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;set&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;node&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;Offer text&quot;</span><span class="t-p">,</span>
+<span class="t-w">     </span><span class="t-nt">&quot;value&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;displayTemplate&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;textLook&quot;</span><span class="t-p">,</span><span class="t-w"> </span><span class="t-nt">&quot;displaySettings&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-p">{</span><span class="t-nt">&quot;color&quot;</span><span class="t-p">:</span><span class="t-w"> </span><span class="t-s2">&quot;accent&quot;</span><span class="t-p">}}}</span>
+<span class="t-w">  </span><span class="t-p">]</span>
+<span class="t-p">}</span></code></pre></div>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-21">Copy</button></div><pre><code id="code-21">opticli<span class="t-w"> </span>apply<span class="t-w"> </span>spring.plan.json<span class="t-w"> </span>--dry-run
+opticli<span class="t-w"> </span>apply<span class="t-w"> </span>spring.plan.json</code></pre></div>
+<p><code>&quot;in&quot;: &quot;Left&quot;</code> names a column the blueprint has (its name must be unique in the page, or use its key). The plan saves
+one draft of the page: the composition steps save into the draft the <code>create</code> made. In the dry run,
+composition steps on content the plan creates are <code>deferred</code>: they are checked when the plan runs. <code>&quot;composition&quot;</code> in a
+<code>create</code>'s or <code>set</code>'s <code>properties</code> writes a whole composition instead. The plan format is in the
+<a href="https://github.com/Epinova/opticli/blob/main/skill/reference.md#plans-apply">skill reference</a>.</p>
+<h2 id="change-many-nodes-at-once">Change many nodes at once</h2>
+<p>To restructure a page, edit the composition as a whole: save the <code>composition</code> that <code>get</code> shows to a file, change
+it, write it back.</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-22">Copy</button></div><pre><code id="code-22">opticli<span class="t-w"> </span>get<span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span>--version<span class="t-w"> </span>latest<span class="t-w"> </span>--fields<span class="t-w"> </span>composition<span class="t-w"> </span>--json<span class="t-w"> </span><span class="t-p">|</span><span class="t-w"> </span>jq<span class="t-w"> </span><span class="t-s1">&#39;.data.composition&#39;</span><span class="t-w"> </span>&gt;<span class="t-w"> </span>spring.composition.json
+opticli<span class="t-w"> </span><span class="t-nb">set</span><span class="t-w"> </span><span class="t-m">215</span><span class="t-w"> </span><span class="t-nv">composition</span><span class="t-o">=</span>@spring.composition.json<span class="t-w"> </span>--dry-run</code></pre></div>
+<p>A node with a <code>key</code> keeps its block and gets only the properties you give; a node without one is new; nodes you leave
+out are removed. Order, names and styles are set as written. <code>get</code>'s composition written back unchanged changes
+nothing, so a dry run shows exactly what your edit does.</p>
+<h2 id="content-variations">Content variations</h2>
+<p>A content variation (for a campaign or an audience) is a version line of its own that stores only what it changes
+over the published version. <code>versions</code> marks a variation's versions with <code>variation</code>, and <code>get 215 --variation &lt;key&gt;</code>
+shows one. <code>set</code> and <code>composition</code> with <code>--variation &lt;key&gt;</code> change that variation instead of the page. Use it only
+when you mean that variation; without it you change the page itself.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;2 nodes are named 'Left'&quot;</td>
+<td>Name the node by its key, from <code>get --fields composition</code> or the result of the <code>add</code> that made it.</td>
+</tr>
+<tr>
+<td>&quot;the composition has no node with the key or name …&quot;</td>
+<td>The hint lists the nodes. <code>get &lt;ref&gt; --version latest --text</code> shows them all with their keys; without <code>--version latest</code>, <code>get</code> shows the published version, without the nodes you added since.</td>
+</tr>
+<tr>
+<td>&quot;… can't stand in an experience's outline&quot;</td>
+<td>An element was added without <code>--in</code>. Elements go in a column: <code>--in &lt;column&gt;</code>.</td>
+</tr>
+<tr>
+<td>&quot;… can't be placed in a column&quot;</td>
+<td>The type isn't an element type. <code>opticli types --kind element</code> lists those; <code>opticli allowed-in &lt;type&gt;</code> says where a type can go.</td>
+</tr>
+<tr>
+<td>&quot;the site has no display template …&quot;, &quot;the display template … is for …&quot;, &quot;… isn't a choice of …&quot;</td>
+<td>The hint lists the templates or choices that fit. <code>opticli display-templates --type &lt;type&gt;</code> lists the templates a type can use, with their settings.</td>
+</tr>
+<tr>
+<td>&quot;… is shared content, placed here by reference&quot;</td>
+<td>A shared block's values are its own: <code>opticli set &lt;its ref&gt; ...</code>.</td>
+</tr>
+<tr>
+<td>&quot;unplaced lists stored items no node shows&quot; or &quot;a node whose block isn't stored (missing)&quot; on a write-back</td>
+<td>Leave <code>unplaced</code> and the <code>missing</code> nodes out of the file. The CMS ignores them anyway; unplaced blocks are dropped from the stored page.</td>
+</tr>
+<tr>
+<td>&quot;… where LandingExperience stores its Visual Builder composition&quot;</td>
+<td><code>Layout</code> and <code>UnstructuredData</code> aren't set directly. Write <code>composition</code> instead.</td>
+</tr>
+<tr>
+<td>A <code>conflict</code> (exit 5) on a write</td>
+<td>Someone saved a newer version of the page in the meantime. Read the latest draft and run the command again.</td>
+</tr>
+<tr>
+<td><code>refused</code>: an empty composition on a language branch</td>
+<td>Removing every node of an unpublished translation would delete the master branch's stored blocks. Keep a node, or publish the branch first.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../developers/hand-changes-to-editors-as-a-project/">Hand a batch of changes to editors as a project</a></li>
+<li><a href="../../developers/find-content-and-code/">Find content and the code behind it</a></li>
+<li><a href="../../tests/build-a-test-database/">Build a test database from scratch</a></li>
+<li>Reference: <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/cms13.md#visual-builder">Visual Builder</a>,
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#writing-needs-opticli-serve">Writing</a>,
+<a href="https://github.com/Epinova/opticli/blob/main/skill/reference.md#compositions-cms-13">Compositions in the skill reference</a></li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/get-started/"><b>Get started with opticli on your site</b><span>Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/review-who-may-edit-what/"><b>Review who may edit what</b><span>See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/bring-back-deleted-content/"><b>Find out what was deleted and bring it back</b><span>Find a deleted page or block in the recycle bin with who deleted it, when and where it was, see what still points at it, and restore it to where it was.</span></a></li><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/take-changes-to-production/"><b>Take content changes to production</b><span>Make content changes in your local database, have your coding agent seal them as a plan for production, and run that plan yourself, in your own terminal, with a login only you have.</span></a></li><li><a href="../../developers/tidy-content-types/"><b>Tidy up what editors are offered</b><span>Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</span></a></li><li><a href="../../developers/find-and-fix-broken-links/"><b>Find and fix broken links</b><span>List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.</span></a></li><li><a href="../../developers/check-scheduled-jobs/"><b>Check and run scheduled jobs</b><span>See whether a scheduled job ran and how it ended, read its log, and run, stop or reschedule it on your local site without setting off every other job.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

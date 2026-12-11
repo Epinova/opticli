@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drafts, publishing and other people&#x27;s changes · opticli guides</title>
+<meta name="description" content="Why changes are drafts by default, and why a publish stops when it would take a colleague&#x27;s work live.">
+<meta property="og:title" content="Drafts, publishing and other people&#x27;s changes · opticli guides">
+<meta property="og:description" content="Why changes are drafts by default, and why a publish stops when it would take a colleague&#x27;s work live.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/how-it-works/drafts-and-publishing/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#how-it-works">How it works</a></p>
+  <div class="guide-head">
+    <h1>Drafts, publishing and other people&#x27;s changes</h1>
+    <p class="lead">Why changes are drafts by default, and why a publish stops when it would take a colleague&#x27;s work live.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/how-it-works/drafts-and-publishing.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#drafts-by-default">Drafts by default</a></li><li><a href="#a-publish-takes-the-whole-version-live">A publish takes the whole version live</a></li><li><a href="#blocks-have-drafts-of-their-own">Blocks have drafts of their own</a></li><li><a href="#approval-sequences-and-projects">Approval sequences and projects</a></li><li><a href="#who-saved-it">Who saved it</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>Optimizely keeps every save as a version, and only one version of each language is published. That gives opticli, and
+an editor's assistant, a safe default and one hard problem. The default is drafts. The problem is that a publish puts a
+whole version live, including changes somebody else made.</p>
+<h2 id="drafts-by-default">Drafts by default</h2>
+<p>A write saves a draft, which visitors don't see, unless you ask for it to be published (<code>--publish</code>, <code>publish</code>, or
+asking the assistant to publish). A draft can be looked at in the edit UI, compared with the published version, changed
+by an editor, published, or thrown away. Nothing is lost by saving one.</p>
+<p>That is why the CLI only publishes when told to, why a coding agent is told never to publish unless you asked, and why
+the MCP module's publishing is off until the site turns it on (<code>AllowPublish</code>) and the editor allows it when they
+connect.</p>
+<h2 id="a-publish-takes-the-whole-version-live">A publish takes the whole version live</h2>
+<p>The CMS doesn't publish a change. It publishes a version, and a version holds everything saved in it. Say a
+colleague saved a new introduction on the About us page this morning and hasn't published it yet. If you now change the
+heading of the latest version and publish, their introduction goes live too, before they meant it to.</p>
+<p>So before a publish, opticli and the MCP module check who else has unpublished changes in that version:</p>
+<ul>
+<li>On a terminal, opticli shows who saved what, and asks.</li>
+<li>Elsewhere (a coding agent, a script) the publish fails with a <code>conflict</code> that lists them. <code>--include-draft</code> confirms
+it, after you have decided. <code>--from published</code> instead bases your change on the published version and leaves
+theirs out as a draft of its own.</li>
+<li>An editor's assistant gets the same <code>conflict</code>, and is told to ask the editor before it confirms with
+<code>includeDraft</code>.</li>
+</ul>
+<p>The check works the other way round too. Publishing an older version that someone else published over since would
+replace their published work. That is a <code>conflict</code> with <code>newerPublished</code> for an assistant until the editor confirms it,
+and a warning that names whose version was replaced on the CLI.</p>
+<p><code>includeDraft</code> is a confirmation, not a permission. What may be published is still decided by the editor's access
+rights and the site's settings.</p>
+<h2 id="blocks-have-drafts-of-their-own">Blocks have drafts of their own</h2>
+<p>Where the site's edit UI makes new blocks in a ContentArea as shared blocks in the page's &quot;For this page&quot; folder, each
+block is content with versions of its own. A publish of the page doesn't take a colleague's draft of such a block live
+along with it: the block stays a draft unless the publish names it. Inline blocks, stored in the page itself, are part
+of the page's version and publish with it.</p>
+<h2 id="approval-sequences-and-projects">Approval sequences and projects</h2>
+<p>Two CMS features change how publishing works, and both are respected:</p>
+<ul>
+<li><strong>Approval sequences.</strong> Content under one isn't published directly. It is sent for review instead, as the edit UI's
+Ready for Review does (<code>--request-approval</code>, or the assistant's <code>requestApproval</code>).</li>
+<li><strong>Projects.</strong> A CMS project collects drafts of several items so they can be reviewed and published together.
+Publishing a project publishes only the items marked Ready to publish, and stops with nothing published if any of
+them has a problem.</li>
+</ul>
+<h2 id="who-saved-it">Who saved it</h2>
+<p>A save from the CLI is attributed to the user <code>opticli</code>, so an editor can see in the version list which versions an
+agent made. A save from an editor's assistant is attributed to the editor, because the assistant works as them, with
+their access rights.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../editors/someone-elses-draft/">When someone else has changes on the page</a>: what the editor sees.</li>
+<li><a href="../../editors/collect-changes-in-a-project/">Collect changes in a project and publish them together</a> and
+<a href="../../developers/hand-changes-to-editors-as-a-project/">Hand a batch of changes to editors as a project</a>.</li>
+<li>Reference: <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#writing-needs-opticli-serve">Commands: Writing</a>,
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/content-areas.md#new-blocks-in-a-contentarea">New blocks in a ContentArea</a>,
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/cms-projects.md#cms-projects">CMS projects</a> and the
+MCP module's <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/mcp/security.md#security-model">security model</a>.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More on how it works</h2><ol class="guide-list"><li><a href="../../how-it-works/reads-and-writes/"><b>Reads, writes and the site agent</b><span>Why opticli reads the database directly but writes through your running site, and what that means for you.</span></a></li><li><a href="../../how-it-works/databases-and-roles/"><b>Databases, environments and roles</b><span>Which database opticli works on, how it tells production from the rest, and how content moves between them.</span></a></li><li><a href="../../how-it-works/shared-databases-and-drift/"><b>Shared databases and drift</b><span>Why writes stop when your build and a shared database disagree, and what the differences tell you.</span></a></li><li><a href="../../how-it-works/plans-and-dry-runs/"><b>Plans and dry runs</b><span>Why every change can be checked before it happens, and why a batch of changes is a plan file.</span></a></li><li><a href="../../how-it-works/the-mcp-module/"><b>How the MCP module works</b><span>Why an editor&#x27;s assistant works inside the site as that editor, and what the module checks that the CMS leaves to the edit UI.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

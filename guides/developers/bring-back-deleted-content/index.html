@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find out what was deleted and bring it back · opticli guides</title>
+<meta name="description" content="Find a deleted page or block in the recycle bin with who deleted it, when and where it was, see what still points at it, and restore it to where it was.">
+<meta property="og:title" content="Find out what was deleted and bring it back · opticli guides">
+<meta property="og:description" content="Find a deleted page or block in the recycle bin with who deleted it, when and where it was, see what still points at it, and restore it to where it was.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/developers/bring-back-deleted-content/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" data-area="agents">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#developers">For developers</a></p>
+  <div class="guide-head">
+    <h1>Find out what was deleted and bring it back</h1>
+    <p class="lead">Find a deleted page or block in the recycle bin with who deleted it, when and where it was, see what still points at it, and restore it to where it was.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/developers/bring-back-deleted-content.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#before-you-start">Before you start</a></li><li><a href="#steps">Steps</a></li><li><a href="#how-delete-uses-the-recycle-bin">How delete uses the recycle bin</a></li><li><a href="#what-opticli-doesn-t-do">What opticli doesn't do</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>Someone asks where a page went, or a teaser is gone from the front page. In the CMS, a delete moves content to the
+recycle bin, with everything below it, and it stays there until the bin is emptied. opticli lists the bin with who
+deleted each item, when, and the parent it had, so you can tell what happened without clicking through the edit UI. It
+restores an item to where it was, as the edit UI's Restore does, after a dry run that says what comes back and what goes
+live again. By the end of this guide the content is back, and you have checked what points at it.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>opticli 0.40.2 or newer, run from anywhere inside the site's repository.</li>
+<li>A database opticli can read: <code>opticli doctor</code> shows which one. Finding what was deleted is a read, so it works on a
+restored copy of production, or on production by name (<code>--db prod</code>, see
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/databases.md#environments">Environments</a>).</li>
+<li>To restore: <code>opticli serve</code>, on your local database. A restore is a write and goes through the site.</li>
+</ul>
+<p>The examples come from opticli's own test site, an Alloy site where a few pages and a teaser block were deleted with
+opticli. That is why <code>deletedBy</code> says <code>opticli</code>, the user opticli saves as; on your site it names the editor.</p>
+<h2 id="steps">Steps</h2>
+<h3 id="1-find-it-in-the-recycle-bin">1. Find it in the recycle bin</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-1">Copy</button></div><pre><code id="code-1">opticli<span class="t-w"> </span>trash</code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-2"><span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1263&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;guid&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;56a046ec-1ef2-49fd-affc-b15bf4c41397&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;ArticlePage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy Meet adds live captions&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;published&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;deletedBy&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;opticli&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;deleted&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:11:21.953Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;originalParent&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;16&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Press Releases&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;NewsPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start / About us / News &amp; Events / Press Releases&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/en/about-us/news-events/press-releases/&quot;</span><span class="t-p">},</span><span class="t-nt">&quot;descendants&quot;</span><span class="t-p">:</span><span class="t-mi">0</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1258&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;guid&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;036bdb97-b59e-5fd5-8a21-ef9e530d58f6&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Partners&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;published&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;deletedBy&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;opticli&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;deleted&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:11:16.57Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;originalParent&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;5&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StartPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/en/&quot;</span><span class="t-p">},</span><span class="t-nt">&quot;descendants&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">}</span>
+<span class="t-p">{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1257&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;guid&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;f5dc0c4c-9792-430a-ad4f-9eaca59fdd33&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;TeaserBlock&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy Track whitepaper teaser&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;status&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;published&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;deletedBy&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;opticli&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;deleted&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:11:12.857Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;originalParent&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;62&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Alloy Meet&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysContentAssetFolder&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;path&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysContentAssets / Alloy Meet&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;url&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;/contentassets/421f8f60ecdb4ab7a01f0c5454bdd521/&quot;</span><span class="t-p">},</span><span class="t-nt">&quot;descendants&quot;</span><span class="t-p">:</span><span class="t-mi">0</span><span class="t-p">}</span></code></pre></div>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-3">warning: originalParent was read from the database (`opticli serve` isn&#x27;t running); restore asks the site, which can differ when the CMS maps its store differently.</code></pre></div>
+<p>(Trimmed.) Each row is something that was deleted, newest first:</p>
+<ul>
+<li><code>deletedBy</code> and <code>deleted</code> (UTC) say who deleted it and when.</li>
+<li><code>originalParent</code> is the parent it had, with its path and URL. The CMS stores it with every move, and <code>restore</code> puts
+the item back there. The teaser above was in a page's &quot;For this page&quot; folder, so its parent is that asset folder.</li>
+<li><code>descendants</code> counts what was below it. That content was deleted with it and comes back with it; the bin lists only
+what was deleted, not what came along.</li>
+<li><code>status</code> is the status it had. A <code>published</code> item goes live again when you restore it.</li>
+</ul>
+<p>The warning is there because <code>serve</code> isn't running: the parent comes from the database's copy of what the CMS stored.
+With <code>serve</code> running, <code>trash</code> asks the site, as <code>restore</code> does (<code>meta.source: agent</code>).</p>
+<p>Narrow the list when the bin is long:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-4">Copy</button></div><pre><code id="code-4">opticli<span class="t-w"> </span>trash<span class="t-w"> </span>--since<span class="t-w"> </span>7d<span class="t-w">              </span><span class="t-c1"># deleted in the last week (or a date: --since 2026-12-01)</span>
+opticli<span class="t-w"> </span>trash<span class="t-w"> </span>--by<span class="t-w"> </span>anna<span class="t-w">               </span><span class="t-c1"># deleted by a user whose name contains &quot;anna&quot;</span>
+opticli<span class="t-w"> </span>trash<span class="t-w"> </span>--type<span class="t-w"> </span>TeaserBlock<span class="t-w">      </span><span class="t-c1"># only content of that type</span></code></pre></div>
+<p>The list is paged, 50 at a time: pass <code>meta.next</code> as <code>--cursor</code> for more. To look inside the bin, list it as a tree;
+on CMS 12 the recycle bin is content <code>2</code>, and every item in it has <code>deleted: true</code>:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-5">Copy</button></div><pre><code id="code-5">opticli<span class="t-w"> </span>tree<span class="t-w"> </span><span class="t-m">2</span><span class="t-w"> </span>--depth<span class="t-w"> </span><span class="t-m">1</span></code></pre></div>
+<h3 id="2-find-something-that-went-with-its-parent">2. Find something that went with its parent</h3>
+<p><code>trash</code> lists only what was deleted. A page that was below a deleted page isn't listed, and <code>search</code> and <code>find</code> leave
+the recycle bin out. If you know its id (from an old link, a log or <code>where-used</code>), ask for its ancestors:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-6">Copy</button></div><pre><code id="code-6">opticli<span class="t-w"> </span>ancestors<span class="t-w"> </span><span class="t-m">1261</span></code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-7"><span class="t-p">{</span><span class="t-nt">&quot;ok&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;data&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysRoot&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Root&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">},{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;SysRecycleBin&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Recycle Bin&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">},{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1258&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;type&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;StandardPage&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Partners&quot;</span><span class="t-p">,</span><span class="t-err">...</span><span class="t-p">,</span><span class="t-nt">&quot;childCount&quot;</span><span class="t-p">:</span><span class="t-mi">1</span><span class="t-p">,</span><span class="t-nt">&quot;deleted&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">}],</span><span class="t-err">...</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) Page 1261 is in the bin because Partners (1258) above it was deleted. Restore 1258, and 1261 comes back with
+it. <code>opticli children 1258</code> lists what is below a deleted item.</p>
+<h3 id="3-see-what-happened-to-it">3. See what happened to it</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-8">Copy</button></div><pre><code id="code-8">opticli<span class="t-w"> </span><span class="t-nb">history</span><span class="t-w"> </span><span class="t-m">1258</span></code></pre></div>
+<div class="snippet lang-json"><div class="snippet-bar"><span>JSON</span></div><pre><code id="code-9"><span class="t-p">{</span><span class="t-nt">&quot;ok&quot;</span><span class="t-p">:</span><span class="t-kc">true</span><span class="t-p">,</span><span class="t-nt">&quot;data&quot;</span><span class="t-p">:[{</span><span class="t-nt">&quot;when&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:11:16.587Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;by&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;opticli&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;action&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;delete&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Partners&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;from&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;5&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Start&quot;</span><span class="t-p">},</span><span class="t-nt">&quot;to&quot;</span><span class="t-p">:{</span><span class="t-nt">&quot;ref&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Recycle Bin&quot;</span><span class="t-p">}},{</span><span class="t-nt">&quot;when&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;2026-10-21T09:03:42.417Z&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;by&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;opticli&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;action&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;publish&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;version&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;1258_1744&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;language&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;en&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;name&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;Partners&quot;</span><span class="t-p">,</span><span class="t-nt">&quot;previousStatus&quot;</span><span class="t-p">:</span><span class="t-s2">&quot;previouslyPublished&quot;</span><span class="t-p">},</span><span class="t-err">...</span><span class="t-p">],</span><span class="t-err">...</span><span class="t-p">}</span></code></pre></div>
+<p>(Trimmed.) <code>history</code> reads the CMS's change log: <code>delete</code> is a move to the recycle bin, with where it was moved <code>from</code>,
+and the publishes before it. If it was moved before it was deleted, the <code>move</code> entries say from where. The Change Log
+Auto Truncate job removes old entries, so on an older delete the log may be empty; <code>trash</code> still has who and when.</p>
+<h3 id="4-check-what-still-points-at-it">4. Check what still points at it</h3>
+<p>Content in the recycle bin is offline, but links to it and ContentArea items that show it stay where they are:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-10">Copy</button></div><pre><code id="code-10">opticli<span class="t-w"> </span>where-used<span class="t-w"> </span><span class="t-m">1258</span>
+opticli<span class="t-w"> </span>where-used<span class="t-w"> </span><span class="t-m">1257</span><span class="t-w"> </span>--pages</code></pre></div>
+<p><code>where-used</code> lists the content that references it: the <code>property</code>, and the <code>kind</code> of reference (<code>contentArea</code>,
+<code>richTextLink</code>, <code>link</code>, ...). With <code>--pages</code>, a block's rows go up through other blocks to the pages that show it. An
+empty list means nothing references it.</p>
+<p>Across the site, <code>links --broken</code> finds every link to content in the recycle bin, with <code>reason: deleted</code>:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-11">Copy</button></div><pre><code id="code-11">opticli<span class="t-w"> </span>links<span class="t-w"> </span>--broken<span class="t-w"> </span>--kind<span class="t-w"> </span>content</code></pre></div>
+<p>If links point at it, restoring it mends them: they follow the content by id. If you decide not to restore it, those
+links are what to fix; see <a href="../../developers/find-and-fix-broken-links/">Find and fix broken links</a>.</p>
+<h3 id="5-dry-run-the-restore">5. Dry-run the restore</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-12">Copy</button></div><pre><code id="code-12">opticli<span class="t-w"> </span>serve
+opticli<span class="t-w"> </span>restore<span class="t-w"> </span><span class="t-m">1258</span><span class="t-w"> </span>--dry-run</code></pre></div>
+<p>A dry run asks the site, which runs every check a restore makes: that the item is what was deleted, that the parent
+is still there and outside the recycle bin, and that the parent's type allows it. It answers with:</p>
+<ul>
+<li><code>parent</code>: where it goes, and <code>from</code>: <code>originalParent</code> (or <code>to</code>, when you gave <code>--to</code>).</li>
+<li><code>originalParent</code>: the parent the CMS stored, also when <code>--to</code> overrides it.</li>
+<li><code>descendants</code>: how many items come back with it.</li>
+<li><code>restored: false</code> and <code>dryRun: true</code>.</li>
+</ul>
+<p>The warnings say what goes live again: a page with a published version is live again at its URL below its parent, a
+published block shows again wherever it is used, and the items below it that have a published version are live too.</p>
+<p>Name it by id or GUID: content in the recycle bin has no URL, so a URL is <code>not_found</code>.</p>
+<h3 id="6-restore-it">6. Restore it</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-13">Copy</button></div><pre><code id="code-13">opticli<span class="t-w"> </span>restore<span class="t-w"> </span><span class="t-m">1258</span></code></pre></div>
+<p>It moves back below its original parent with everything below it, and keeps its versions: what was published is live
+at once, with no publish step. To put it somewhere else, give the parent:</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-14">Copy</button></div><pre><code id="code-14">opticli<span class="t-w"> </span>restore<span class="t-w"> </span><span class="t-m">1258</span><span class="t-w"> </span>--to<span class="t-w"> </span>&lt;parent-ref&gt;<span class="t-w"> </span>--dry-run</code></pre></div>
+<p>A warning then says it goes below the parent you gave, not where it was. To undo a restore, delete it again:
+<code>opticli delete 1258</code>.</p>
+<p>Or let your coding agent do it. The skill tells it to dry-run first and to restore only when you ask:</p>
+<div class="snippet lang-prompt"><div class="snippet-bar"><span>You type</span><button class="copy" type="button" data-copy="code-15">Copy</button></div><pre><code id="code-15">An editor says the Partners page disappeared from the site last week. Find out who deleted it and when, and
+what links to it. If it is in the recycle bin, dry-run restoring it to where it was and tell me what would go live
+again. Don&#x27;t restore it until I say so.</code></pre></div>
+<h3 id="7-check-the-result">7. Check the result</h3>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-16">Copy</button></div><pre><code id="code-16">opticli<span class="t-w"> </span>get<span class="t-w"> </span><span class="t-m">1258</span>
+opticli<span class="t-w"> </span>url<span class="t-w"> </span><span class="t-m">1258</span>
+opticli<span class="t-w"> </span>trash<span class="t-w"> </span>--since<span class="t-w"> </span>1d</code></pre></div>
+<p><code>get</code> no longer says <code>deleted: true</code>, and <code>parent</code> is the parent it went back to. <code>url</code> gives its address again, and
+<code>trash</code> doesn't list it. <code>opticli history 1258</code> now has a <code>restore</code> entry by <code>opticli</code>. Open the page on the served
+address, or ask the editor to check it in the edit UI.</p>
+<h2 id="how-delete-uses-the-recycle-bin">How <code>delete</code> uses the recycle bin</h2>
+<p><code>opticli delete</code> does what the edit UI's Delete does: it moves content, with everything below it, to the recycle bin.</p>
+<div class="snippet lang-bash"><div class="snippet-bar"><span>Terminal</span><button class="copy" type="button" data-copy="code-17">Copy</button></div><pre><code id="code-17">opticli<span class="t-w"> </span>delete<span class="t-w"> </span><span class="t-m">1258</span><span class="t-w"> </span>--dry-run</code></pre></div>
+<p>The output says how many <code>descendants</code> go with it, and lists the content that references it or anything below it
+(<code>references</code>, <code>referenceCount</code>): those references would point into the recycle bin. A delete with references stops,
+with a question on a terminal and a <code>conflict</code> (exit 5) elsewhere, until you pass <code>--ignore-references</code>. &quot;For this
+page&quot; folders stay where they are, as in the CMS, and are there again if the item is restored. Start pages, site and
+asset roots, and anything that contains them, can't be deleted.</p>
+<h2 id="what-opticli-doesn-t-do">What opticli doesn't do</h2>
+<ul>
+<li><strong>It never empties the recycle bin.</strong> No command deletes content for good. The CMS's Automatic Emptying of Trash job
+does, and <code>opticli jobs run</code> refuses it without <code>--allow-destructive</code>; <code>serve</code> keeps the site's scheduler off, so it
+doesn't run on its schedule there. Once the bin is emptied, the content is gone: <code>trash</code> doesn't list it, and links
+to it are <code>reason: missing</code>. See <a href="../../developers/check-scheduled-jobs/">Check and run scheduled jobs</a>.</li>
+<li><strong>The MCP module doesn't restore.</strong> An editor's assistant may move content to the recycle bin (when the site allows
+it), but bringing it back is refused, with the hint to restore it in the CMS edit UI, where the editor sees what
+comes back live.</li>
+<li><strong>It doesn't restore something on its own that was deleted with its parent.</strong> That is a <code>usage</code> error naming the item
+to restore instead. Restore that, then move the item if it should go elsewhere.</li>
+<li><strong>It doesn't guess a parent.</strong> When the stored parent is gone, or is in the recycle bin too, or the CMS has no record
+of it (<code>originalParent: null</code>), you choose: restore that parent first, or give <code>--to</code>.</li>
+</ul>
+<p>On a shared development database, a restore is a write like any other: it stops on drift until confirmed (see
+<a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/safety.md#shared-databases">Shared databases</a>), and
+what you restore is back for everyone who uses that database. In production, restore in the edit UI.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unreachable</code> (exit 4) on <code>restore</code></td>
+<td>A restore goes through the site. Start it with <code>opticli serve</code>; <code>opticli serve --logs --tail 40</code> shows why it didn't start.</td>
+</tr>
+<tr>
+<td><code>not_found</code> (exit 2) on <code>restore</code> with a URL</td>
+<td>Content in the recycle bin has no URL. Use the <code>ref</code> or <code>guid</code> from <code>opticli trash</code>.</td>
+</tr>
+<tr>
+<td><code>usage</code> (exit 1): &quot;is in the recycle bin because ... above it was deleted&quot;</td>
+<td>It was deleted with its parent. Restore the item the message names; this one comes back with it.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5): &quot;is in the recycle bin too&quot;</td>
+<td>Its original parent was deleted as well (<code>originalParent.deleted: true</code> in <code>trash</code>). Restore that parent first, or give <code>--to &lt;parent&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5): &quot;no longer exists&quot;</td>
+<td>The original parent was deleted for good (<code>originalParent.missing: true</code>). Give <code>--to &lt;parent&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>usage</code> (exit 1): &quot;The CMS has no record of where ...&quot;</td>
+<td><code>originalParent</code> is null. Give <code>--to &lt;parent&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>validation</code> (exit 5), <code>details.reason: &quot;restore&quot;</code></td>
+<td>The parent's type doesn't allow the item's type there. Give <code>--to</code> with a parent that allows it, as for <code>move</code>.</td>
+</tr>
+<tr>
+<td><code>conflict</code> (exit 5): &quot;is not in the recycle bin&quot;</td>
+<td>It was restored already, or never deleted. <code>opticli get &lt;ref&gt;</code> shows where it is.</td>
+</tr>
+<tr>
+<td>It isn't in <code>trash</code> at all</td>
+<td>It was deleted with a parent (step 2), or deleted for good when the bin was emptied. <code>opticli jobs log &quot;Automatic Emptying of Trash&quot;</code> shows when that job last ran.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#writing-needs-opticli-serve">Writing</a>
+in the reference: <code>delete</code>, <code>restore</code> and <code>move</code> out of the recycle bin.</li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/commands.md#reading">Reading</a>: <code>trash</code>, <code>history</code>
+and <code>where-used</code>.</li>
+<li><a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/safety.md#safety-model">Safety model</a>: what
+<code>delete</code> and <code>restore</code> may do.</li>
+<li><a href="../../developers/find-and-fix-broken-links/">Find and fix broken links</a>, for links to content in the recycle bin.</li>
+<li><a href="../../developers/check-scheduled-jobs/">Check and run scheduled jobs</a>, for the job that empties the recycle bin.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More guides for developers</h2><ol class="guide-list"><li><a href="../../developers/get-started/"><b>Get started with opticli on your site</b><span>Install opticli, check that it finds your site and its database, read a first page, teach your coding agent to use it, and save a first draft through the CMS.</span></a></li><li><a href="../../developers/find-content-and-code/"><b>Find content and the code behind it</b><span>Go from a URL or a name to the content item, its C# class and Razor view, and every page that uses it.</span></a></li><li><a href="../../developers/review-who-may-edit-what/"><b>Review who may edit what</b><span>See where a role may edit or publish across the whole site, where the access rights change, and which roles they use, from the database in one command.</span></a></li><li><a href="../../developers/hand-changes-to-editors-as-a-project/"><b>Hand a batch of changes to editors as a project</b><span>Put the drafts a plan or your coding agent makes in a CMS project, so an editor reviews them together in the CMS and they go live in one go, when someone decides they should.</span></a></li><li><a href="../../developers/build-a-visual-builder-page/"><b>Build a Visual Builder page on CMS 13</b><span>Read an existing Visual Builder experience, make a new one (from scratch or from a blueprint), fill its sections and elements, check the draft and publish it when someone asks.</span></a></li><li><a href="../../developers/restored-production-database/"><b>Work on a restored production database</b><span>Point opticli at a restored copy of production, make its sites answer on localhost, get a local login and keep its scheduled jobs from running.</span></a></li><li><a href="../../developers/pull-from-staging/"><b>Pull content from staging into your local database</b><span>Register a staging or test database by name, bring its content into your local database with sync pull, and keep it current without another restore.</span></a></li><li><a href="../../developers/take-changes-to-production/"><b>Take content changes to production</b><span>Make content changes in your local database, have your coding agent seal them as a plan for production, and run that plan yourself, in your own terminal, with a login only you have.</span></a></li><li><a href="../../developers/tidy-content-types/"><b>Tidy up what editors are offered</b><span>Find the page and block types nobody uses, who may create each type, and which page types are offered below which, and see whether the code or admin mode sets it.</span></a></li><li><a href="../../developers/find-and-fix-broken-links/"><b>Find and fix broken links</b><span>List the broken links on the site, where each one is and why it is broken, from the CMS&#x27;s own link check and the database, and fix them.</span></a></li><li><a href="../../developers/check-scheduled-jobs/"><b>Check and run scheduled jobs</b><span>See whether a scheduled job ran and how it ended, read its log, and run, stop or reschedule it on your local site without setting off every other job.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reads, writes and the site agent · opticli guides</title>
+<meta name="description" content="Why opticli reads the database directly but writes through your running site, and what that means for you.">
+<meta property="og:title" content="Reads, writes and the site agent · opticli guides">
+<meta property="og:description" content="Why opticli reads the database directly but writes through your running site, and what that means for you.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/how-it-works/reads-and-writes/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#how-it-works">How it works</a></p>
+  <div class="guide-head">
+    <h1>Reads, writes and the site agent</h1>
+    <p class="lead">Why opticli reads the database directly but writes through your running site, and what that means for you.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/how-it-works/reads-and-writes.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#reads-go-straight-to-the-database">Reads go straight to the database</a></li><li><a href="#writes-go-through-the-site">Writes go through the site</a></li><li><a href="#one-envelope-for-people-and-agents">One envelope for people and agents</a></li><li><a href="#what-this-means-for-you">What this means for you</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>opticli does two very different things. It answers questions about a site's content, and it changes that content. It
+does them in two different ways, and most of what it can and can't do follows from that split.</p>
+<div class="snippet lang-text"><div class="snippet-bar"><span>Output</span></div><pre><code id="code-1">reads:   opticli ──fixed read-only SQL──▶ the site&#x27;s CMS database
+writes:  opticli ──HTTP on 127.0.0.1 + per-run token──▶ site agent inside your running site ──CMS API──▶ database</code></pre></div>
+<h2 id="reads-go-straight-to-the-database">Reads go straight to the database</h2>
+<p>A question such as &quot;which pages use this block?&quot; or &quot;what does this page contain?&quot; is a query on the CMS database.
+opticli runs fixed, read-only SQL against it and decodes what it finds: ContentAreas, local blocks, links, rich text,
+Visual Builder compositions. Content types come back with the C# class files and Razor views that define and render
+them, found by scanning the site's source.</p>
+<p>Reading this way has three consequences:</p>
+<ul>
+<li><strong>Nothing needs to run.</strong> You can read a site that doesn't build, a database restored from production on a machine
+without the site's secrets, or a database the site isn't even pointed at. Reads are fast, and they don't start the
+site's code, so they can't trigger it either.</li>
+<li><strong>Reads see what is stored, not what code decides at runtime.</strong> Rules that live only in code are read from the C#
+sources: <code>[AllowedTypes]</code> is parsed, not evaluated. Where the running site would answer differently, opticli says so,
+and some answers (who may create a type, say) come from the site when it runs.</li>
+<li><strong>Reads can't change anything.</strong> The queries are fixed, and <code>opticli sql</code> takes a single SELECT, run in a transaction
+that is rolled back. That is also why reading production is possible at all.</li>
+</ul>
+<h2 id="writes-go-through-the-site">Writes go through the site</h2>
+<p>A write is never SQL. Saving content in Optimizely is more than a row in a table: there are versions, validation,
+caches, events that the site's own code listens to, search indexing, URL segments. Only the CMS's own API does all of
+that the way the edit UI does. So opticli writes through the running site, with the same API the edit UI uses.</p>
+<p>To do that without changing your site, <code>opticli serve</code> starts the site's existing build output with a small assembly
+loaded into it: the <strong>site agent</strong>. A .NET startup hook loads it, and it adds a few HTTP endpoints under <code>/_opticli/</code>
+ahead of the site's own. The site's code and files stay as they are. With <code>opticli ide on</code>, the site you start from
+your IDE loads the agent instead, so you can debug and write at once.</p>
+<p>The site agent is careful about who it answers and where it writes:</p>
+<ul>
+<li>It answers only callers on the same machine (loopback) that send the token of that run, and only in <code>Development</code>.</li>
+<li>It pins the site to the database opticli reads, and refuses to start against any remote database except the
+development database you chose.</li>
+<li>It turns the site's scheduler off for the run, so the overdue jobs of a restored database don't all start at once.</li>
+</ul>
+<p>Because writes go through the CMS, they behave as edits do: a save makes a draft, a publish is a separate step, the
+CMS's access rules and validation apply, and the site's own event handlers run. opticli reports what those handlers
+did (<code>siteChanges</code>), because a dry run can't predict it. Saves are attributed to the user <code>opticli</code>.</p>
+<h2 id="one-envelope-for-people-and-agents">One envelope for people and agents</h2>
+<p>Every command prints a table on a terminal and one JSON line when its output is redirected, as it is for a coding
+agent or a script. Every item carries a <code>ref</code> that another command takes back. That is what lets an agent chain
+<code>find</code>, <code>get</code>, <code>set</code> and <code>publish</code> without guessing, and what the npm package's typed methods are generated from.</p>
+<h2 id="what-this-means-for-you">What this means for you</h2>
+<ul>
+<li>To read, point opticli at a database. To write, run <code>opticli serve</code> (or IDE mode) first.</li>
+<li>When the site doesn't start, you can't write, but you can still read. The site needs what it always needs to start
+in <code>Development</code> (its secrets, its services); <code>opticli serve --logs</code> shows why it stopped.</li>
+<li>When a write fails validation, the CMS (or your site's own code) refused it, as it would in the edit UI. A dry run
+(<code>--dry-run</code>) shows that before anything is saved.</li>
+<li>When the database and the build disagree, reads still work, but writes may stop: see
+<a href="../../how-it-works/shared-databases-and-drift/">Shared databases and drift</a>.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../developers/get-started/">Get started with opticli on your site</a>: a first read and a first draft.</li>
+<li><a href="../../how-it-works/databases-and-roles/">Databases, environments and roles</a>: which database opticli reads, and why production is
+only read.</li>
+<li>Reference: <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/serve.md#serve-and-env">serve and env</a>,
+including <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/serve.md#how-the-injection-works">how the injection works</a>,
+and <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/output.md#output-and-files">Output and files</a>.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More on how it works</h2><ol class="guide-list"><li><a href="../../how-it-works/databases-and-roles/"><b>Databases, environments and roles</b><span>Which database opticli works on, how it tells production from the rest, and how content moves between them.</span></a></li><li><a href="../../how-it-works/shared-databases-and-drift/"><b>Shared databases and drift</b><span>Why writes stop when your build and a shared database disagree, and what the differences tell you.</span></a></li><li><a href="../../how-it-works/plans-and-dry-runs/"><b>Plans and dry runs</b><span>Why every change can be checked before it happens, and why a batch of changes is a plan file.</span></a></li><li><a href="../../how-it-works/drafts-and-publishing/"><b>Drafts, publishing and other people&#x27;s changes</b><span>Why changes are drafts by default, and why a publish stops when it would take a colleague&#x27;s work live.</span></a></li><li><a href="../../how-it-works/the-mcp-module/"><b>How the MCP module works</b><span>Why an editor&#x27;s assistant works inside the site as that editor, and what the module checks that the CMS leaves to the edit UI.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>

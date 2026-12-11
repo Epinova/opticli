@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared databases and drift · opticli guides</title>
+<meta name="description" content="Why writes stop when your build and a shared database disagree, and what the differences tell you.">
+<meta property="og:title" content="Shared databases and drift · opticli guides">
+<meta property="og:description" content="Why writes stop when your build and a shared database disagree, and what the differences tell you.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://epinova.github.io/opticli/guides/how-it-works/shared-databases-and-drift/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="../../../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../style.css?v=1a40d05804">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="mark" href="../../../">opticli<span>.</span></a>
+    <nav aria-label="Areas">
+      <a class="area" href="../../../cli/"><span class="lg">Coding agents</span><span class="sm">Agents</span></a><a class="area" href="../../../editors/">Editors</a><a class="area" href="../../../tests/">Tests</a><a class="sec guides" href="../../../guides/" aria-current="page">Guides</a><a class="sec" href="https://github.com/epinova/opticli">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="guide">
+  <p class="crumbs"><a href="../../">Guides</a> <span aria-hidden="true">/</span> <a href="../../#how-it-works">How it works</a></p>
+  <div class="guide-head">
+    <h1>Shared databases and drift</h1>
+    <p class="lead">Why writes stop when your build and a shared database disagree, and what the differences tell you.</p>
+    <p class="guide-meta">Written for opticli 0.40.4 · <a href="https://github.com/Epinova/opticli/blob/main/docs/guides/how-it-works/shared-databases-and-drift.md">Edit on GitHub</a></p>
+  </div>
+  <div class="guide-body">
+    <nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ol><li><a href="#the-database-doesn-t-know-which-code-runs-against-it">The database doesn't know which code runs against it</a></li><li><a href="#drift">Drift</a></li><li><a href="#what-stops">What stops</a></li><li><a href="#what-opticli-can-t-turn-off">What opticli can't turn off</a></li><li><a href="#related">Related</a></li></ol></nav>
+    <article class="prose">
+<p>Many teams develop against a shared database: an Azure SQL database that every developer's site points at, often the
+same one a development or test environment runs on. opticli works with one, but more carefully than with a database of
+your own. This page explains why.</p>
+<h2 id="the-database-doesn-t-know-which-code-runs-against-it">The database doesn't know which code runs against it</h2>
+<p>A CMS database holds content, and the content model it was last saved with: content types, properties, Dynamic Data
+Store types, EF Core migrations, the CMS's schema version. It doesn't record which build or commit wrote it. Your local
+build has its own idea of the model: the classes on your branch.</p>
+<p>On your own database those are the same thing, because your site updates the database when it starts. On a shared
+database they often aren't. A colleague has deployed a branch with a new property, or you have one they don't, or a
+class was removed from code and the CMS kept its type for the content that uses it.</p>
+<p>A write runs your build's code: its models, but also its event handlers, its validation and anything else that reacts
+to a save. If that build doesn't match the database, the save can be wrong in ways nobody notices until later, for
+everyone who uses that database.</p>
+<h2 id="drift">Drift</h2>
+<p>So before writing to a shared database, opticli compares the two. Each difference is <strong>drift</strong>:</p>
+<ul>
+<li>content types and properties in the code but not in the database, and the other way round;</li>
+<li>a property's type or culture-specific setting, and renames not applied yet;</li>
+<li>EF Core migrations, Dynamic Data Store types and the CMS schema version.</li>
+</ul>
+<p>Each difference says which side is ahead:</p>
+<table>
+<thead>
+<tr>
+<th><code>ahead</code></th>
+<th>What it usually means</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>local</code></td>
+<td>Your branch has changes that aren't deployed there.</td>
+<td>Check out what is deployed, or deploy first.</td>
+</tr>
+<tr>
+<td><code>database</code></td>
+<td>The environment runs newer code than your checkout, or code was removed and the CMS kept its type or property.</td>
+<td>Pull and build; for removed code, see below.</td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>They differ, and the database doesn't say which side changed.</td>
+<td>Look at the item.</td>
+</tr>
+</tbody>
+</table>
+<p>For a type or property that is only in the database, opticli looks through your checkout's git history for the commit
+that removed it, and names it. That turns &quot;the database has something your build lacks&quot; into &quot;this class was removed
+from code in abc1234 on 14 September&quot;, which is usually the whole answer.</p>
+<p>Some differences don't count. Display names, sort order, tabs, required and <code>[AllowedTypes]</code> aren't stored with the
+model; the running code decides them, so they never show as drift.</p>
+<h2 id="what-stops">What stops</h2>
+<p>While there is any drift, <strong>every write stops</strong>, not only writes to a type that differs, because the risk is the build
+as a whole. On a terminal opticli shows the differences and asks. Elsewhere, such as for a coding agent, the write
+fails with <code>drift</code> (exit 5) and a fingerprint; <code>--accept-drift &lt;fingerprint&gt;</code> confirms. The fingerprint stops counting
+as soon as the differences change, so an old confirmation can't approve a new difference.</p>
+<p>Reads keep working, because they don't run the site's code. Dry runs don't stop either.</p>
+<h2 id="what-opticli-can-t-turn-off">What opticli can't turn off</h2>
+<p>Shared mode turns off what it can: the scheduler, automatic schema updates, content type sync. It can't turn off your
+site's own startup code. Against a shared database a local build still runs <code>Database.Migrate()</code> if the site calls it
+at startup, registers its scheduled jobs, creates add-ons' content roots and runs initialization modules that write.</p>
+<p>That is why the reference recommends a SQL login without DDL rights for a shared database where you can: a schema
+change then fails instead of reaching everyone.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../../how-it-works/databases-and-roles/">Databases, environments and roles</a>: what makes a database shared.</li>
+<li><a href="../../developers/tidy-content-types/">Tidy up what editors are offered</a>: what content types editors see, and those
+that removed code left in the database.</li>
+<li>Reference: <a href="https://github.com/Epinova/opticli/blob/main/docs/reference/cli/safety.md#shared-databases">Shared databases</a>,
+with every check and how the git lookup works.</li>
+</ul>
+    </article>
+  </div>
+  <section class="more" aria-labelledby="more-h"><h2 id="more-h">More on how it works</h2><ol class="guide-list"><li><a href="../../how-it-works/reads-and-writes/"><b>Reads, writes and the site agent</b><span>Why opticli reads the database directly but writes through your running site, and what that means for you.</span></a></li><li><a href="../../how-it-works/databases-and-roles/"><b>Databases, environments and roles</b><span>Which database opticli works on, how it tells production from the rest, and how content moves between them.</span></a></li><li><a href="../../how-it-works/plans-and-dry-runs/"><b>Plans and dry runs</b><span>Why every change can be checked before it happens, and why a batch of changes is a plan file.</span></a></li><li><a href="../../how-it-works/drafts-and-publishing/"><b>Drafts, publishing and other people&#x27;s changes</b><span>Why changes are drafts by default, and why a publish stops when it would take a colleague&#x27;s work live.</span></a></li><li><a href="../../how-it-works/the-mcp-module/"><b>How the MCP module works</b><span>Why an editor&#x27;s assistant works inside the site as that editor, and what the module checks that the CMS leaves to the edit UI.</span></a></li></ol></section>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>opticli is open source under the MPL-2.0, made at <a href="https://github.com/epinova">Epinova</a>, with the source <a href="https://github.com/epinova/opticli">on GitHub</a>. It is an independent project, not affiliated with or endorsed by Optimizely.</p>
+</footer>
+<script>
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  const done = (label) => { b.textContent = label; b.dataset.done = ''; setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select and copy'));
+  else done('Select and copy');
+});
+</script>
+</body>
+</html>
