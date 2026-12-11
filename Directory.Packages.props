@@ -10,7 +10,7 @@
     <PackageVersion Include="System.CommandLine" Version="2.0.12" />
     <!-- `opticli schema` reads JsonStringEnumMemberNameAttribute (9.0+). The Azure packages bring this version anyway;
          the CLI references it itself so dropping them can't take it away. -->
-    <PackageVersion Include="System.Text.Json" Version="10.0.10" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
     <!-- A sealed run's checks of production's event bus and blob storage (CLI only; never loaded into a site). -->
     <PackageVersion Include="Azure.Messaging.ServiceBus" Version="7.21.0" />
     <PackageVersion Include="Azure.Storage.Blobs" Version="12.27.0" />

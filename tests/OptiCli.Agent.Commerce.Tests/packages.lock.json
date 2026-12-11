@@ -629,7 +629,7 @@
       "opticli.agent.commerce": {
         "type": "Project",
         "dependencies": {
-          "OptiCli.Agent": "[0.37.1, )"
+          "OptiCli.Agent": "[0.40.4, )"
         }
       },
       "EPiServer.Cms.Core": {
@@ -1147,7 +1147,7 @@
       "opticli.agent.commerce": {
         "type": "Project",
         "dependencies": {
-          "OptiCli.Agent": "[0.37.1, )"
+          "OptiCli.Agent": "[0.40.4, )"
         }
       },
       "EPiServer.CMS.Core": {

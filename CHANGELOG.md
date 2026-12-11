@@ -3,6 +3,15 @@
 Every release is on [nuget.org](https://www.nuget.org/packages/OptiCli). After updating, run `opticli skill install`
 again to update the skill.
 
+## Unreleased
+
+### CLI
+
+- **System.Text.Json 10.0.16.** The CLI ships with the version that fixes CVE-2026-128145, a denial of service in
+  System.Text.Json 10.0.0 to 10.0.15 (it had 10.0.10).
+- **`commerce market set`'s help says what an id may hold.** It said letters or digits; `-` and `_` were always
+  accepted too. Also in the npm package's `commerceMarketSet`.
+
 ## 0.40.4 (7 December 2026)
 
 ### CLI
