@@ -449,6 +449,11 @@ The [release workflow](../.github/workflows/release.yml) runs in four jobs:
 - `github-release` creates the GitHub release once the packages are on nuget.org, with the version's CHANGELOG section
   as its notes (the job fails without a heading `## X.Y.Z (date)`) and the extension attached.
 
+Once the release is out, put it on the [landing page](https://epinova.github.io/opticli/) (the `gh-pages` branch, built
+outside this repository): add it to the releases page and to the front page's Recent releases, rebuild, and push
+`gh-pages`. The site build stops while either page is behind this CHANGELOG's newest `## X.Y.Z (date)`, and fills in
+every other "latest release" from the releases page, so no page can be left showing an older version.
+
 The workflows' actions are pinned to commit SHAs, with the version in a comment; Dependabot proposes updates weekly
 ([.github/dependabot.yml](../.github/dependabot.yml)). Each project's `packages.lock.json` pins its NuGet packages:
 a local restore updates it after a package change (commit it), and CI and the release restore in locked mode, so they
