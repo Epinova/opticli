@@ -245,8 +245,12 @@ main[data-area="tests"] { --bg: var(--p3); --c: var(--p3-ink); }
 .guide-list b { font-weight: 700; font-size: 1.12rem; }
 .guide-list span { color: var(--soft); max-width: 70ch; }
 .guide-section { margin-top: 96px; }
-.guide-group { font-weight: 700; font-size: 1.3rem; letter-spacing: -.01em; margin: 48px 0 8px; }
-.guide-group:first-of-type { margin-top: 0; }
+/* A group's heading is in the area's ink with a short rule, and its list opens with a rule in that ink, so it never
+   reads as one more guide in the list above it. */
+.guide-group { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1rem; letter-spacing: .01em; color: var(--c); margin: 64px 0 14px; }
+.guide-group::before { content: ""; flex: none; width: 24px; height: 2px; background: var(--c); }
+.guide-group:first-of-type { margin-top: 8px; }
+.guide-group + .guide-list li:first-child { border-top: 2px solid var(--c); }
 .guide-section .part-head h2 { display: flex; align-items: center; gap: 14px; }
 .guide-section .part-head h2::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
 @media (max-width: 820px) { .guide-list a { grid-template-columns: minmax(0, 1fr); } }
